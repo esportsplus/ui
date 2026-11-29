@@ -76,7 +76,7 @@ export default defineConfig(() => {
             rollupOptions: {
                 input: [
                     ...globSync('./src/normalize/scss/index.scss'),
-                    ...globSync('./src/{components,modifiers}/*/scss/index.scss')
+                    ...globSync('./src/{components,modifiers}/**/scss/index.scss')
                 ],
                 output: {
                     assetFileNames: ({ originalFileNames: [filename] }) => {
