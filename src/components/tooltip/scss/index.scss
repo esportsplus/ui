@@ -243,11 +243,14 @@
             overscroll-behavior: contain;
         }
 
-        // Content a '--lift' trigger opens stays out of the layout until then: in flow, its hidden box would still stretch
-        // a scrolling ancestor. Its first open makes it a popover, which the browser keeps out of the layout while closed.
-        // A morph stays in flow, see 'lift()'.
-        &:not([popover], .tooltip-content--morph, .tooltip-message--morph):where(.tooltip--lift > *, .tooltip--lift :not(.tooltip) > *) {
-            display: none;
+        // Content a '--lift' trigger opens stays out of the layout until then, and again once closed: laid out, even
+        // hidden or absolutely placed, its box would still stretch a scrolling ancestor. Its first open makes it a popover;
+        // the browser's own 'display: none' for a closed one is outranked by any 'display' the content sets, as is a plain
+        // rule here, so both are forced. A close plays out while the popover is still open, so this cuts nothing short. A
+        // morph stays in flow, see 'lift()'.
+        &:not([popover], .tooltip-content--morph, .tooltip-message--morph):where(.tooltip--lift > *, .tooltip--lift :not(.tooltip) > *),
+        &[popover]:not(:popover-open) {
+            display: none !important;
         }
 
         // Lifted content's cone from the pointer, see '.tooltip::before': its backdrop spans the viewport, clipped to the
