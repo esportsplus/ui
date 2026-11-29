@@ -266,13 +266,13 @@
 
         &-close {
             @extend %color-text;
-            --border-radius: var(--border-radius-300);
+            --border-radius: var(--border-radius-200);
             --padding-horizontal: 0px;
             --padding-vertical: 0px;
             --size: 16px;
 
             .icon {
-                --size: 12px;
+                --size: 10px;
             }
         }
 
