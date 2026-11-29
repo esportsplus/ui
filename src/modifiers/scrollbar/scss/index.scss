@@ -29,10 +29,41 @@
     syntax: '<length>';
 }
 
+@property --scrollbar-fade-x-end {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+@property --scrollbar-fade-x-start {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+@property --scrollbar-fade-y-end {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+@property --scrollbar-fade-y-start {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
 @property --scrollbar-size {
     inherits: true;
     initial-value: 4px;
     syntax: '<length> | auto';
+}
+
+// The horizontal bar's thickness on a two-axis fade: none until the content is wider than the scroller.
+@property --scrollbar-track-x {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
 }
 
 // The scope styles existing scroll containers without making every descendant scrollable or reserving gutters.
@@ -201,6 +232,94 @@
 
             to {
                 --scrollbar-fade-start: var(--scrollbar-fade-size);
+            }
+        }
+
+        // Both axes: the content is the left-to-right fade intersected with the top-to-bottom one, and the strips
+        // under the vertical bar and the horizontal bar are added back whole, so neither bar fades. The horizontal
+        // bar's strip is as tall as the bar while it shows, and nothing otherwise, so the bottom edge fades flush.
+        &.--scrollbar-fade-both {
+            --scrollbar-fade-x-end: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-x-end, 0));
+            --scrollbar-fade-x-start: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-x-start, 0));
+            --scrollbar-fade-y-end: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-y-end, 0));
+            --scrollbar-fade-y-start: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-y-start, 0));
+            mask-composite: add, add, intersect, add;
+            mask-image:
+                linear-gradient(#000 0 0),
+                linear-gradient(#000 0 0),
+                linear-gradient(to right, transparent, #000 var(--scrollbar-fade-x-start), #000 calc(100% - var(--scrollbar-fade-x-end)), transparent),
+                linear-gradient(to bottom, transparent, #000 var(--scrollbar-fade-y-start), #000 calc(100% - var(--scrollbar-fade-y-end)), transparent);
+            mask-position: bottom, right, top left, top left;
+            mask-size:
+                100% var(--scrollbar-track-x),
+                var(--scrollbar-track-size, 0px) 100%,
+                calc(100% - var(--scrollbar-track-size, 0px)) calc(100% - var(--scrollbar-track-x)),
+                calc(100% - var(--scrollbar-track-size, 0px)) calc(100% - var(--scrollbar-track-x));
+
+
+            // A timeline along an axis with nothing to scroll is inactive, leaving its animations without effect, so
+            // the horizontal bar's strip holds the bar's thickness only while there is content to scroll sideways.
+            @supports (animation-timeline: scroll()) {
+                animation:
+                    scrollbar-fade-x-end 1ms linear both,
+                    scrollbar-fade-x-start 1ms linear both,
+                    scrollbar-fade-y-end 1ms linear both,
+                    scrollbar-fade-y-start 1ms linear both,
+                    scrollbar-track-x 1ms linear both;
+                animation-range:
+                    calc(100% - var(--scrollbar-fade-size)) 100%,
+                    0px var(--scrollbar-fade-size),
+                    calc(100% - var(--scrollbar-fade-size)) 100%,
+                    0px var(--scrollbar-fade-size),
+                    normal;
+                animation-timeline: scroll(self x), scroll(self x), scroll(self y), scroll(self y), scroll(self x);
+            }
+        }
+
+        @keyframes scrollbar-fade-x-end {
+            from {
+                --scrollbar-fade-x-end: var(--scrollbar-fade-size);
+            }
+
+            to {
+                --scrollbar-fade-x-end: 0px;
+            }
+        }
+
+        @keyframes scrollbar-fade-x-start {
+            from {
+                --scrollbar-fade-x-start: 0px;
+            }
+
+            to {
+                --scrollbar-fade-x-start: var(--scrollbar-fade-size);
+            }
+        }
+
+        @keyframes scrollbar-fade-y-end {
+            from {
+                --scrollbar-fade-y-end: var(--scrollbar-fade-size);
+            }
+
+            to {
+                --scrollbar-fade-y-end: 0px;
+            }
+        }
+
+        @keyframes scrollbar-fade-y-start {
+            from {
+                --scrollbar-fade-y-start: 0px;
+            }
+
+            to {
+                --scrollbar-fade-y-start: var(--scrollbar-fade-size);
+            }
+        }
+
+        @keyframes scrollbar-track-x {
+            from,
+            to {
+                --scrollbar-track-x: var(--scrollbar-track-size, 0px);
             }
         }
     }

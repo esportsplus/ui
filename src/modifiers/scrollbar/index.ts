@@ -6,10 +6,14 @@ import './scss/index.scss';
 
 type Axis = 'both' | 'horizontal' | 'vertical';
 
+// How far past each edge the content runs, 0 to 1: one pair along a single axis, or one along each.
+type Overflow = { end: number; start: number };
+
 // Mirrors tokens' '$colors', which generates a '--scrollbar-<color>' class for each.
 type Color = 'black' | 'blue' | 'green' | 'grey' | 'primary' | 'purple' | 'red' | 'text' | 'white' | 'yellow';
 
-// Blur and fade are both edge effects, so a scroller takes one or the other; drag combines with either.
+// Blur and fade are both edge effects, so a scroller takes one or the other; drag combines with either. A fade runs
+// along the scroller's axis, or along both for 'both', which scrolls both ways and fades each edge with content past it.
 type Options = {
     auto?: boolean;
     color?: Color;
@@ -20,7 +24,7 @@ type Options = {
     snap?: boolean;
 } & (
     { blur?: boolean; fade?: never } |
-    { blur?: never; fade?: boolean }
+    { blur?: never; fade?: boolean | 'both' }
 );
 
 type Press = {
@@ -40,7 +44,7 @@ const SLOP = 4;
 // The edges sit first and last among content the consumer renders into the scroller, so they can only be placed
 // once it connects.
 function blur(horizontal: boolean) {
-    let scroll = edges('--scrollbar-blur-size', horizontal);
+    let scroll = edges('--scrollbar-blur-size', horizontal ? 'horizontal' : 'vertical');
 
     return {
         ...scroll,
@@ -126,37 +130,75 @@ function drag(axis: Axis) {
 
 
 // 'size' names the effect's registered length, which computes to pixels: like the scroll-driven animation ranges,
-// each edge reaches full strength once the content has scrolled that far past it.
-function edges(size: string, horizontal: boolean) {
+// each edge reaches full strength once the content has scrolled that far past it. Along both axes, the fallback also
+// measures the horizontal bar, which only takes room while the content is wider than the scroller.
+function edges(size: string, axis: Axis) {
     if (typeof CSS === 'undefined' || CSS.supports('animation-timeline: scroll()')) {
         return {};
     }
 
-    let mutation: MutationObserver | undefined,
-        overflow = { end: 0, start: 0 },
+    let bar = 0,
+        mutation: MutationObserver | undefined,
         ramp = 1,
         resize: Observer | undefined,
-        state = reactive({ toggle: false });
+        state = reactive({ toggle: false }),
+        x: Overflow = { end: 0, start: 0 },
+        y: Overflow = { end: 0, start: 0 };
 
     function measure(element: HTMLElement) {
         ramp = parseFloat(getComputedStyle(element).getPropertyValue(size)) || 1;
         update(element);
     }
 
-    function update(element: HTMLElement) {
-        let offset = horizontal ? Math.abs(element.scrollLeft) : element.scrollTop,
-            range = horizontal ? element.scrollWidth - element.clientWidth : element.scrollHeight - element.clientHeight,
-            end = range > 0 ? Math.min(1, (range - offset) / ramp) : 0,
+    // Writes the axis's overflow, reporting whether it changed. Both settle at 0 or 1 away from the ends, so most
+    // scroll events have nothing to rewrite.
+    function settle(overflow: Overflow, offset: number, range: number) {
+        let end = range > 0 ? Math.min(1, (range - offset) / ramp) : 0,
             start = range > 0 ? Math.min(1, offset / ramp) : 0;
 
-        // Both settle at 0 or 1 away from the ends, so most scroll events have nothing to rewrite.
         if (end === overflow.end && start === overflow.start) {
-            return;
+            return false;
         }
 
         overflow.end = end;
         overflow.start = start;
-        state.toggle = !state.toggle;
+
+        return true;
+    }
+
+    function update(element: HTMLElement) {
+        let changed = false;
+
+        if (axis !== 'vertical') {
+            let range = element.scrollWidth - element.clientWidth,
+                track = range > 0 ? element.offsetHeight - element.clientHeight - element.clientTop * 2 : 0;
+
+            changed = settle(x, Math.abs(element.scrollLeft), range) || changed;
+
+            if (axis === 'both' && track !== bar) {
+                bar = track;
+                changed = true;
+            }
+        }
+
+        if (axis !== 'horizontal') {
+            changed = settle(y, element.scrollTop, element.scrollHeight - element.clientHeight) || changed;
+        }
+
+        if (changed) {
+            state.toggle = !state.toggle;
+        }
+    }
+
+    function style() {
+        if (axis === 'both') {
+            return `--scrollbar-overflow-x-end: ${x.end}; --scrollbar-overflow-x-start: ${x.start}; ` +
+                `--scrollbar-overflow-y-end: ${y.end}; --scrollbar-overflow-y-start: ${y.start}; --scrollbar-track-x: ${bar}px;`;
+        }
+
+        let overflow = axis === 'horizontal' ? x : y;
+
+        return `--scrollbar-overflow-end: ${overflow.end}; --scrollbar-overflow-start: ${overflow.start};`;
     }
 
     // Returned as a reactive style, not set imperatively, because the template rewrites the whole
@@ -207,7 +249,7 @@ function edges(size: string, horizontal: boolean) {
         onscroll: function(this: HTMLElement) {
             update(this);
         },
-        style: () => state.toggle !== undefined && `--scrollbar-overflow-end: ${overflow.end}; --scrollbar-overflow-start: ${overflow.start};`
+        style: () => state.toggle !== undefined && style()
     };
 }
 
@@ -229,7 +271,7 @@ const scrollbar = ({
         effect = blurred
             ? blur(horizontal)
             : faded
-                ? edges('--scrollbar-fade-size', horizontal)
+                ? edges('--scrollbar-fade-size', faded === 'both' ? 'both' : horizontal ? 'horizontal' : 'vertical')
                 : {},
         grab = dragged ? drag(dragged === true ? 'both' : dragged) : null,
         variants = { auto, blur: blurred, fade: faded, hidden, horizontal, hover, snap };
@@ -242,6 +284,10 @@ const scrollbar = ({
         if (on) {
             classes.push(`--scrollbar-${variant}`);
         }
+    }
+
+    if (faded === 'both') {
+        classes.push('--scrollbar-fade-both');
     }
 
     if (!grab) {
