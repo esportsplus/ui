@@ -183,11 +183,13 @@
 
     // Unsupported browsers get --scrollbar-overflow-* from the scrollbar.fade() fallback instead of the timeline. The
     // mask spans the scrollbar too, so a second, opaque layer keeps the custom bar's strip out of the fade.
+    // --scrollbar-fade-offset-start moves the top edge's fade down, past content pinned there such as a sticky header,
+    // which stays unfaded over it.
     &-fade {
         --scrollbar-fade-end: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-end, 0));
         --scrollbar-fade-start: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-start, 0));
         mask-image:
-            linear-gradient(to bottom, transparent, #000 var(--scrollbar-fade-start), #000 calc(100% - var(--scrollbar-fade-end)), transparent),
+            linear-gradient(to bottom, #000 var(--scrollbar-fade-offset-start, 0px), transparent var(--scrollbar-fade-offset-start, 0px), #000 calc(var(--scrollbar-fade-offset-start, 0px) + var(--scrollbar-fade-start)), #000 calc(100% - var(--scrollbar-fade-end)), transparent),
             linear-gradient(#000 0 0);
         mask-position: left, right;
         mask-repeat: no-repeat;
@@ -248,7 +250,7 @@
                 linear-gradient(#000 0 0),
                 linear-gradient(#000 0 0),
                 linear-gradient(to right, transparent, #000 var(--scrollbar-fade-x-start), #000 calc(100% - var(--scrollbar-fade-x-end)), transparent),
-                linear-gradient(to bottom, transparent, #000 var(--scrollbar-fade-y-start), #000 calc(100% - var(--scrollbar-fade-y-end)), transparent);
+                linear-gradient(to bottom, #000 var(--scrollbar-fade-offset-start, 0px), transparent var(--scrollbar-fade-offset-start, 0px), #000 calc(var(--scrollbar-fade-offset-start, 0px) + var(--scrollbar-fade-y-start)), #000 calc(100% - var(--scrollbar-fade-y-end)), transparent);
             mask-position: bottom, right, top left, top left;
             mask-size:
                 100% var(--scrollbar-track-x),
