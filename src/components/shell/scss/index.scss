@@ -336,7 +336,6 @@
         display: flex;
         flex-shrink: 0;
         gap: var(--gap-vertical) var(--gap-horizontal);
-        height: var(--height);
         padding-inline: var(--padding-horizontal);
     }
 
@@ -561,9 +560,9 @@
         display: flex;
         flex: 1;
         gap: var(--gap-vertical) var(--gap-horizontal);
-        height: 100%;
         min-width: 0;
         overflow: auto hidden;
+        padding-block: var(--inset);
         position: relative;
     }
 

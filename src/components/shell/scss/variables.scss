@@ -7,7 +7,9 @@
     // Light every target a dragged tab can land on outside a tab strip, and the groups picked to zoom to.
     --drop-background: oklch(from var(--color-primary-400) l c h / 0.12);
     --drop-ring: oklch(from var(--color-primary-400) l c h / 0.5);
-    --header-height: 36px;
+    // How far the tab strip and the sidebar toggles sit in from the layout's edges; the headers take their height from
+    // their tabs and this, rather than a set height.
+    --inset: 6px;
     // The room each sidebar makes beside the main area: none while it is closed.
     --left: 0px;
     // Each sidebar's width: '--space' until a resize sets '--{side}-size', held between the bounds and short of leaving
@@ -24,12 +26,11 @@
     --slide-duration: 300ms;
     --slide-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
     --space: 280px;
-    // Where the sidebar toggles sit in the top corners, and their size, which the corner groups' headers clear. Centred
-    // on the header by default, so they line up with its tabs.
-    --toggle-left: var(--size-100);
-    --toggle-right: var(--size-100);
+    --tab-height: 24px;
+    // The sidebar toggles' size, and the room the corner groups' headers leave for one: the toggle and its inset, with
+    // half an inset more between it and the first tab.
     --toggle-size: 28px;
-    --toggle-top: calc((var(--header-height) - var(--toggle-size)) / 2);
+    --toggle-space: calc(var(--inset) * 1.5 + var(--toggle-size));
 
     @media (prefers-reduced-motion: reduce) {
         --slide-duration: 0s;
@@ -163,10 +164,9 @@
     &-header {
         --gap-horizontal: calc(var(--size-300) / 4);
         --gap-vertical: calc(var(--size-300) / 4);
-        --height: var(--header-height);
-        --left: calc(var(--toggle-left) * 1.5 + var(--toggle-size));
+        --left: var(--toggle-space);
         --padding-horizontal: calc(var(--size-300) / 2);
-        --right: calc(var(--toggle-right) * 1.5 + var(--toggle-size));
+        --right: var(--toggle-space);
     }
 
     &-launcher {
@@ -259,7 +259,7 @@
         --font-size: var(--font-size-300);
         --gap-horizontal: calc(var(--size-300) / 4);
         --gap-vertical: calc(var(--size-300) / 4);
-        --height: 24px;
+        --height: var(--tab-height);
         --max-width: 144px;
         --padding-horizontal: calc(var(--size-300) / 2);
         --padding-vertical: 0px;
@@ -311,12 +311,13 @@
         --color-default: var(--color-text-400);
         --color-hover: var(--color-text-400);
         --color-pressed: var(--color-text-500);
-        --left: var(--toggle-left);
+        --left: var(--inset);
         --padding-horizontal: 0px;
         --padding-vertical: 0px;
-        --right: var(--toggle-right);
+        --right: var(--inset);
         --size: var(--toggle-size);
-        --top: var(--toggle-top);
+        // Centred on the first row of tabs, however tall the toggle is beside them.
+        --top: calc(var(--inset) + (var(--tab-height) - var(--toggle-size)) / 2);
         --z-index: 40;
     }
 }

@@ -160,7 +160,7 @@
             // Clears the layout's sidebar toggle over the explorer's top corner, as a tab strip there would.
             @each $side, $end in ('left': 'start', 'right': 'end') {
                 .shell-group--inset-#{$side} & {
-                    padding-inline-#{$end}: var(--inset);
+                    padding-inline-#{$end}: var(--toggle-space);
                 }
             }
         }
