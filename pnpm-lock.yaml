@@ -15,8 +15,8 @@ importers:
         specifier: ^0.43.0
         version: 0.43.0
       '@esportsplus/template':
-        specifier: ^0.61.0
-        version: 0.61.0
+        specifier: ^0.61.1
+        version: 0.61.1
       '@esportsplus/utilities':
         specifier: ^0.28.8
         version: 0.28.8
@@ -61,8 +61,8 @@ importers:
         specifier: ^0.11.11
         version: 0.11.11
       '@esportsplus/template':
-        specifier: ^0.61.0
-        version: 0.61.0
+        specifier: ^0.61.1
+        version: 0.61.1
       '@esportsplus/ui':
         specifier: workspace:*
         version: link:..
@@ -99,8 +99,8 @@ packages:
     resolution: {integrity: sha512-SI/RVYawaJO4hzqkLt7OkWmg3gWrG8BnT/s+RmkZh3+rYYXGY03f4zdmU1sQ2us9Uzdhfps/w6ltWRzWyp+McQ==}
     engines: {node: '>=26'}
 
-  '@esportsplus/template@0.61.0':
-    resolution: {integrity: sha512-QnI40fjIBVhGOwHUOpw/Sw7+5GafnGUoRJxmzFrzjqevtM3uklldjo3bKMALwDnEwhP9sPyIPsiiZt+mbcCCcg==}
+  '@esportsplus/template@0.61.1':
+    resolution: {integrity: sha512-EeSuJ4tXjy7BfubQu8CitHus09Li/A6nApQG7bOtO6Zqd7VST2SLcetUXtE5rRsrHm53RbH8if2pcOKjDx+1XQ==}
     engines: {node: '>=26'}
 
   '@esportsplus/typescript@0.42.0':
@@ -1992,7 +1992,7 @@ snapshots:
       '@esportsplus/reactivity': 0.43.0
       '@esportsplus/utilities': 0.28.8
 
-  '@esportsplus/template@0.61.0':
+  '@esportsplus/template@0.61.1':
     dependencies:
       '@esportsplus/reactivity': 0.43.0
       '@esportsplus/typescript': 0.42.0

@@ -9,7 +9,7 @@
     "dependencies": {
         "@esportsplus/reactivity": "^0.43.0",
         "@esportsplus/routing": "^0.11.11",
-        "@esportsplus/template": "^0.61.0",
+        "@esportsplus/template": "^0.61.1",
         "@esportsplus/ui": "workspace:*"
     },
     "devDependencies": {
