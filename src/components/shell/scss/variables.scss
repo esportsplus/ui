@@ -26,7 +26,6 @@
     --slide-duration: 300ms;
     --slide-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
     --space: 280px;
-    --tab-height: 24px;
     // The sidebar toggles' size, and the room the corner groups' headers leave for one: the toggle and its inset, with
     // half an inset more between it and the first tab.
     --toggle-size: 28px;
@@ -36,6 +35,11 @@
         --slide-duration: 0s;
     }
 
+
+    // A shell inside another lines its tabs up with the outer one's, and takes whatever inset the app gives that.
+    .shell & {
+        --inset: inherit;
+    }
 
     &--left-open {
         --left: var(--left-width);
@@ -77,7 +81,6 @@
         --background-active: var(--surface-background-active);
         --background-hover: transparent;
         --background-pressed: transparent;
-        --size: 24px;
     }
 
     // A scrollbar scope, so whatever a panel's content scrolls takes the modifier's bar. Only scrollers that opt in
@@ -259,10 +262,9 @@
         --font-size: var(--font-size-300);
         --gap-horizontal: calc(var(--size-300) / 4);
         --gap-vertical: calc(var(--size-300) / 4);
-        --height: var(--tab-height);
         --max-width: 144px;
         --padding-horizontal: calc(var(--size-300) / 2);
-        --padding-vertical: 0px;
+        --padding-vertical: 4px;
 
         &-close {
             @extend %color-text;
@@ -316,8 +318,7 @@
         --padding-vertical: 0px;
         --right: var(--inset);
         --size: var(--toggle-size);
-        // Centred on the first row of tabs, however tall the toggle is beside them.
-        --top: calc(var(--inset) + (var(--tab-height) - var(--toggle-size)) / 2);
+        --top: var(--inset);
         --z-index: 40;
     }
 }

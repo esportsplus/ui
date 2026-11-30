@@ -69,11 +69,16 @@
     }
 
 
-    &-action,
-    &-add {
+    &-action {
         flex: none;
         height: var(--size);
         width: var(--size);
+    }
+
+    // As tall as the tabs beside it, which the strip stretches it to, and as wide.
+    &-add {
+        aspect-ratio: 1;
+        flex: none;
     }
 
     // Out of the strip once the group holds every kind it could add.
@@ -518,7 +523,6 @@
     &-tab {
         flex: none;
         gap: var(--gap-vertical) var(--gap-horizontal);
-        height: var(--height);
         max-width: var(--max-width);
         user-select: none;
 
@@ -530,9 +534,9 @@
         }
 
         &--icon.button {
+            aspect-ratio: 1;
             justify-content: center;
             padding-inline: 0;
-            width: var(--height);
         }
 
         &-close.button {
@@ -556,7 +560,7 @@
     }
 
     &-tabs {
-        align-items: center;
+        align-items: stretch;
         display: flex;
         flex: 1;
         gap: var(--gap-vertical) var(--gap-horizontal);
