@@ -11,9 +11,19 @@
     position: relative;
 
 
+    // The check fades in and draws its stroke, as the library's other checks do, while the pencil swaps away.
     &#{&}--saved &-icon {
         &-check {
-            @extend %icon-swap-active;
+            opacity: 1;
+            stroke-dashoffset: 0;
+            transition:
+                opacity var(--draw-fade-duration) var(--draw-timing-function) var(--draw-delay),
+                stroke-dashoffset var(--draw-duration) var(--draw-timing-function) var(--draw-delay);
+
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
         }
 
         &-pencil {
@@ -117,16 +127,30 @@
         width: var(--size);
 
 
+        // Fades out once the save is old news; its stroke is only rewound after the fade, so it never undraws in sight.
+        &-check {
+            @extend %icon-stroke-draw;
+            opacity: 0;
+            transition:
+                opacity var(--swap-duration) var(--swap-timing-function),
+                stroke-dashoffset 0s linear var(--swap-duration);
+
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+        }
+
         &-check,
         &-pencil {
-            @extend %icon-stroke, %icon-swap;
+            @extend %icon-stroke;
             grid-area: 1 / 1;
             stroke-width: var(--stroke-width);
         }
 
         // The pencil rests in place but faded, showing only on hover or keyboard focus.
         &-pencil {
-            @extend %icon-swap-active;
+            @extend %icon-swap, %icon-swap-active;
             opacity: 0;
         }
 
