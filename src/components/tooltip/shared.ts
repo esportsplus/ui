@@ -39,6 +39,14 @@ type Described = {
     expanded: string | undefined
 };
 
+// A trigger's bindings, held while any shared tooltip ('by', their ids) describes it. The trigger is rendered by
+// someone else, who removes it without knowing about them, so they are released as soon as no tooltip needs them.
+type Description = {
+    by: Set<string>,
+    dispose: VoidFunction,
+    state: Described
+};
+
 // 'travel' is the way it slides in or out; left unset, the frame's own default applies.
 type Layer = {
     content: Content,
@@ -90,25 +98,50 @@ const TRIGGER_STATE = Symbol('tooltip.shared.trigger');
 let uid = 0;
 
 
-// A delegated trigger is found among markup this module doesn't render, so every trigger carries a store bound once.
-// Seeded from the trigger's own attributes, so binding it changes nothing until the tooltip does.
-function described(trigger: HTMLElement) {
-    let store = trigger as HTMLElement & { [TRIGGER_STATE]?: Described };
+// A delegated trigger is found among markup this module doesn't render, so a trigger carries its store while a tooltip
+// describes it. Seeded from the trigger's own attributes, so binding it changes nothing until the tooltip does.
+function described(trigger: HTMLElement, by: string) {
+    let store = trigger as HTMLElement & { [TRIGGER_STATE]?: Description },
+        description = store[TRIGGER_STATE] ??= root((dispose) => {
+            let state: Described = reactive({
+                controls: trigger.getAttribute('aria-controls') ?? undefined,
+                describedby: trigger.getAttribute('aria-describedby') ?? undefined,
+                expanded: trigger.getAttribute('aria-expanded') ?? undefined
+            });
 
-    return store[TRIGGER_STATE] ??= root(() => {
-        let state: Described = reactive({
-            controls: trigger.getAttribute('aria-controls') ?? undefined,
-            describedby: trigger.getAttribute('aria-describedby') ?? undefined,
-            expanded: trigger.getAttribute('aria-expanded') ?? undefined
-        });
+            setProperties(trigger as Bindable, {
+                'aria-controls': () => state.controls,
+                'aria-describedby': () => state.describedby,
+                'aria-expanded': () => state.expanded
+            });
 
-        setProperties(trigger as Bindable, {
-            'aria-controls': () => state.controls,
-            'aria-describedby': () => state.describedby,
-            'aria-expanded': () => state.expanded
-        });
+            return { by: new Set<string>(), dispose, state };
+        }, null);
 
-        return state;
+    description.by.add(by);
+
+    return description.state;
+}
+
+// Once the closing values are written, lets go of the bindings if no tooltip has taken the trigger up again. Waits a
+// microtask: a close can come from a trigger's own disconnect, in the middle of the template disposing it.
+function undescribed(trigger: HTMLElement, by: string) {
+    let store = trigger as HTMLElement & { [TRIGGER_STATE]?: Description },
+        description = store[TRIGGER_STATE];
+
+    if (!description?.by.delete(by) || description.by.size) {
+        return;
+    }
+
+    queueMicrotask(() => {
+        flush();
+
+        if (store[TRIGGER_STATE] !== description || description.by.size) {
+            return;
+        }
+
+        delete store[TRIGGER_STATE];
+        description.dispose();
     });
 }
 
@@ -370,14 +403,21 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
 
     function describe(trigger: HTMLElement, on: boolean) {
         if (interactive) {
-            let store = described(trigger);
+            let store = described(trigger, id);
 
             store.controls = on ? id : undefined;
             store.expanded = on ? 'true' : 'false';
         }
         // A decorative surface repeats the trigger's own name, so it isn't announced twice.
         else if (element?.getAttribute('aria-hidden') !== 'true') {
-            described(trigger).describedby = on ? id : undefined;
+            described(trigger, id).describedby = on ? id : undefined;
+        }
+        else {
+            return;
+        }
+
+        if (!on) {
+            undescribed(trigger, id);
         }
     }
 
