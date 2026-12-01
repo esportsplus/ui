@@ -47,11 +47,13 @@
     }
 
     // Takes the track's gap, so the space between copies matches the space between items and the loop stays seamless.
+    // Through the track's resolved '--marquee-gap' rather than 'inherit': a child inheriting a property explicitly is
+    // restyled whenever its parent's style changes, which for the track is every frame.
     &-group {
         @extend %reset-list;
         align-items: center;
         display: flex;
-        gap: inherit;
+        gap: var(--marquee-gap);
         width: max-content;
     }
 
@@ -95,9 +97,10 @@
     }
 
     &-track {
+        --marquee-gap: var(--gap-vertical) var(--gap-horizontal);
         align-items: center;
         display: flex;
-        gap: var(--gap-vertical) var(--gap-horizontal);
+        gap: var(--marquee-gap);
         // Only '--drift' transitions, for its end to tell JS it changed; easing the transform would lag each frame and
         // animate the loop wrap.
         transition: --drift 1ms;
