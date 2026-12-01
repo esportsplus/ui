@@ -355,6 +355,8 @@ export default component<A>(
         // Animations and transitions near the items, a folder opening or a dialog scaling in, can move them without
         // resizing anything observed, so the layers are re-placed every frame until they finish. Only the motion
         // that fired is followed, and only if it ends: a looping spinner nearby would otherwise keep this per-frame.
+        // A scroll-driven animation, like a scroller's fade edges, reports a finite end yet runs for as long as its
+        // scroller does, so only motion on a document timeline counts.
         function follow(e: AnimationEvent | TransitionEvent) {
             let element = e.target,
                 property = 'propertyName' in e ? e.propertyName : null;
@@ -368,7 +370,7 @@ export default component<A>(
                     ? (animation as CSSTransition).transitionProperty === property
                     : (animation as CSSAnimation).animationName === (e as AnimationEvent).animationName;
 
-                if (fired && animation.effect?.getComputedTiming().endTime !== Infinity) {
+                if (fired && animation.timeline instanceof DocumentTimeline && animation.effect?.getComputedTiming().endTime !== Infinity) {
                     motions.add(animation);
                 }
             }
