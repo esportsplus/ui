@@ -34,8 +34,11 @@
             visibility: hidden;
         }
 
+        // The sidebar renders ahead of its resize handle, so the peek is read off the sibling. As ':has()' on the frame
+        // it made the frame, which holds the whole layout, an anchor: every state class changed or node added anywhere
+        // inside it then restyled all of it.
         &--#{$side}-open:not(&--narrow) > &-tree > &-frame > &-sidebar-resize--#{$side},
-        &:not(&--narrow) > &-tree > &-frame:has(> .shell-sidebar--#{$side}.--peek) > &-sidebar-resize--#{$side} {
+        &:not(&--narrow) > &-tree > &-frame > &-sidebar--#{$side}.--peek ~ &-sidebar-resize--#{$side} {
             display: block;
         }
     }
