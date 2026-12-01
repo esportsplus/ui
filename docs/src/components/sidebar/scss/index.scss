@@ -81,6 +81,11 @@
         padding: var(--size-400) calc(var(--content-padding-horizontal) - var(--size-300)) 0;
     }
 
+    // The layout's toggle, rendered outside '.sidebar', centred on the header row rather than the layout's corner.
+    @at-root .shell &-toggle {
+        --top: calc(var(--size-400) + (var(--size-600) - var(--size)) / 2);
+    }
+
     &-version {
         @extend %border-surface, %color-text;
         --border-radius: var(--border-radius-300);

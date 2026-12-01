@@ -9,12 +9,17 @@ import { observe } from '~/shared/resize';
 import { group, launcher, title, type Catalog, type Context, type Kind } from './group';
 import state, { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, MIN_FRACTION, stationary, type Group, type Layout, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Surface } from './model';
 import { resized, separator } from './resize';
-import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars } from './sidebar';
+import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle } from './sidebar';
 import subtree from './subtree';
 import './scss/index.scss';
 
 
+const SHELL_TOGGLE = Symbol.for('@esportsplus/ui/shell.toggle');
+
+
 type A = Attributes & {
+    // Passed to each sidebar's toggle.
+    [SHELL_TOGGLE]?: Toggle;
     catalog: Catalog;
     // What an empty group or main area shows in place of the launcher.
     empty?: (group?: string) => Renderable<unknown>;
@@ -719,7 +724,7 @@ const shell = component(
                         ${sidebar(edges, edge, region(edge))}
                         ${grip(edges, edge)}
                         ${options[edge]?.resizable && resizer(edges, edge)}
-                        ${toggle(edges, edge)}
+                        ${toggle(edges, edge, attributes[SHELL_TOGGLE])}
                     `)}
                     <div class='shell-center'>
                         <div class='shell-main'>
@@ -901,7 +906,8 @@ const shell = component(
                 )}
             </div>
         `;
-    }
+    },
+    { toggle: SHELL_TOGGLE }
 );
 
 

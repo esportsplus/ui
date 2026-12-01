@@ -1,5 +1,5 @@
 import { effect, flush, reactive } from '@esportsplus/reactivity';
-import { html, type Renderable } from '@esportsplus/template';
+import { html, type Attributes, type Renderable } from '@esportsplus/template';
 import button from '~/components/button';
 import { drag } from '~/shared/drag';
 import type state from './model';
@@ -30,6 +30,20 @@ type Options = {
     // An open or peeking sidebar's inner border drags to resize it, between the layout's '--sidebar-min-width' and
     // '--sidebar-max-width', and never past leaving the main area '--main-min-width'.
     resizable?: boolean;
+};
+
+// What the toggle keeps for itself: its sidebar ties and the sidebar button's own handlers and state.
+type Toggle = Attributes & {
+    'aria-controls'?: never;
+    'aria-expanded'?: never;
+    id?: never;
+    onclick?: never;
+    onconnect?: never;
+    onfocusout?: never;
+    onpointerleave?: never;
+    onpointerout?: never;
+    open?: never;
+    side?: never;
 };
 
 type Sidebars = {
@@ -300,26 +314,28 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
     `;
 };
 
-// The sidebar's toggle in its top corner. Clicked while its sidebar peeks, it keeps it open.
-const toggle = (sidebars: Sidebars, edge: Edge) => {
+// The sidebar's toggle in its top corner. Clicked while its sidebar peeks, it keeps it open. The caller's attributes
+// pass through, but never replace what ties the toggle to its sidebar.
+const toggle = (sidebars: Sidebars, edge: Edge, attributes?: Toggle) => {
     function text() {
         return `${sidebars.state.layout[edge].open ? 'Close' : 'Open'} ${label(sidebars, edge).toLowerCase()}`;
     }
 
     return button.sidebar({
-        'aria-controls': `${sidebars.id}-${edge}`,
         'aria-label': text,
-        class: `shell-toggle shell-toggle--${edge}`,
+        title: text,
+        ...attributes,
+        'aria-controls': `${sidebars.id}-${edge}`,
+        class: ['shell-toggle', `shell-toggle--${edge}`, attributes?.class ?? []].flat(),
         id: `${sidebars.id}-${edge}-toggle`,
         onclick: () => sidebars.state.layout[edge].open ? close(sidebars, edge) : open(sidebars, edge),
         // The button keeps 'pointerleave' for itself; moves into its own glyph are ignored like any within the sidebar.
         onpointerout: (e: PointerEvent) => leave(sidebars, edge, e),
         open: () => sidebars.state.layout[edge].open,
-        side: edge,
-        title: text
+        side: edge
     });
 };
 
 
 export { frame, grip, resizer, sidebar, toggle };
-export type { Edge, Frame, Options, Sidebars };
+export type { Edge, Frame, Options, Sidebars, Toggle };

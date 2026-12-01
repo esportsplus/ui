@@ -70,7 +70,8 @@ render(
                 },
                 class: 'viewer-layout',
                 sidebars: { left: { label: 'Documentation navigation', resizable: true } },
-                state: layout
+                state: layout,
+                [shell.toggle]: { class: 'sidebar-toggle' }
             })}
         `,
         middleware.match(fallback),
