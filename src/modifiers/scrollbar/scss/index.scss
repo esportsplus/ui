@@ -53,6 +53,27 @@
     syntax: '<length>';
 }
 
+// Whether the scroller overflows along its axis, or along each for a two-axis fade: written wherever a scroll
+// timeline drives the edges, and left at 1 for the fallback, whose overflow is already 0 with nothing to scroll.
+// Not inherited, so a nested scroller never takes its ancestor's.
+@property --scrollbar-scrollable {
+    inherits: false;
+    initial-value: 1;
+    syntax: '<number>';
+}
+
+@property --scrollbar-scrollable-x {
+    inherits: false;
+    initial-value: 1;
+    syntax: '<number>';
+}
+
+@property --scrollbar-scrollable-y {
+    inherits: false;
+    initial-value: 1;
+    syntax: '<number>';
+}
+
 @property --scrollbar-size {
     inherits: true;
     initial-value: 4px;
@@ -107,11 +128,14 @@
             }
         }
 
+        // Scaled away rather than faded with opacity, which would make the edge a backdrop root and drop its blur.
         > .--scrollbar-blur-edge {
             --glass-blur: var(--scrollbar-blur);
+            --scrollbar-scrollable: inherit;
             flex-shrink: 0;
             height: var(--scrollbar-blur-size);
             position: sticky;
+            scale: var(--scrollbar-scrollable);
             z-index: 1;
         }
 
@@ -189,7 +213,7 @@
         --scrollbar-fade-end: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-end, 0));
         --scrollbar-fade-start: calc(var(--scrollbar-fade-size) * var(--scrollbar-overflow-start, 0));
         mask-image:
-            linear-gradient(to bottom, #000 var(--scrollbar-fade-offset-start, 0px), transparent var(--scrollbar-fade-offset-start, 0px), #000 calc(var(--scrollbar-fade-offset-start, 0px) + var(--scrollbar-fade-start)), #000 calc(100% - var(--scrollbar-fade-end)), transparent),
+            linear-gradient(to bottom, #000 var(--scrollbar-fade-offset-start, 0px), transparent var(--scrollbar-fade-offset-start, 0px), #000 calc(var(--scrollbar-fade-offset-start, 0px) + var(--scrollbar-fade-start) * var(--scrollbar-scrollable)), #000 calc(100% - var(--scrollbar-fade-end) * var(--scrollbar-scrollable)), transparent),
             linear-gradient(#000 0 0);
         mask-position: left, right;
         mask-repeat: no-repeat;
@@ -198,7 +222,7 @@
 
         &.--scrollbar-horizontal {
             mask-image:
-                linear-gradient(to right, transparent, #000 var(--scrollbar-fade-start), #000 calc(100% - var(--scrollbar-fade-end)), transparent),
+                linear-gradient(to right, transparent, #000 calc(var(--scrollbar-fade-start) * var(--scrollbar-scrollable)), #000 calc(100% - var(--scrollbar-fade-end) * var(--scrollbar-scrollable)), transparent),
                 linear-gradient(#000 0 0);
             mask-position: top, bottom;
             mask-size: 100% calc(100% - var(--scrollbar-track-size, 0px)), 100% var(--scrollbar-track-size, 0px);
@@ -249,14 +273,14 @@
             mask-image:
                 linear-gradient(#000 0 0),
                 linear-gradient(#000 0 0),
-                linear-gradient(to right, transparent, #000 var(--scrollbar-fade-x-start), #000 calc(100% - var(--scrollbar-fade-x-end)), transparent),
-                linear-gradient(to bottom, #000 var(--scrollbar-fade-offset-start, 0px), transparent var(--scrollbar-fade-offset-start, 0px), #000 calc(var(--scrollbar-fade-offset-start, 0px) + var(--scrollbar-fade-y-start)), #000 calc(100% - var(--scrollbar-fade-y-end)), transparent);
+                linear-gradient(to right, transparent, #000 calc(var(--scrollbar-fade-x-start) * var(--scrollbar-scrollable-x)), #000 calc(100% - var(--scrollbar-fade-x-end) * var(--scrollbar-scrollable-x)), transparent),
+                linear-gradient(to bottom, #000 var(--scrollbar-fade-offset-start, 0px), transparent var(--scrollbar-fade-offset-start, 0px), #000 calc(var(--scrollbar-fade-offset-start, 0px) + var(--scrollbar-fade-y-start) * var(--scrollbar-scrollable-y)), #000 calc(100% - var(--scrollbar-fade-y-end) * var(--scrollbar-scrollable-y)), transparent);
             mask-position: bottom, right, top left, top left;
             mask-size:
-                100% var(--scrollbar-track-x),
+                100% calc(var(--scrollbar-track-x) * var(--scrollbar-scrollable-x)),
                 var(--scrollbar-track-size, 0px) 100%,
-                calc(100% - var(--scrollbar-track-size, 0px)) calc(100% - var(--scrollbar-track-x)),
-                calc(100% - var(--scrollbar-track-size, 0px)) calc(100% - var(--scrollbar-track-x));
+                calc(100% - var(--scrollbar-track-size, 0px)) calc(100% - var(--scrollbar-track-x) * var(--scrollbar-scrollable-x)),
+                calc(100% - var(--scrollbar-track-size, 0px)) calc(100% - var(--scrollbar-track-x) * var(--scrollbar-scrollable-x));
 
 
             // A timeline along an axis with nothing to scroll is inactive, leaving its animations without effect, so

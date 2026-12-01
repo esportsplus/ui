@@ -41,6 +41,12 @@ type Press = {
 const SLOP = 4;
 
 
+// Scrollers whose content changed, measured together in the next frame: every read before any write, so a frame costs
+// one layout however many change. Each read reports whether its edges need restyling, and the write restyles them.
+let frame = 0,
+    queued = new Map<HTMLElement, { read: () => boolean; write: VoidFunction }>();
+
+
 // The edges sit first and last among content the consumer renders into the scroller, so they can only be placed
 // once it connects.
 function blur(horizontal: boolean) {
@@ -132,8 +138,12 @@ function drag(axis: Axis) {
 // 'size' names the effect's registered length, which computes to pixels: like the scroll-driven animation ranges,
 // each edge reaches full strength once the content has scrolled that far past it. Along both axes, the fallback also
 // measures the horizontal bar, which only takes room while the content is wider than the scroller.
+//
+// Where the timeline drives the edges, only whether each axis overflows at all is measured: Chromium keeps a
+// scroll-driven animation's last value once its timeline goes inactive, so an edge shown while the content overflowed
+// would stay after the scroller grows to fit it. The stylesheet scales the edges by that flag.
 function edges(size: string, axis: Axis) {
-    if (typeof CSS === 'undefined' || CSS.supports('animation-timeline: scroll()')) {
+    if (typeof CSS === 'undefined') {
         return {};
     }
 
@@ -141,13 +151,38 @@ function edges(size: string, axis: Axis) {
         mutation: MutationObserver | undefined,
         ramp = 1,
         resize: Observer | undefined,
+        scrollable = { x: 0, y: 0 },
         state = reactive({ toggle: false }),
+        timeline = CSS.supports('animation-timeline: scroll()'),
         x: Overflow = { end: 0, start: 0 },
         y: Overflow = { end: 0, start: 0 };
 
+    function fit(element: HTMLElement) {
+        let horizontal = axis !== 'vertical' && element.scrollWidth > element.clientWidth ? 1 : 0,
+            vertical = axis !== 'horizontal' && element.scrollHeight > element.clientHeight ? 1 : 0;
+
+        if (horizontal === scrollable.x && vertical === scrollable.y) {
+            return false;
+        }
+
+        scrollable.x = horizontal;
+        scrollable.y = vertical;
+
+        return true;
+    }
+
     function measure(element: HTMLElement) {
+        if (timeline) {
+            return fit(element);
+        }
+
         ramp = parseFloat(getComputedStyle(element).getPropertyValue(size)) || 1;
-        update(element);
+
+        return update(element);
+    }
+
+    function restyle() {
+        state.toggle = !state.toggle;
     }
 
     // Writes the axis's overflow, reporting whether it changed. Both settle at 0 or 1 away from the ends, so most
@@ -185,12 +220,16 @@ function edges(size: string, axis: Axis) {
             changed = settle(y, element.scrollTop, element.scrollHeight - element.clientHeight) || changed;
         }
 
-        if (changed) {
-            state.toggle = !state.toggle;
-        }
+        return changed;
     }
 
     function style() {
+        if (timeline) {
+            return axis === 'both'
+                ? `--scrollbar-scrollable-x: ${scrollable.x}; --scrollbar-scrollable-y: ${scrollable.y};`
+                : `--scrollbar-scrollable: ${axis === 'horizontal' ? scrollable.x : scrollable.y};`;
+        }
+
         if (axis === 'both') {
             return `--scrollbar-overflow-x-end: ${x.end}; --scrollbar-overflow-x-start: ${x.start}; ` +
                 `--scrollbar-overflow-y-end: ${y.end}; --scrollbar-overflow-y-start: ${y.start}; --scrollbar-track-x: ${bar}px;`;
@@ -207,7 +246,12 @@ function edges(size: string, axis: Axis) {
         onconnect: (element: HTMLElement) => {
             mutation?.disconnect();
             resize?.disconnect();
-            resize = observer(() => measure(element));
+            // Delivered after layout, so reading here costs nothing extra.
+            resize = observer(() => {
+                if (measure(element)) {
+                    restyle();
+                }
+            });
             resize.observe(element);
 
             for (let i = 0, n = element.children.length; i < n; i++) {
@@ -236,21 +280,51 @@ function edges(size: string, axis: Axis) {
                     }
                 }
 
-                update(element);
+                // Delivered at the end of the task that changed the content, before layout, where reading would force
+                // it; a removed child resizes nothing observed, so this is the only word of the range shrinking.
+                schedule(element, () => timeline ? fit(element) : update(element), restyle);
             });
             mutation.observe(element, { childList: true });
         },
-        ondisconnect: () => {
+        ondisconnect: (element: HTMLElement) => {
+            queued.delete(element);
             mutation?.disconnect();
             mutation = undefined;
             resize?.disconnect();
             resize = undefined;
         },
         onscroll: function(this: HTMLElement) {
-            update(this);
+            if (!timeline && update(this)) {
+                restyle();
+            }
         },
         style: () => state.toggle !== undefined && style()
     };
+}
+
+function flush() {
+    let entries = [...queued],
+        writes: VoidFunction[] = [];
+
+    frame = 0;
+    queued.clear();
+
+    for (let i = 0, n = entries.length; i < n; i++) {
+        let [element, { read, write }] = entries[i];
+
+        if (element.isConnected && read()) {
+            writes.push(write);
+        }
+    }
+
+    for (let i = 0, n = writes.length; i < n; i++) {
+        writes[i]();
+    }
+}
+
+function schedule(element: HTMLElement, read: () => boolean, write: VoidFunction) {
+    queued.set(element, { read, write });
+    frame ||= requestAnimationFrame(flush);
 }
 
 
