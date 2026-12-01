@@ -7,9 +7,9 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "@esportsplus/reactivity": "^0.43.2",
-        "@esportsplus/routing": "^0.11.11",
-        "@esportsplus/template": "^0.61.2",
+        "@esportsplus/reactivity": "^0.43.3",
+        "@esportsplus/routing": "^0.11.12",
+        "@esportsplus/template": "^0.61.5",
         "@esportsplus/ui": "workspace:*"
     },
     "devDependencies": {
