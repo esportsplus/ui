@@ -1,5 +1,6 @@
 @use '/tokens';
 @use 'css-utilities/color';
+@use 'css-utilities/surface';
 
 .chat-minimap {
     &-card {
@@ -107,10 +108,10 @@
     // The lines hold their length under reduced motion; the nav still fades.
     &-line {
         --background: var(--background-default);
-        --background-active: var(--color-text-500);
-        --background-default: color-mix(in oklab, var(--color-primary-300) 40%, transparent);
-        --background-far: color-mix(in oklab, var(--color-primary-500) 55%, transparent);
-        --background-near: color-mix(in oklab, var(--color-primary-500) 75%, transparent);
+        --background-active: var(--color-primary-400);
+        --background-default: color-mix(in oklab, var(--color-primary-500) 20%, transparent);
+        --background-far: color-mix(in oklab, var(--color-primary-500) 40%, transparent);
+        --background-near: color-mix(in oklab, var(--color-primary-500) 60%, transparent);
         --height: 2px;
         --length: var(--length-default);
         --length-default: 12px;
