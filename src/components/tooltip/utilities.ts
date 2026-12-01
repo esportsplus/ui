@@ -1,5 +1,6 @@
-import { flush, reactive, root } from '@esportsplus/reactivity';
+import { flush, onCleanup, reactive, root } from '@esportsplus/reactivity';
 import { html, render, setProperties, type Element as Bound } from '@esportsplus/template';
+import { scope } from '~/components/overlay/popup';
 import { follow } from '~/shared/follow';
 import { center, expand, margin, place, type Axis as Beside, type Corner, type Side } from '~/shared/placement';
 import { viewport } from '~/shared/viewport';
@@ -69,6 +70,21 @@ const WARM_FOR = 500;
 // Shared by every delayed tooltip, so the handoff works across separate triggers, groups and shared tooltips.
 let closedAt = 0;
 
+
+// Builds the content's bindings once and keeps them under 'key', owned by its popup host's connect scope so they are
+// released with the host. An open usually starts in an event handler, under no owner, which would otherwise leave them
+// bound to content the template has already removed.
+function bind<T>(tooltip: HTMLElement, key: symbol, fn: () => T): T {
+    let store = tooltip as HTMLElement & { [key: symbol]: T | undefined };
+
+    return store[key] ??= root(() => {
+        onCleanup(() => {
+            store[key] = undefined;
+        });
+
+        return fn();
+    }, scope(tooltip));
+}
 
 function content(element: HTMLElement) {
     let candidates = element.querySelectorAll<HTMLElement>('.tooltip-content, .tooltip-message');
@@ -236,9 +252,7 @@ function pin(anchor: DOMRect, element: HTMLElement, lifted: boolean, scale: numb
 
 // Bound to the content's class and style once, the first time 'position()' places it.
 function placed(tooltip: HTMLElement) {
-    let store = tooltip as HTMLElement & { [PLACED_STATE]?: Placed };
-
-    return store[PLACED_STATE] ??= root(() => {
+    return bind(tooltip, PLACED_STATE, () => {
         let state: Placed = reactive({
                 anchorX: undefined as number | undefined,
                 anchorY: undefined as number | undefined,
@@ -381,9 +395,7 @@ function px(value: number | undefined) {
 // The tooltip's morph shape, bound to its style once, the first time anything shapes it; 'morph()' seeds it and a
 // closing owner may move it.
 function shape(tooltip: HTMLElement) {
-    let store = tooltip as HTMLElement & { [MORPH_STATE]?: Shape };
-
-    return store[MORPH_STATE] ??= root(() => {
+    return bind(tooltip, MORPH_STATE, () => {
         let state: Shape = reactive({
                 bottom: undefined as string | undefined,
                 instant: false,

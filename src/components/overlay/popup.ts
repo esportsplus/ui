@@ -37,6 +37,9 @@ type State = { active: boolean };
 
 const SURFACE_STATE = Symbol('popup.surface');
 
+// Each surface's host connect scope, for whatever else binds onto the surface later, from outside any owner.
+const SCOPES = new WeakMap<HTMLElement, NonNullable<Owner>>();
+
 
 // Both dialogs and popups wait for their finite exit animations and invalidate an earlier close on reopening.
 function lifecycle(element: HTMLElement, { animations, close, closed, open, state, subtree = false }: Lifecycle) {
@@ -84,6 +87,10 @@ function lifecycle(element: HTMLElement, { animations, close, closed, open, stat
 function surface(element: HTMLElement, scope: Owner) {
     let store = element as HTMLElement & { [SURFACE_STATE]?: { inert: boolean } };
 
+    if (scope) {
+        SCOPES.set(element, scope);
+    }
+
     return store[SURFACE_STATE] ??= root(() => {
         let state = reactive({ inert: true });
 
@@ -99,6 +106,12 @@ function surface(element: HTMLElement, scope: Owner) {
 
 let opened: HTMLElement[] = [];
 
+
+// The connect scope of the host whose popup owns 'element', once it has connected; bindings made under it are released
+// with the host.
+function scope(element: HTMLElement) {
+    return SCOPES.get(element);
+}
 
 // Spread on a popup's host. Inline surfaces retain their positioning and morph CSS; popovers use the top layer.
 function popup({ canDismiss, contains = (root, node) => !!node && root.contains(node), dismiss = true, dismissOn, escape = true, onclosed, ondismiss, onopen, popover = false, state = reactive({ active: false }), target = (root) => root }: Popup = {}): Attributes {
@@ -247,6 +260,6 @@ function popup({ canDismiss, contains = (root, node) => !!node && root.contains(
 }
 
 
-export { lifecycle };
+export { lifecycle, scope };
 export default popup;
 export type { Popup };
