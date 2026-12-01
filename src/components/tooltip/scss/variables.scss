@@ -14,7 +14,7 @@
         --close-timing-function: cubic-bezier(0.2, 0, 0, 1);
         --color: var(--color-text-500);
         --font-size: var(--font-size-300);
-        --offset: var(--size-200);
+        --offset: var(--size-100);
         --open-duration: 0.16s;
         --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
         --scrim: oklch(from #{surface.shadow-color(0.9)} 0 0 0 / alpha);
