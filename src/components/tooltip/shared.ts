@@ -2,9 +2,9 @@ import { effect, flush, reactive, ReactiveArray, root, untrack } from '@esportsp
 import { html, setProperties, type Attributes, type Element as Bindable, type Renderable } from '@esportsplus/template';
 import overlay from '~/components/overlay';
 import { finished } from '~/shared/animation';
-import { margin, place, type Axis, type Side } from '~/shared/placement';
+import { center, margin, place, type Side } from '~/shared/placement';
 import { observe } from '~/shared/resize';
-import { cool, wait, warm, type Delay } from './utilities';
+import { cool, wait, warm, type Axis, type Delay } from './utilities';
 import '~/components/frame/scss/index.scss';
 
 
@@ -50,7 +50,8 @@ type Layer = {
 
 type Options = {
     // Keeps it on that axis: beside its triggers ('x') or above and below them ('y'); left out, either. Within it, the
-    // tooltip reopens on the side it last opened on while that still fits, else on the side with more room.
+    // tooltip reopens on the side it last opened on while that still fits, else on the side with more room. 'c' opens
+    // it over its trigger instead, centered on the trigger's center.
     axis?: Axis,
     delay?: Delay,
     // Clicking anything inside that matches this selector closes it; 'a[href]', so following a link leaves nothing
@@ -433,11 +434,25 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         }
 
         let anchor = current.anchor(),
-            // The side it lands on takes this as its padding, so it's read from the spacer rather than the padding the
-            // last side left.
-            gap = parseFloat(getComputedStyle(element).getPropertyValue('--spacer')) || 0,
             height = active.element.offsetHeight,
-            width = active.element.offsetWidth,
+            width = active.element.offsetWidth;
+
+        if (axis === 'c') {
+            let { x, y } = center({ anchor, height, margin: margin(element), width });
+
+            view.height = `${height}px`;
+            // Scales out of the anchor's center, even when the box is pushed off it to stay on screen.
+            view.origin = `${anchor.left + anchor.width / 2 - x}px ${anchor.top + anchor.height / 2 - y}px`;
+            view.side = undefined;
+            view.width = `${width}px`;
+            view.x = `${x}px`;
+            view.y = `${y}px`;
+            return;
+        }
+
+        // The side it lands on takes this as its padding, so it's read from the spacer rather than the padding the last
+        // side left.
+        let gap = parseFloat(getComputedStyle(element).getPropertyValue('--spacer')) || 0,
             { side, x, y } = place({ anchor, axis, gap, height, margin: margin(element), side: view.side, width });
 
         // The surface carries the gap as its padding on the anchor side, so it starts at the anchor.

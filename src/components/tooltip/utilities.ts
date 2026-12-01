@@ -1,9 +1,12 @@
 import { flush, reactive, root } from '@esportsplus/reactivity';
 import { html, render, setProperties, type Element as Bound } from '@esportsplus/template';
 import { follow } from '~/shared/follow';
-import { expand, margin, place, type Axis, type Corner, type Side } from '~/shared/placement';
+import { center, expand, margin, place, type Axis as Beside, type Corner, type Side } from '~/shared/placement';
 import { viewport } from '~/shared/viewport';
 
+
+// Beside the trigger ('x'), above and below it ('y'), or over it, centered on its center ('c').
+type Axis = 'c' | Beside;
 
 // Milliseconds the pointer rests on a trigger before it opens, and is away before it closes; either left out is instant.
 type Delay = {
@@ -278,7 +281,7 @@ function placed(tooltip: HTMLElement) {
 // room; '--expand' content covers the trigger instead, growing out of it toward the corner it last grew toward, or one
 // with room. Either way it is capped to the room it has and kept off the viewport's edges. Measured at its natural
 // width at the trigger's corner, which it then keeps wherever it lands; nothing paints in between. 'axis' keeps it beside
-// the trigger ('x') or above and below it ('y'). Content lifted into the top layer is placed from the trigger's border
+// the trigger ('x'), above and below it ('y'), or centered over it ('c'). Content lifted into the top layer is placed from the trigger's border
 // box in the viewport, which nothing scales; it moves along as 'lift()' updates that box's corner.
 function position(element: HTMLElement, axis?: Axis, tooltip = content(element)) {
     if (!tooltip) {
@@ -317,6 +320,20 @@ function position(element: HTMLElement, axis?: Axis, tooltip = content(element))
         state.origin = `${grown.corner[1] === 'e' ? 'left' : 'right'} ${grown.corner[0] === 's' ? 'top' : 'bottom'}`;
         state.x = (grown.x - edge.left) / scale;
         state.y = (grown.y - edge.top) / scale;
+    }
+    else if (axis === 'c') {
+        let centered = center({ anchor, height, margin: space, width: width * scale }),
+            edge = pin(anchor, element, lifted, scale, 0.5, 0.5, state),
+            x = (centered.x - edge.left) / scale,
+            y = (centered.y - edge.top) / scale;
+
+        state.maxHeight = centered.maxHeight / scale;
+        state.maxWidth = centered.maxWidth / scale;
+        // Scales out of the trigger's center, even when the content is pushed off it to stay on screen.
+        state.origin = `${(anchor.left + anchor.width / 2 - edge.left) / scale - x}px ${(anchor.top + anchor.height / 2 - edge.top) / scale - y}px`;
+        state.side = undefined;
+        state.x = x;
+        state.y = y;
     }
     else {
         let { maxHeight, maxWidth, side, x, y } = place({
@@ -409,4 +426,4 @@ function warm() {
 
 
 export { content, cool, lift, morph, morphs, position, px, shape, wait, warm };
-export type { Delay };
+export type { Axis, Delay };

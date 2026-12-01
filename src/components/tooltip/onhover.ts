@@ -1,8 +1,7 @@
 import { component, html, type Attributes } from '@esportsplus/template';
 import { onCleanup, reactive } from '@esportsplus/reactivity';
 import overlay from '~/components/overlay';
-import { content, cool, lift, morph, morphs, position, wait, warm, type Delay } from './utilities';
-import type { Axis } from '~/shared/placement';
+import { content, cool, lift, morph, morphs, position, wait, warm, type Axis, type Delay } from './utilities';
 
 
 type A = Attributes & Options & {
@@ -21,7 +20,8 @@ type A = Attributes & Options & {
 };
 
 type Options = {
-    // Keeps the content beside the trigger ('x') or above and below it ('y'); left out, either.
+    // Keeps the content beside the trigger ('x'), above and below it ('y'), or centered over it ('c'); left out, beside
+    // or above and below.
     axis?: Axis,
     // Keyboard focus never waits for the open delay.
     delay?: Delay,

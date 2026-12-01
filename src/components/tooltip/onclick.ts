@@ -1,12 +1,12 @@
 import { component, html, type Attributes } from '@esportsplus/template';
 import { onCleanup, reactive } from '@esportsplus/reactivity';
 import overlay from '~/components/overlay';
-import { content as surface, lift, morph, morphs, position } from './utilities';
-import type { Axis } from '~/shared/placement';
+import { content as surface, lift, morph, morphs, position, type Axis } from './utilities';
 
 
 type A = Attributes & {
-    // Keeps the content beside the trigger ('x') or above and below it ('y'); left out, either.
+    // Keeps the content beside the trigger ('x'), above and below it ('y'), or centered over it ('c'); left out, beside
+    // or above and below.
     axis?: Axis,
     // Controlled triggers handle their own clicks while sharing the tooltip's visibility and dismissal.
     manual?: boolean,

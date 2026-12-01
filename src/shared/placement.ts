@@ -5,6 +5,14 @@ type Align = 'center' | 'end' | 'start';
 
 type Axis = 'x' | 'y';
 
+type Centered = {
+    // The room the box has, so a larger box can be capped to scroll.
+    maxHeight: number;
+    maxWidth: number;
+    x: number;
+    y: number;
+};
+
 // Which way a box covering its anchor grows from it: down or up, and right or left.
 type Corner = 'ne' | 'nw' | 'se' | 'sw';
 
@@ -52,6 +60,18 @@ type Placement = {
 
 type Side = 'e' | 'n' | 's' | 'w';
 
+
+// Places a box over 'anchor', centered on it and shifted to stay on screen. Coordinates are the viewport's.
+function center({ anchor, height, margin, width }: Covering): Centered {
+    let view = viewport();
+
+    return {
+        maxHeight: Math.max(0, view.height - margin * 2),
+        maxWidth: Math.max(0, view.width - margin * 2),
+        x: fit(anchor.left + anchor.width / 2 - width / 2, width, view.width, margin),
+        y: fit(anchor.top + anchor.height / 2 - height / 2, height, view.height, margin)
+    };
+}
 
 // Places a box over 'anchor', growing out of it toward 'corner', the one it last grew toward, on each axis it still fits
 // along; otherwise down and right while they fit, else whichever way has more room. Shifted across to stay on screen,
@@ -141,5 +161,5 @@ function place({ align = 'center', anchor, axis, gap = 0, height, margin, side: 
 }
 
 
-export { expand, margin, place };
-export type { Align, Axis, Corner, Expansion, Placement, Side };
+export { center, expand, margin, place };
+export type { Align, Axis, Centered, Corner, Expansion, Placement, Side };
