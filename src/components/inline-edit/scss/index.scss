@@ -37,23 +37,17 @@
 
 
     &-display,
-    &-editor,
     & > #{&}-field {
         border-radius: var(--border-radius);
         grid-area: 1 / 1;
-        padding-block: var(--padding-vertical);
-        padding-inline: var(--padding-start) var(--padding-end);
-        width: 100%;
-    }
-
-    // The rich field's text wraps and lays out as the markdown editor's own, so only the plain boxes clip theirs.
-    &-display,
-    & > #{&}-field {
         overflow: hidden;
         overflow-wrap: var(--overflow-wrap);
+        padding-block: var(--padding-vertical);
+        padding-inline: var(--padding-start) var(--padding-end);
         text-align: start;
         text-overflow: var(--text-overflow);
         white-space: var(--white-space);
+        width: 100%;
     }
 
     // Stays in the cell while editing (hidden), so the field inherits its exact width and starting height.
@@ -80,18 +74,6 @@
 
         #{tokens.state(inactive, '.inline-edit--empty')} > & {
             color: var(--placeholder-color);
-        }
-    }
-
-    // The rich field is the markdown editor itself, always editable, so a click drops the caret where it lands; it
-    // takes the field's look only while editing.
-    &-editor {
-        background: var(--background);
-        transition: background-color var(--transition-duration) var(--transition-timing-function);
-
-
-        #{tokens.state(active, '.inline-edit')} > & {
-            box-shadow: var(--ring);
         }
     }
 

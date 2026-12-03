@@ -63,7 +63,9 @@ type MarkdownController = Omit<Controller, 'setDocument' | 'setOptions'> & {
 };
 
 type MarkdownOptions = Options & {
-    // Grows with its text instead of scrolling, without the field's own chrome, to sit within running content.
+    // Grows with its text instead of scrolling, without the field's own chrome, to sit within running content. With
+    // an onSave callback it edits in place: focus leaving it, Enter for one line or Mod+Enter for several saves the
+    // tidied text if it changed, Escape puts it back, and a change made while it rests, like a ticked task, saves.
     inline?: boolean;
     // Line breaks typed, pasted or dropped become spaces, and Enter adds none.
     singleLine?: boolean;
@@ -115,6 +117,8 @@ const NAVIGATION = /^(ArrowDown|ArrowLeft|ArrowRight|ArrowUp|End|Home|PageDown|P
 const NONE: readonly number[] = [];
 
 const NO_TOKENS: readonly Token[] = [];
+
+const SPACES = /\s+/g;
 
 // A line whose text so far is '[]' or '[ ]': a space turns it into a task item.
 const TASK = /^\[ ?\]$/;
@@ -206,6 +210,8 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
         // Content height the minimap last drew.
         drawn = 0,
         dropAt: number | null = null,
+        // An inline editor holds focus: between an edit's start and its end.
+        editing = false,
         elements = new Map<Unit, HTMLElement>(),
         escapeTab = false,
         folds: FoldRange[] = [],
@@ -240,6 +246,8 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
         placed: { anchor: Point; focus: Point } | null = null,
         rendered: Unit[] = [],
         resize: Observer | undefined = observer(resized),
+        // The text an inline editor last rested with: what an edit saves against, and what Escape puts back.
+        rested = model.value,
         revealing = false,
         ruler: HTMLElement | undefined,
         secondary = false,
@@ -498,6 +506,8 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
         blocks = parseMarkdown(model);
         composed = '';
         composing = null;
+        editing = false;
+        rested = model.value;
         dropAt = null;
         escapeTab = false;
         folds = memo?.revision === model.revision ? memo.folds : [];
@@ -833,6 +843,28 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
         schedule();
 
         return changed;
+    }
+
+    // Ends an inline edit: committed, its text is tidied and saved if it differs; otherwise it goes back as it was.
+    function finish(commit: boolean, keyboard: boolean) {
+        if (!editing) {
+            return;
+        }
+
+        editing = false;
+
+        if (commit) {
+            settle();
+        }
+        else {
+            controller.setValue(rested);
+        }
+
+        let active = host?.ownerDocument.activeElement;
+
+        if (keyboard && active instanceof HTMLElement && host?.contains(active)) {
+            active.blur();
+        }
     }
 
     // Backspace or Delete at a single selection: a selection goes, a caret takes the visible character beside it,
@@ -1696,6 +1728,16 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
 
             if (change.textChanged) {
                 callbacks.onChange?.(snapshot.value, change, snapshot);
+
+                // At rest, a value set from outside is the new baseline; anything else, like a ticked task, saves.
+                if (saves() && !editing) {
+                    if (change.source === 'external') {
+                        rested = snapshot.value;
+                    }
+                    else {
+                        settle();
+                    }
+                }
             }
         });
     }
@@ -1746,6 +1788,29 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
         }
 
         return out;
+    }
+
+    // Saves an inline editor's tidied text when it differs from the text it last rested with.
+    function settle() {
+        let text = options.singleLine ? model.value.replace(SPACES, ' ').trim() : model.value.trim();
+
+        let changed = text !== rested;
+
+        // Before the tidy, which comes back through the subscription as an external change.
+        rested = text;
+
+        if (text !== model.value) {
+            controller.setValue(text);
+        }
+
+        if (changed) {
+            callbacks.onSave?.(text, model.state);
+        }
+    }
+
+    // Inline with a save callback: an edit saves as it ends, rather than on the save shortcut alone.
+    function saves() {
+        return !!options.inline && !!callbacks.onSave;
     }
 
     // One line keeps every break as a space.
@@ -2225,6 +2290,17 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
                 return;
             }
 
+            // An inline edit ends on Escape, put back, and on Enter for one line or Mod+Enter for several, saved.
+            if (saves() && editing) {
+                let mod = apple ? e.metaKey : e.ctrlKey;
+
+                if (e.key === 'Escape' || (e.key === 'Enter' && (options.singleLine || mod))) {
+                    e.preventDefault();
+                    finish(e.key === 'Enter', true);
+                    return;
+                }
+            }
+
             if (e.key === 'Escape') {
                 escapeTab = true;
 
@@ -2390,9 +2466,19 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
                 },
                 ondisconnect: () => controller.dispose(),
                 ondocumentselectionchange: capture,
+                onfocusin: () => {
+                    if (saves()) {
+                        editing = true;
+                    }
+                },
                 // Read a frame on, once focus has landed: in the toolbar or the text it stays, anywhere else it closes.
-                onfocusout: () => {
+                // Focus moving between the text and its toolbar stays in an inline edit; leaving both ends it, saved.
+                onfocusout: (e: FocusEvent) => {
                     requestAnimationFrame(bar.refresh);
+
+                    if (!host?.contains(e.relatedTarget as Node | null)) {
+                        finish(true, false);
+                    }
                 },
                 // A modifier released in another window never reaches this one.
                 onwindowblur: () => {

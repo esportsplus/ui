@@ -30,45 +30,25 @@
     }
 
 
-    // The display, the rich editor and the plain field share one box, so switching between them never moves the text.
+    // The display and the field share one box, so switching between them never moves the text; both keep to one line,
+    // cut short.
     &-display,
-    &-editor,
     & > #{&}-field {
         --border-radius: var(--border-radius-400);
+        --overflow-wrap: normal;
         --padding-end: 36px;
         --padding-start: var(--box-padding-start);
         --padding-vertical: var(--box-padding-vertical);
         --placeholder-color: var(--color-text-300);
-    }
-
-    // The plain boxes keep to one line, cut short; the rich field's text wraps as the markdown editor lays it out.
-    &-display,
-    & > #{&}-field {
-        --overflow-wrap: normal;
         --text-overflow: ellipsis;
         --white-space: pre;
     }
 
-    // Tinted on hover, until editing turns the editor into a field.
-    &-display,
-    &-editor {
+    // Tinted on hover, until editing turns it into a field.
+    &-display {
         @extend %background-state;
         --background-hover: var(--surface-background-hover);
         --background-pressed: var(--background-hover);
-    }
-
-    &-editor {
-        #{tokens.state(active, '.inline-edit')} > & {
-            @extend %surface-raise;
-            --background-default: var(--surface-background-default);
-            --background-hover: var(--background-default);
-            --ring: 0 0 0 1.5px var(--surface-border-pressed);
-        }
-
-        #{tokens.state(active, '.inline-edit--seamless')} > & {
-            --background-default: transparent;
-            --ring: none;
-        }
     }
 
     // Qualified by the root so it wins over the reused input/textarea styles regardless of stylesheet order.

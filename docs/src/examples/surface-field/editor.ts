@@ -1,6 +1,6 @@
 import { reactive } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
-import { icon, surfaceField } from '@esportsplus/ui/components';
+import { icon, inlineEdit, surfaceField } from '@esportsplus/ui/components';
 import fitSvg from '@esportsplus/ui/svg/fit.svg';
 import minus from '@esportsplus/ui/svg/minus.svg';
 import plus from '@esportsplus/ui/svg/plus.svg';
@@ -362,7 +362,7 @@ export default function editor(settings: Parameters<typeof surfaceField>[0]['sta
                     {
                         bounded: false,
                         class: 'surface-field-editor-node',
-                        editable: true,
+                        label: node.state.title,
                         minHeight: 64,
                         minWidth: 120,
                         name: node.id,
@@ -378,7 +378,18 @@ export default function editor(settings: Parameters<typeof surfaceField>[0]['sta
                         ports: true,
                         state: node.state
                     },
-                    html`<small class='surface-field-editor-node-kind'>${node.kind}</small>`
+                    html`
+                        ${inlineEdit({
+                            class: 'inline-edit--seamless surface-field-surface-title',
+                            label: `${node.state.title} title`,
+                            onsave: (value: string) => {
+                                node.state.title = value;
+                            },
+                            placeholder: 'Untitled',
+                            value: node.state.title
+                        })}
+                        <small class='surface-field-editor-node-kind'>${node.kind}</small>
+                    `
                 ))}
             </div>
         </div>

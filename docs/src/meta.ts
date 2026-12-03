@@ -73,7 +73,7 @@ const meta: Record<string, Meta> = {
         description: 'Image previews with rounded framing, overlapping stacks, and status indicators, plus lazyloaded images that fade their placeholder out over the decoded full image.'
     },
     'inline-edit': {
-        description: 'Click-to-edit text that swaps to a field in place, saving on Enter or blur and cancelling on Escape; the rich variant edits markdown in place, with a per-field whitelist of formatting in a toolbar that follows the selection.'
+        description: 'Click-to-edit text that swaps to a field in place, saving on Enter or blur and cancelling on Escape.'
     },
     input: {
         description: 'Single-line text field with focus and validation states, a chip field that turns typed or pasted text into tags, and a numeric field whose label scrubs the value on drag.'
@@ -139,7 +139,7 @@ const meta: Record<string, Meta> = {
         description: 'Auto-advancing stories of any content with segmented progress bars over the card or floating beneath it, optionally as dots whose active pill counts down, tap or drag to navigate, and press-and-hold to pause.'
     },
     'surface-field': {
-        description: 'Canvas field of dots and lines lit by the pointer, rippling on press and bending around draggable, resizable, inline-editable surfaces of any shape, with links drawn through the field, a camera it follows as a parallax floor, and an optional worker to draw in (Surface Field).'
+        description: 'Canvas field of dots and lines lit by the pointer, rippling on press and bending around draggable, resizable surfaces of any shape holding any content, with links drawn through the field, a camera it follows as a parallax floor, and an optional worker to draw in (Surface Field).'
     },
     switch: {
         description: 'Toggle control for binary on and off settings, plus switch groups with a select-all header and Shift-click ranges.'

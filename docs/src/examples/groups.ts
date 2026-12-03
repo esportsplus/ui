@@ -56,7 +56,6 @@ const groups: Record<string, Group[]> = {
         { title: 'lazy loading', members: [['lazyload', 'Default'], ['error', 'Error']] }
     ],
     'inline-edit': [
-        { title: 'rich text', members: [['every feature', 'Every feature'], ['one line, bold + italic only', 'One line, bold and italic'], ['seamless', 'Seamless']] },
         { title: 'save status', members: ['save status', ['save status states', 'Status states']] }
     ],
     input: [

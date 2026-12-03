@@ -1,7 +1,6 @@
 import { reactive } from '@esportsplus/reactivity';
 import { component, html, type Attributes } from '@esportsplus/template';
 import { clamp } from '~/shared/clamp';
-import inlineEdit from '~/components/inline-edit';
 import '~/components/card/scss/index.scss';
 
 
@@ -16,19 +15,15 @@ type Point = { x: number, y: number };
 // Pointer and centre are viewport px; the rest is the geometry the gesture started from.
 type Start = Geometry & { cx: number, cy: number, grip: Grip, moved: boolean, pointerX: number, pointerY: number, scale: number };
 
-// Receives every move, resize, turn and edit, so edges, a minimap or a store can follow the surface.
-type State = Omit<Geometry, 'rotation'> & { body?: string, rotation?: number, title?: string };
+// Receives every move, resize and turn, so edges, a minimap or a store can follow the surface.
+type State = Omit<Geometry, 'rotation'> & { rotation?: number };
 
 type Surface = Attributes & {
-    // Text under the header; an inline-edited note when `editable`.
-    body?: string;
     // Keep the surface inside its parent. Turn off for surfaces in an unbounded world such as a pannable canvas.
     bounded?: boolean;
-    // Edit the title and body in place.
-    editable?: boolean;
     height?: number;
-    // Names the surface in its accessible label; defaults to the title.
-    label?: string;
+    // Names the surface in its accessible label.
+    label: string;
     minHeight?: number;
     minWidth?: number;
     // Names the surface for field links and `onlink`, like `data-surface-field` on any other element.
@@ -37,16 +32,11 @@ type Surface = Attributes & {
     onlink?: (to: string) => void;
     // The end of the link being drawn from the out port, in the parent's px; null once it is let go.
     onlinking?: (point: Point | null) => void;
-    onsave?: (key: 'body' | 'title', value: string) => void;
     // Connection dots on both sides: links arrive on the left and are drawn out from the right.
     ports?: boolean;
-    // Edit the body with the markdown editor and its formatting toolbar instead of plain text.
-    rich?: boolean;
     // Degrees, clockwise.
     rotation?: number;
     state?: State;
-    // Shown in the header; an inline edit when `editable`.
-    title?: string;
     width?: number;
     x?: number;
     y?: number;
@@ -59,6 +49,10 @@ const CORNERS = [['ne', 1, -1], ['nw', -1, -1], ['se', 1, 1], ['sw', -1, 1]] as 
 const DRAG_SLOP = 3;
 
 const EDGES = [['e', 1, 0], ['n', 0, -1], ['s', 0, 1], ['w', -1, 0]] as const;
+
+// A press on a control or on editable text works it instead of carrying the surface; `data-grip='none'` opts anything
+// else out.
+const INTERACTIVE = "a[href], button, input, label, select, textarea, [contenteditable]:not([contenteditable='false']), [data-grip='none']";
 
 
 let z = 1;
@@ -74,9 +68,7 @@ function wrap(degrees: number) {
 
 export default component<Surface>(
     function(this, {
-        body,
         bounded = true,
-        editable = false,
         height = 160,
         label,
         minHeight = 72,
@@ -84,12 +76,9 @@ export default component<Surface>(
         name,
         onlink,
         onlinking,
-        onsave,
         ports = false,
-        rich = false,
         rotation = 0,
         state,
-        title,
         width = 240,
         x = 0,
         y = 0,
@@ -101,12 +90,8 @@ export default component<Surface>(
 
         if (state) {
             ({ height, width, x, y } = state);
-            body = state.body ?? body;
             rotation = state.rotation ?? rotation;
-            title = state.title ?? title;
         }
-
-        let called = label ?? title ?? 'Surface';
 
         function apply() {
             if (!element) {
@@ -151,10 +136,10 @@ export default component<Surface>(
             view.selected = true;
 
             let target = event.target as Element,
-                held = target.closest<HTMLElement>('[data-grip]');
+                held = target.closest<HTMLElement>('[data-grip]'),
+                control = target.closest(INTERACTIVE);
 
-            // A press on editable text edits it; anywhere else on the body carries the surface.
-            if (!held || (held === element && target.closest('.inline-edit'))) {
+            if (!held || (held === element && control && element.contains(control))) {
                 return;
             }
 
@@ -319,18 +304,10 @@ export default component<Surface>(
             }
         }
 
-        function save(key: 'body' | 'title', value: string) {
-            if (state) {
-                state[key] = value;
-            }
-
-            onsave?.(key, value);
-        }
-
         return html`
             <div
                 aria-keyshortcuts='ArrowUp ArrowDown ArrowLeft ArrowRight Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight [ ] Escape'
-                aria-label='${`${called}: arrow keys move it, Alt and the arrow keys resize it, [ and ] turn it`}'
+                aria-label='${`${label}: arrow keys move it, Alt and the arrow keys resize it, [ and ] turn it`}'
                 aria-roledescription='surface'
                 class='card card--ring surface-field-surface'
                 data-grip='move'
@@ -366,29 +343,6 @@ export default component<Surface>(
             >
                 <span aria-hidden='true' class='surface-field-surface-lift'></span>
                 <div class='surface-field-surface-content'>
-                    ${title !== undefined && (
-                        editable
-                            ? inlineEdit({
-                                class: 'inline-edit--seamless surface-field-surface-title',
-                                label: `${called} title`,
-                                onsave: (value: string) => save('title', value),
-                                placeholder: 'Untitled',
-                                value: title
-                            })
-                            : html`<span class='surface-field-surface-title'>${title}</span>`
-                    )}
-                    ${body !== undefined && (
-                        editable
-                            ? (rich ? inlineEdit.rich : inlineEdit)({
-                                class: 'inline-edit--seamless surface-field-surface-body',
-                                label: `${called} note`,
-                                multiline: true,
-                                onsave: (value: string) => save('body', value),
-                                placeholder: 'Add a note',
-                                value: body
-                            })
-                            : html`<p class='surface-field-surface-body'>${body}</p>`
-                    )}
                     ${content}
                 </div>
                 ${ports && html`

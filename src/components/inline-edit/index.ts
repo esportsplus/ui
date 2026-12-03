@@ -5,7 +5,6 @@ import pencil from '@esportsplus/ui/svg/pencil.svg';
 import icon from '~/components/icon';
 import input from '~/components/input';
 import textarea from '~/components/textarea';
-import rich from './rich';
 import status, { INLINE_EDIT_STATUS, type Status } from './status';
 import './scss/index.scss';
 
@@ -178,9 +177,7 @@ function template(
 }
 
 
-const plain = component(template, { display: INLINE_EDIT_DISPLAY, field: INLINE_EDIT_FIELD, status: INLINE_EDIT_STATUS });
-
-const inlineEdit: typeof plain & { rich: typeof rich } = Object.assign(plain, { rich });
+const inlineEdit = component(template, { display: INLINE_EDIT_DISPLAY, field: INLINE_EDIT_FIELD, status: INLINE_EDIT_STATUS });
 
 
 export default inlineEdit;

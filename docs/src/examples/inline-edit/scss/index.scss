@@ -23,10 +23,6 @@
         gap: var(--size-200);
     }
 
-    &--wide {
-        width: 560px;
-    }
-
     &-avatar {
         @extend %surface-lower;
         align-items: center;

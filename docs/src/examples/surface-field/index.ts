@@ -1,6 +1,6 @@
 import { effect, reactive, untrack } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
-import { colorPicker, range, select, surfaceField, switch as toggle, tooltip } from '@esportsplus/ui/components';
+import { colorPicker, editor as editors, inlineEdit, range, select, surfaceField, switch as toggle, tooltip } from '@esportsplus/ui/components';
 import worker from '@esportsplus/ui/components/surface-field/worker?worker&url';
 import scrollbar from '@esportsplus/ui/modifiers/scrollbar';
 import editor from 'docs/examples/surface-field/editor';
@@ -117,7 +117,14 @@ function accent(settings: Settings) {
         <div class='surface-field-demo-row surface-field-demo-row--inline'>
             <span class='surface-field-demo-label'>Accent color</span>
             ${tooltip.onclick(
-                { class: 'surface-field-demo-accent' },
+                {
+                    class: 'surface-field-demo-accent',
+                    content: () => html`
+                        <div class='tooltip-content surface-field-demo-picker'>
+                            ${colorPicker({ state: picker, value: settings.accent })}
+                        </div>
+                    `
+                },
                 html`
                     <button
                         aria-label='Accent color'
@@ -125,9 +132,6 @@ function accent(settings: Settings) {
                         style='${() => `--swatch: ${settings.accent};`}'
                         type='button'
                     ></button>
-                    <div class='tooltip-content surface-field-demo-picker'>
-                        ${colorPicker({ state: picker, value: settings.accent })}
-                    </div>
                 `
             )}
         </div>
@@ -264,17 +268,22 @@ export default {
                                 state: settings
                             },
                             [
-                                surfaceField.surface({
-                                    body: 'Drag to move me, or click to resize or turn me. Select text to format it; a channel runs to the pill.',
-                                    editable: true,
-                                    height: 170,
-                                    name: 'note',
-                                    rich: true,
-                                    title: 'Note',
-                                    width: 240,
-                                    x: 32,
-                                    y: 32
-                                }),
+                                surfaceField.surface(
+                                    { height: 170, label: 'Note', name: 'note', width: 240, x: 32, y: 32 },
+                                    html`
+                                        ${inlineEdit({
+                                            class: 'inline-edit--seamless surface-field-surface-title',
+                                            label: 'Note title',
+                                            placeholder: 'Untitled',
+                                            value: 'Note'
+                                        })}
+                                        ${editors.markdown({
+                                            class: 'surface-field-surface-body',
+                                            options: { inline: true, label: 'Note', placeholder: 'Add a note', toolbar: ['bold', 'italic', 'link', 'copy'] },
+                                            value: 'Drag to move me, or click to resize or turn me. Select text to format it; a channel runs to the pill.'
+                                        })}
+                                    `
+                                ),
                                 surfaceField.surface(
                                     { class: 'surface-field-demo-pill', height: 64, label: 'pill', name: 'pill', rotation: -6, width: 190, x: 48, y: 260 },
                                     html`<p class='surface-field-demo-note'>Rounded and turned: the clearing follows both.</p>`
