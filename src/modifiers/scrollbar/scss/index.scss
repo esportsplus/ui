@@ -87,7 +87,6 @@
     syntax: '<length>';
 }
 
-// The scope styles existing scroll containers without making every descendant scrollable or reserving gutters.
 .--scrollbar {
     overflow: var(--scrollbar-overflow, auto);
     scrollbar-gutter: var(--scrollbar-gutter, stable);
@@ -350,7 +349,8 @@
         }
     }
 
-    &-hidden {
+    // Doubled so it outranks the custom bar's track size below, which the fade masks would otherwise keep a strip for.
+    &.--scrollbar-hidden {
         --scrollbar-track-size: 0px;
         scrollbar-width: none;
 
@@ -403,13 +403,8 @@
 }
 
 // Clipped descendants must pass wheel input to their scroller instead of trapping it at their own boundary.
-.--scrollbar,
-:where(.--scrollbar-scope) {
+.--scrollbar {
     overscroll-behavior: var(--scrollbar-overscroll);
-}
-
-.--scrollbar,
-:where(.--scrollbar-scope, .--scrollbar-scope *) {
     scroll-behavior: var(--scrollbar-behavior, smooth);
     scrollbar-color: var(--scrollbar-color-default) var(--scrollbar-rail-color);
     scrollbar-width: var(--scrollbar-width);

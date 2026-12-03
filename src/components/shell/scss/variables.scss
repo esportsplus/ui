@@ -83,16 +83,8 @@
         --background-pressed: transparent;
     }
 
-    // A scrollbar scope, so whatever a panel's content scrolls takes the modifier's bar. Only scrollers that opt in
-    // with 'scrollbar()' scroll smoothly; the rest keep scrolling as they did.
     &-body {
         --min-width: 200px;
-        --scrollbar-behavior: auto;
-
-
-        .--scrollbar {
-            --scrollbar-behavior: smooth;
-        }
     }
 
     &-dock {

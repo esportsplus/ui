@@ -38,15 +38,6 @@ export default {
             title: 'visible on hover or keyboard focus'
         },
         {
-            render: () => html`
-                <div class='--scrollbar-scope' style='display: grid; gap: var(--size-400); grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%;'>
-                    <div style='${box} overflow-y: auto;'>${rows(14)}</div>
-                    <div class='--scrollbar-blue' style='${box} overflow-y: auto; --scrollbar-size: 10px; --scrollbar-behavior: auto;'>${rows(14)}</div>
-                </div>
-            `,
-            title: 'scope: inherited defaults and child overrides'
-        },
-        {
             render: () => html`<div ${scrollbar({ hidden: true })} style='${box}'>${rows(14)}</div>`,
             title: 'hidden bar'
         },

@@ -458,7 +458,7 @@ const group = (context: Context, live: Live) => {
                     ${icon({ 'aria-hidden': 'true' }, close)}
                 </button>
             </div>`}
-            <div class='shell-body --scrollbar-scope'>
+            <div class='shell-body'>
                 ${subtree(
                     () => live().group.active ?? '',
                     () => {
