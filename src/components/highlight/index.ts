@@ -392,7 +392,9 @@ export default component<A>(
 
             let rect = item.getBoundingClientRect(),
                 // A transformed ancestor (a dialog scaling open) skews client rects; scale back to layout pixels.
-                scale = parent.offsetWidth / box.width,
+                // 'offsetWidth' rounds to a whole pixel, so within that rounding the box is untransformed: dividing by
+                // a fractional width would wobble every layer by a fraction of a pixel on each resize frame.
+                scale = Math.abs(parent.offsetWidth - box.width) < 1 ? 1 : parent.offsetWidth / box.width,
                 height = rect.height * scale,
                 width = rect.width * scale,
                 x = (rect.left - box.left) * scale - parent.clientLeft + parent.scrollLeft,
