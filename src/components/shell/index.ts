@@ -1,4 +1,4 @@
-import { effect, flush, onCleanup, reactive, read, root, signal, untrack, write, type ReactiveArray } from '@esportsplus/reactivity';
+import { computed, effect, flush, onCleanup, reactive, read, root, signal, untrack, write, type ReactiveArray } from '@esportsplus/reactivity';
 import { component, html, render, type Attributes, type Renderable } from '@esportsplus/template';
 import icon from '~/components/icon';
 import tooltip from '~/components/tooltip';
@@ -225,6 +225,9 @@ const shell = component(
             // Each tab strip's group, so a tab sorted into a strip moves into its group.
             strips = new WeakMap<ReactiveArray<Surface>, string>(),
             subject = reactive({ group: '', surface: '' }),
+            // Every layout write (a resize rewrites the sizes) reruns the condition, but a header only rebuilds its
+            // switch button when the answer flips.
+            switches = computed(() => allGroups(shown(state.layout).main).length > 1),
             switching: Controller | undefined,
             unobserve: VoidFunction | undefined,
             workspace: HTMLElement | undefined;
@@ -448,7 +451,7 @@ const shell = component(
 
                 switching?.open({ x: left, y: bottom });
             },
-            switches: () => allGroups(shown(state.layout).main).length > 1
+            switches: () => read(switches)
         };
 
         function attach(surface: string, slot: HTMLElement) {
