@@ -48,7 +48,7 @@ function contained(description: string) {
                     state,
                     style: `--max-width: 220px; --padding-horizontal: var(--size-500); --padding-vertical: var(--size-500);`
                 },
-                html`
+                () => html`
                     <div class='preview-text'>${description}</div>
                     <div
                         class='button'
@@ -80,7 +80,7 @@ function rail() {
                     rail: true,
                     style: `--max-width: 220px; --padding-horizontal: 0px; --padding-vertical: var(--size-300);`
                 },
-                html`
+                () => html`
                     <nav>
                         ${ROWS.map(({ icon: href, label }) => html`
                             <a href='#' style='${ROW}' onclick='${(e: MouseEvent) => e.preventDefault()}'>
@@ -109,7 +109,7 @@ function demo(variant: string, description: string, style = '') {
                 state,
                 style: `--padding-horizontal: var(--size-600); --padding-vertical: var(--size-600); ${style}`
             },
-            html`
+            () => html`
                 <h3 style='margin: 0 0 var(--size-400);'>Overlay title</h3>
                 <div class='preview-text'>${description}</div>
                 <div
@@ -136,7 +136,7 @@ function stacked(modal: boolean) {
                 state: states[i],
                 style: `--padding-horizontal: var(--size-600); --padding-vertical: var(--size-600);`
             },
-            html`
+            () => html`
                 <h3 style='margin: var(--size-300) 0 var(--size-400);'>${title}</h3>
                 <div class='preview-text'>${description}</div>
                 <div style='display: flex; gap: var(--size-300); margin-top: var(--size-500);'>

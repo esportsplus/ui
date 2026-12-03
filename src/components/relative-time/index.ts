@@ -331,12 +331,40 @@ function template(this: { attributes?: Partial<A> } | void, { date, state = reac
 
     onCleanup(() => cancel?.());
 
+    let hover = tooltip.onhover.trigger({
+        content: () => html`
+            <span
+                class='tooltip-message relative-time-tooltip'
+                id='${id}'
+                role='tooltip'
+                ${this?.attributes?.[RELATIVE_TIME_TOOLTIP]}
+                ${attributes[RELATIVE_TIME_TOOLTIP]}
+                ${{
+                    // Taken as it binds, so the open measures the message just mounted.
+                    style: (element: HTMLElement) => {
+                        message = element;
+
+                        return { right: tip.shift ? `calc(50% - ${tip.shift}px)` : undefined };
+                    }
+                }}
+            >
+                ${() => {
+                    let value = read(time);
+
+                    return value !== null && TOOLTIP_FORMAT.format(value);
+                }}
+            </span>
+        `,
+        delay: { open: TOOLTIP_DELAY },
+        state: tip
+    });
+
     return html`
         <time
             class='relative-time tooltip'
             ${this?.attributes}
             ${attributes}
-            ${tooltip.onhover.trigger({ delay: { open: TOOLTIP_DELAY }, state: tip })}
+            ${hover.attributes}
             ${{
                 'aria-describedby': () => tip.active && id,
                 datetime: () => {
@@ -361,25 +389,7 @@ function template(this: { attributes?: Partial<A> } | void, { date, state = reac
                 <span class='relative-time-digits'>${html.reactive(slots, (slot) => html`<span class='relative-time-slot ${slot.entering && 'relative-time-slot--entering'}' ${bind(slot, 'relative-time-slot')}>${html.reactive(slot.glyphs!, (item) => glyph(item, 'relative-time-digit'))}</span>`)}</span>
                 <span class='relative-time-rests'>${html.reactive(rests, (item) => glyph(item, 'relative-time-rest'))}</span>
             </span>
-            <span
-                class='tooltip-message relative-time-tooltip'
-                id='${id}'
-                role='tooltip'
-                ${this?.attributes?.[RELATIVE_TIME_TOOLTIP]}
-                ${attributes[RELATIVE_TIME_TOOLTIP]}
-                ${{
-                    onconnect: (element: HTMLElement) => {
-                        message = element;
-                    },
-                    style: () => ({ right: tip.shift ? `calc(50% - ${tip.shift}px)` : undefined })
-                }}
-            >
-                ${() => {
-                    let value = read(time);
-
-                    return value !== null && TOOLTIP_FORMAT.format(value);
-                }}
-            </span>
+            ${hover.surface}
         </time>
     `;
 }

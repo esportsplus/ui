@@ -1,7 +1,8 @@
-import { component, html, type Attributes } from '@esportsplus/template';
-import { onCleanup, reactive } from '@esportsplus/reactivity';
+import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
+import { flush, onCleanup, reactive } from '@esportsplus/reactivity';
 import overlay from '~/components/overlay';
-import { content, cool, lift, morph, morphs, position, wait, warm, type Axis, type Delay } from './utilities';
+import { presence } from '~/components/overlay/popup';
+import { content as find, cool, lift, morph, morphs, position, wait, warm, type Axis, type Delay } from './utilities';
 
 
 type A = Attributes & Options & {
@@ -23,6 +24,8 @@ type Options = {
     // Keeps the content beside the trigger ('x'), above and below it ('y'), or centered over it ('c'); left out, beside
     // or above and below.
     axis?: Axis,
+    // The surface, a '.tooltip-content' or '.tooltip-message', rendered afresh on every open.
+    content: () => Renderable<unknown>,
     // Keyboard focus never waits for the open delay.
     delay?: Delay,
     state?: { active: boolean }
@@ -73,7 +76,7 @@ function safe(element: HTMLElement, x: number, y: number) {
         return;
     }
 
-    let tooltip = content(element);
+    let tooltip = find(element);
 
     if (!tooltip) {
         return;
@@ -111,13 +114,14 @@ function safe(element: HTMLElement, x: number, y: number) {
 }
 
 
-// The hover behaviour without an element of its own: spread it on any '.tooltip' element that holds a
-// '.tooltip-content' or '.tooltip-message'.
-function trigger({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, state = reactive({ active: false }) }: Options = {}) {
+// The hover behaviour without an element of its own: spread 'attributes' on any '.tooltip' element and render
+// 'surface' inside it, which holds the content while it shows.
+function trigger({ axis, content, delay: { close: closing = 0, open: opening = 0 } = {}, state = reactive({ active: false }) }: Options) {
     let following: VoidFunction | undefined,
         leaving: ReturnType<typeof setTimeout> | undefined,
         local = reactive({ instant: false, morphing: false, safe: '' }),
         morphed: VoidFunction | undefined,
+        mounted = presence(),
         pending: VoidFunction | undefined,
         surface: HTMLElement | undefined,
         x = 0,
@@ -138,17 +142,22 @@ function trigger({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, 
         }
 
         state.active = false;
+        mounted.preparing = false;
     }
 
+    // Rendered first, so it is lifted, placed and seeded before it opens.
     function open(element: HTMLElement) {
         pending = undefined;
+        mounted.preparing = true;
+        flush();
         following?.();
         following = lift(element);
-        surface = content(element);
+        surface = find(element);
         position(element, axis);
         morphed = morph(element, () => {
             morphed = undefined;
             state.active = true;
+            mounted.preparing = false;
         });
     }
 
@@ -179,19 +188,20 @@ function trigger({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, 
 
     let handlers = morphs(local),
         popup = overlay.popup({
-            canDismiss: () => !!(pending || morphed),
             // Stops following once the close has played out and the content has left the top layer.
             onclosed: () => {
                 following?.();
                 following = undefined;
             },
             ondismiss: close,
+            pending: () => !!(pending || morphed),
             popover: true,
+            presence: mounted,
             state,
-            target: content
+            target: find
         });
 
-    return [popup, handlers, {
+    let attributes = [popup, handlers, {
         class: [
             () => state.active && local.instant && 'tooltip--instant',
             () => local.morphing && 'tooltip--morphing',
@@ -255,14 +265,21 @@ function trigger({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, 
         },
         style: () => local.safe
     }];
+
+    return { attributes, surface: () => mounted.mounted && content() };
 }
 
 
 export default component(
-    ({ axis, delay, state, ...attributes }: A, content) => html`
-        <div class='tooltip' ${attributes} ${trigger({ axis, delay, state })}>
-            ${content}
-        </div>
-    `,
+    ({ axis, content, delay, state, ...attributes }: A, label) => {
+        let hover = trigger({ axis, content, delay, state });
+
+        return html`
+            <div class='tooltip' ${attributes} ${hover.attributes}>
+                ${label}
+                ${hover.surface}
+            </div>
+        `;
+    },
     { trigger }
 );

@@ -95,7 +95,7 @@ export default {
                             }
                         }}
                     >
-                        ${announcement({ 'aria-label': 'Announcement', role: 'region', state }, bar(
+                        ${announcement({ 'aria-label': 'Announcement', role: 'region', state }, () => bar(
                             '',
                             html`
                                 ${icon({ 'aria-hidden': 'true' }, bolt)}
@@ -151,7 +151,7 @@ export default {
 
                 return html`
                     <div class='announcement-demo announcement-demo--short'>
-                        ${announcement({ 'aria-label': 'Maintenance', role: 'region', state }, bar(
+                        ${announcement({ 'aria-label': 'Maintenance', role: 'region', state }, () => bar(
                             'announcement-demo-bar--blue',
                             html`<p class='announcement-demo-text'>Scheduled maintenance on Sunday from 02:00 to 03:00 UTC.</p>`,
                             () => state.active = false

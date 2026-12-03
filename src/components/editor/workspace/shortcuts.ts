@@ -205,7 +205,7 @@ const shortcuts = ({ apple, id, keybindings, onchange, state }: A) => {
             class: 'card code-workspace-keybindings',
             state
         },
-        html`
+        () => html`
             <div class='code-workspace-keybindings-header'>
                 <h2 class='code-workspace-keybindings-title' id='${id}-keybindings'>Keyboard Shortcuts</h2>
                 <button

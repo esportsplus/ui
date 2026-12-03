@@ -4,6 +4,7 @@ import checkbox from '~/components/checkbox';
 import highlight, { type A as HighlightAttributes } from '~/components/highlight';
 import icon from '~/components/icon';
 import overlay from '~/components/overlay';
+import { presence } from '~/components/overlay/popup';
 import scrollbar from '~/modifiers/scrollbar';
 import { finished } from '~/shared/animation';
 import { follow } from '~/shared/follow';
@@ -74,7 +75,8 @@ type MenuNode = {
     panel?: HTMLElement;
     parent?: MenuNode;
     // A branch panel's place over its parent: 'top' in the parent's box, how far it is lifted above the row that opened
-    // it to stay on screen, and the height it scrolls past.
+    // it to stay on screen, and the height it scrolls past. 'render' holds from drilling in until its close has played
+    // out.
     state: { height: number | undefined, lift: number, open: boolean, render: boolean, settled: boolean, top: number };
 };
 
@@ -115,7 +117,6 @@ function createMenu(context = false) {
     return component(
         ({ align = 'start', animate = true, controller, expand: expansion = false, highlight: highlighted = false, items, onselect, openOn = 'click', state = reactive({ active: false }), ...attributes }: A, content) => {
             let following: VoidFunction | undefined,
-                hiding = 0,
                 // A touch holding on a context menu's host: where it went down, and the timer that opens the menu there.
                 holding: { point: Point, timer: ReturnType<typeof setTimeout> } | undefined,
                 // Whether the current touch's hold opened the menu, so the native long-press and the tap that ends it
@@ -126,6 +127,7 @@ function createMenu(context = false) {
                 last: { corner?: Corner, side?: Side } = {},
                 layer: HTMLElement | undefined,
                 leaving: ReturnType<typeof setTimeout> | undefined,
+                mounted = presence(),
                 // Where a context menu was asked to open, as a viewport point.
                 origin: Point | undefined,
                 pending: VoidFunction | undefined,
@@ -237,14 +239,14 @@ function createMenu(context = false) {
 
             // Opens a context menu at 'point', or moves it there while open.
             function at(point: Point) {
-                if (!host || !root.panel) {
+                if (!host) {
                     return;
                 }
 
                 let focused = document.activeElement;
 
                 // Kept while focus is already in the menu, so moving an open menu still returns to the original holder.
-                if (!root.panel.contains(focused)) {
+                if (!root.panel?.contains(focused)) {
                     trigger = focused instanceof HTMLElement && focused !== document.body ? focused : host;
                 }
 
@@ -262,6 +264,7 @@ function createMenu(context = false) {
                 stay();
                 pending?.();
                 pending = undefined;
+                mounted.preparing = false;
 
                 if (expansion && state.active) {
                     // Restore an interpolable clip before shrinking back into the trigger.
@@ -276,8 +279,6 @@ function createMenu(context = false) {
                     reset();
                 }
 
-                lower();
-
                 if (focus) {
                     trigger?.focus({ preventScroll: true });
                 }
@@ -289,7 +290,7 @@ function createMenu(context = false) {
             }
 
             function contextmenu(event: MouseEvent) {
-                if (!host || !root.panel || root.panel.contains(event.target as Node)) {
+                if (!host || root.panel?.contains(event.target as Node)) {
                     return;
                 }
 
@@ -358,6 +359,10 @@ function createMenu(context = false) {
                         'aria-disabled': disabled === true && 'true',
                         'aria-expanded': nested && (() => String(node.state.open)),
                         'aria-haspopup': nested && 'menu',
+                        // Taken as it binds: a panel just mounted is navigated before 'onconnect' runs, a frame on.
+                        class: (element: HTMLElement) => {
+                            node.button = element;
+                        },
                         onclick: (event: MouseEvent) => {
                             if (disabled) {
                                 event.preventDefault();
@@ -371,9 +376,6 @@ function createMenu(context = false) {
                             else {
                                 select(node, event);
                             }
-                        },
-                        onconnect: (element: HTMLElement) => {
-                            node.button = element;
                         }
                     };
 
@@ -408,6 +410,25 @@ function createMenu(context = false) {
                 node.state.open = true;
                 flush();
                 enabled(node)[0]?.button?.focus();
+            }
+
+            // Closes a branch's panel and unmounts it once its close has played out, unless it was drilled into again.
+            function fold(node: MenuNode) {
+                let element = node.panel;
+
+                node.state.open = false;
+                flush();
+
+                if (!element) {
+                    node.state.render = false;
+                    return;
+                }
+
+                void finished(element, { subtree: true }).then(() => {
+                    if (!node.state.open && !stack.includes(node)) {
+                        node.state.render = false;
+                    }
+                });
             }
 
             // A touch held still on a context menu's host opens it where the finger is, as a right-click does: iOS fires
@@ -524,23 +545,6 @@ function createMenu(context = false) {
                 e.preventDefault();
             }
 
-            // Out of the top layer once the close has played out, unless it reopened meanwhile.
-            function lower() {
-                let current = ++hiding;
-
-                if (!layer) {
-                    return;
-                }
-
-                void finished(layer, { subtree: true }).then(() => {
-                    if (current === hiding && !state.active && !pending && layer?.matches(':popover-open')) {
-                        layer.hidePopover();
-                        following?.();
-                        following = undefined;
-                    }
-                });
-            }
-
             // Lays a branch's panel over its parent with its header on the row that opened it, lifted only as far as it
             // must be to stay on screen and capped to scroll past what is left.
             function nest(node: MenuNode) {
@@ -575,6 +579,9 @@ function createMenu(context = false) {
                     return;
                 }
 
+                // Rendered first, so it lays out to be placed before it opens.
+                mounted.preparing = true;
+                flush();
                 raise();
                 reset();
                 root.state.settled = !expansion || instant();
@@ -584,6 +591,7 @@ function createMenu(context = false) {
                 function reveal() {
                     pending = undefined;
                     state.active = true;
+                    mounted.preparing = false;
                     flush();
 
                     if (focus) {
@@ -617,26 +625,32 @@ function createMenu(context = false) {
                                 () => node.state.settled && 'tooltip-menu-panel--settled'
                             ],
                             inert: () => node === root ? !state.active : !node.state.open,
+                            // Taken as it binds, so an open places the panel it has just mounted.
                             style: node === root
-                                ? [attributes[MENU_PANEL]?.style, () => ({
-                                    '--expand-direction': expansion ? placement.direction : undefined,
-                                    '--max-height': px(placement.height),
-                                    left: px(placement.x),
-                                    top: px(placement.y)
-                                })].flat()
-                                : () => ({
-                                    '--lift': `${node.state.lift}px`,
-                                    '--max-height': px(node.state.height),
-                                    top: `${node.state.top}px`
-                                }),
+                                ? [attributes[MENU_PANEL]?.style, (element: HTMLElement) => {
+                                    node.panel = element;
+
+                                    return {
+                                        '--expand-direction': expansion ? placement.direction : undefined,
+                                        '--max-height': px(placement.height),
+                                        left: px(placement.x),
+                                        top: px(placement.y)
+                                    };
+                                }].flat()
+                                : (element: HTMLElement) => {
+                                    node.panel = element;
+
+                                    return {
+                                        '--lift': `${node.state.lift}px`,
+                                        '--max-height': px(node.state.height),
+                                        top: `${node.state.top}px`
+                                    };
+                                },
                             // A dimmed parent panel's scrim takes the click; return to that level
                             onclick: (event: MouseEvent) => {
                                 if (event.target === node.panel && node !== stack[stack.length - 1]) {
                                     popTo(node);
                                 }
-                            },
-                            onconnect: (element: HTMLElement) => {
-                                node.panel = element;
                             },
                             onfirstpaint: () => {
                                 if (node !== root && stack.includes(node)) {
@@ -708,7 +722,7 @@ function createMenu(context = false) {
                 // the settled state would snap shut instead of animating.
                 requestAnimationFrame(() => {
                     if (!stack.includes(node)) {
-                        node.state.open = false;
+                        fold(node);
                     }
                 });
             }
@@ -722,8 +736,6 @@ function createMenu(context = false) {
             // Into the top layer before anything measures the panels, which lay out only once it shows, over the host's
             // box and kept there while it's shown.
             function raise() {
-                hiding++;
-
                 if (layer && !layer.matches(':popover-open')) {
                     layer.showPopover();
                 }
@@ -746,8 +758,8 @@ function createMenu(context = false) {
                 while (stack.length > 1) {
                     let node = stack.pop()!;
 
-                    node.state.open = false;
                     node.state.settled = false;
+                    fold(node);
                 }
             }
 
@@ -764,11 +776,11 @@ function createMenu(context = false) {
                                 type='button'
                                 ${{
                                     'aria-expanded': () => String(node.state.open),
+                                    class: (element: HTMLElement) => {
+                                        node.button = element;
+                                    },
                                     onclick: () => {
                                         node.state.open = !node.state.open;
-                                    },
-                                    onconnect: (element: HTMLElement) => {
-                                        node.button = element;
                                     }
                                 }}
                             >
@@ -825,9 +837,22 @@ function createMenu(context = false) {
 
             let hover = !context && openOn === 'hover',
                 popup = overlay.popup({
-                    canDismiss: () => !!pending,
                     contains: (_, node) => inside(node),
+                    // Out of the top layer once the close has played out. The layer and its panels unmount with the
+                    // root's, so every branch starts unrendered on the next open.
+                    onclosed: () => {
+                        if (layer?.matches(':popover-open')) {
+                            layer.hidePopover();
+                        }
+
+                        following?.();
+                        following = undefined;
+                        layer = undefined;
+                        unrender(root);
+                    },
                     ondismiss: (reason) => close(reason === 'escape'),
+                    pending: () => !!pending,
+                    presence: mounted,
                     state,
                     target: (element) => element.querySelector<HTMLElement>(':scope > .tooltip-menu-panel') ?? undefined
                 }),
@@ -889,31 +914,35 @@ function createMenu(context = false) {
                     ${content}
                 </button>`}
 
-                <div
-                    class='tooltip tooltip--menu tooltip-menu-layer ${context && 'tooltip--context'} ${!animate && 'tooltip--instant'}'
-                    popover='manual'
-                    ${{
-                        onconnect: (element: HTMLElement) => {
-                            layer = element;
-                        },
-                        onwindowresize: () => {
-                            if (state.active) {
-                                track();
-                                arrange();
+                ${() => mounted.mounted && html`
+                    <div
+                        class='tooltip tooltip--menu tooltip-menu-layer ${context && 'tooltip--context'} ${!animate && 'tooltip--instant'}'
+                        popover='manual'
+                        ${{
+                            onwindowresize: () => {
+                                if (state.active) {
+                                    track();
+                                    arrange();
+                                }
+                            },
+                            // Taken as it binds: an open raises the layer it has just mounted.
+                            style: (element: HTMLElement) => {
+                                layer = element;
+
+                                return {
+                                    height: px(view.height),
+                                    left: px(view.left),
+                                    top: px(view.top),
+                                    width: px(view.width)
+                                };
                             }
-                        },
-                        style: () => ({
-                            height: px(view.height),
-                            left: px(view.left),
-                            top: px(view.top),
-                            width: px(view.width)
-                        })
-                    }}
-                    ${popup}
-                    ${spanning}
-                >
-                    ${panel(root)}
-                </div>
+                        }}
+                        ${popup}
+                        ${spanning}
+                    >
+                        ${panel(root)}
+                    </div>
+                `}
             `;
         },
         { item: MENU_ITEM, panel: MENU_PANEL, trigger: MENU_TRIGGER }
@@ -958,6 +987,23 @@ function tree(items: Item[], parent?: MenuNode) {
     }
 
     return nodes;
+}
+
+function unrender(node: MenuNode) {
+    node.button = undefined;
+    node.panel = undefined;
+
+    for (let i = 0, n = node.children.length; i < n; i++) {
+        let child = node.children[i];
+
+        if (branch(child)) {
+            child.state.open = false;
+            child.state.render = false;
+            child.state.settled = false;
+        }
+
+        unrender(child);
+    }
 }
 
 

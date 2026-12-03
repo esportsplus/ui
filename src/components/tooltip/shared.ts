@@ -1,6 +1,7 @@
-import { effect, flush, reactive, ReactiveArray, root, untrack } from '@esportsplus/reactivity';
+import { effect, flush, onCleanup, reactive, ReactiveArray, root, untrack } from '@esportsplus/reactivity';
 import { html, setProperties, type Attributes, type Element as Bindable, type Renderable } from '@esportsplus/template';
 import overlay from '~/components/overlay';
+import { presence } from '~/components/overlay/popup';
 import { finished } from '~/shared/animation';
 import { center, margin, place, type Side } from '~/shared/placement';
 import { observe } from '~/shared/resize';
@@ -15,9 +16,7 @@ type Anchor = () => DOMRect;
 // A trigger spread with 'bind()', registered while it is rendered.
 type Bound = {
     content: Content,
-    index: number,
-    // Mounted on the first open and kept between opens while 'keep' is set.
-    layer: Layer | null
+    index: number
 };
 
 // Rendered afresh on every open, so templates come as a function; a node would only render once.
@@ -51,8 +50,6 @@ type Description = {
 type Layer = {
     content: Content,
     element?: HTMLElement,
-    // A bound trigger's content under 'keep': hidden between opens rather than disposed.
-    kept: boolean,
     state: { active: boolean, leaving: boolean, travel: { x: number, y: number } | null }
 };
 
@@ -67,10 +64,6 @@ type Options = {
     dismiss?: string,
     // Content the pointer can move into and use: taps and keys toggle it, and Tab walks into it.
     interactive?: boolean,
-    // Mounts each bound trigger's content on its first open and keeps it until the trigger goes, so reopening renders
-    // nothing and the content keeps its state. Held per rendered trigger, so it never outgrows the page; delegated
-    // and requested content, which can come from any number of triggers, still renders on every open.
-    keep?: boolean,
     state?: State,
     // Content slides over between triggers as a 'frame--swap'; off, it switches in place.
     swap?: boolean
@@ -149,7 +142,7 @@ function undescribed(trigger: HTMLElement, by: string) {
 // them while its content slides over. 'bind()' makes one element a trigger, 'delegate()' every matching descendant of
 // a container. 'render()' places the surface, carrying the remaining attributes; it lives in the top layer, so no
 // ancestor clips it, but still inherits custom properties from wherever it is rendered.
-const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, dismiss, interactive = false, keep = false, state = reactive({ active: false, index: -1 }), swap: swapping = true, ...attributes }: A = {}) => {
+const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, dismiss, interactive = false, state = reactive({ active: false, index: -1 }), swap: swapping = true, ...attributes }: A = {}) => {
     let active: Layer | null = null,
         bound = new Map<HTMLElement, Bound>(),
         box: HTMLElement | undefined,
@@ -160,6 +153,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         last: Target | null = null,
         layers = new ReactiveArray<Layer>(),
         leaving: Layer | null = null,
+        mounted = presence(),
         next: Target | null = null,
         pointer = 'mouse',
         presentation = reactive({ active: false }),
@@ -167,7 +161,8 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         shown = false,
         timer: ReturnType<typeof setTimeout> | undefined,
         unobserve: VoidFunction | undefined,
-        // Where the surface sits and how it moves, bound on it; undefined leaves each to the stylesheet.
+        // Where the surface sits and how it moves, bound on it; undefined leaves each to the stylesheet. Kept here, so a
+        // remounted surface binds it as it last stood.
         view = reactive({
             gliding: false,
             height: undefined as string | undefined,
@@ -182,7 +177,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         // The layer whose content the box is sized to while it shows.
         watched: Layer | null = null;
 
-    let stack = html.reactive(layers, (layer) => html`
+    let stack = () => html.reactive(layers, (layer) => html`
             <span
                 class='tooltip-shared-layer frame ${swapping && 'frame--swap'}'
                 ${swapping
@@ -208,30 +203,14 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
 
         let attributes: Attributes = {
             onconnect: (trigger: HTMLElement) => {
-                bound.set(trigger, { content, index, layer: null });
+                bound.set(trigger, { content, index });
             },
             ondisconnect: (trigger: HTMLElement) => {
-                let layer = bound.get(trigger)?.layer;
-
                 if (current?.trigger === trigger || next?.trigger === trigger) {
                     close();
                 }
 
                 bound.delete(trigger);
-
-                if (!layer) {
-                    return;
-                }
-
-                if (active === layer) {
-                    active = null;
-                }
-
-                if (leaving === layer) {
-                    leaving = null;
-                }
-
-                free(layer);
             },
             // Keyboard focus only; a click focuses too, and hover already covers the pointer.
             onfocusin: (e: FocusEvent) => {
@@ -329,8 +308,8 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
     }
 
     // Rendered at once, so the caller can measure it; a layer that slides in starts out displaced by 'travel'.
-    function create(box: HTMLElement, content: Content, kept: boolean, travel: Layer['state']['travel']) {
-        let layer: Layer = { content, kept, state: reactive({ active: false, leaving: false, travel }) };
+    function create(box: HTMLElement, content: Content, travel: Layer['state']['travel']) {
+        let layer: Layer = { content, state: reactive({ active: false, leaving: false, travel }) };
 
         layers.push(layer);
         flush();
@@ -421,22 +400,11 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         }
     }
 
-    // Done with a layer for now: a kept one is only hidden until its next open.
     function drop(layer: Layer | null) {
         if (!layer) {
             return;
         }
 
-        if (layer.kept) {
-            layer.state.active = false;
-            layer.state.leaving = false;
-            return;
-        }
-
-        free(layer);
-    }
-
-    function free(layer: Layer) {
         let index = layers.indexOf(layer);
 
         if (watched === layer) {
@@ -448,10 +416,16 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         }
     }
 
-    // Once the close has played out: drops the content and leaves the top layer.
+    // A hover delay has no surface yet, but Escape still cancels the request.
+    function escape(e: KeyboardEvent) {
+        if (e.key === 'Escape' && !current) {
+            close();
+        }
+    }
+
+    // Once the close has played out: the surface unmounts, and every layer with it.
     function hide() {
-        drop(active);
-        drop(leaving);
+        layers.splice(0, layers.length);
         active = null;
         leaving = null;
         unwatch();
@@ -547,7 +521,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         timer = setTimeout(close, closing);
     }
 
-    // Spans, so it can be rendered inside running text.
+    // Spans, so it can be rendered inside running text. The surface is rendered only while it shows or plays its close.
     function render() {
         let popup = overlay.popup({
             contains: (_, node) => inside(node),
@@ -566,6 +540,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
             onclosed: hide,
             onopen: measure,
             popover: true,
+            presence: mounted,
             state: presentation
         });
         // Interactive content names itself (its trigger points at it through 'aria-controls') and takes the pointer
@@ -608,7 +583,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
             }
             : { role: 'tooltip' };
 
-        return html`
+        return html`${() => mounted.mounted && html`
             <span
                 class='tooltip-shared ${interactive && 'tooltip-shared--interactive'}'
                 id='${id}'
@@ -621,62 +596,45 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
                         view.instant && 'tooltip-shared--instant',
                         view.side && `tooltip-shared--${view.side}`
                     ],
-                    onconnect: (el: HTMLElement, on) => {
-                        element = el;
-                        // Captured, so scrolling any container the trigger sits in moves the tooltip along with it.
+                    // Captured, so scrolling any container the trigger sits in moves the tooltip along with it.
+                    onconnect: (_: HTMLElement, on) => {
                         on(window, 'scroll', () => {
                             if (shown) {
                                 reposition();
                             }
                         }, { capture: true, passive: true });
                     },
-                    ondisconnect: () => {
-                        close();
-                        unwatch();
-
-                        for (let entry of bound.values()) {
-                            if (entry.layer) {
-                                free(entry.layer);
-                                entry.layer = null;
-                            }
-                        }
-                    },
                     onwindowresize: () => {
                         if (shown) {
                             reposition();
                         }
                     },
-                    style: () => ({
-                        '--shared-height': view.height,
-                        '--shared-origin': view.origin,
-                        '--shared-width': view.width,
-                        '--shared-x': view.x,
-                        '--shared-y': view.y
-                    })
-                }}
-                ${popup}
-                ${{
-                    // A hover delay has no showing overlay yet, but Escape still cancels the request.
-                    ondocumentkeydown: function(this: HTMLElement, e: KeyboardEvent, dispose: VoidFunction) {
-                        if (e.key === 'Escape' && waiting && !current) {
-                            close();
-                            return;
-                        }
+                    // Taken as it binds: a surface just mounted is measured and filled before 'onconnect' runs, a frame
+                    // on.
+                    style: (el: HTMLElement) => {
+                        element = el;
 
-                        popup.ondocumentkeydown?.call(this, e, dispose);
+                        return {
+                            '--shared-height': view.height,
+                            '--shared-origin': view.origin,
+                            '--shared-width': view.width,
+                            '--shared-x': view.x,
+                            '--shared-y': view.y
+                        };
                     }
                 }}
+                ${popup}
             >
                 <span
                     class='tooltip-shared-box'
                     ${{
-                        onconnect: (el: HTMLElement) => {
+                        class: (el: HTMLElement) => {
                             box = el;
                         }
                     }}
-                >${stack}</span>
+                >${stack()}</span>
             </span>
-        `;
+        `}`;
     }
 
     function reposition() {
@@ -712,17 +670,38 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         }
 
         next = target;
-        waiting ??= wait(opening, () => {
+
+        if (waiting) {
+            return;
+        }
+
+        let stop = wait(opening, () => {
+            waiting?.();
             waiting = undefined;
 
             if (next) {
                 show(next);
             }
         });
+
+        if (stop) {
+            document.addEventListener('keydown', escape);
+            waiting = () => {
+                stop();
+                document.removeEventListener('keydown', escape);
+            };
+        }
     }
 
+    // Mounts the surface first, so the content renders into it and is measured before it opens.
     function show(target: Target) {
+        if (!mounted.mounted) {
+            mounted.preparing = true;
+            flush();
+        }
+
         if (!box || !element) {
+            mounted.preparing = false;
             return;
         }
 
@@ -747,6 +726,8 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
             swap(target, from, glide);
         }
 
+        mounted.preparing = false;
+
         if (!presentation.active) {
             presentation.active = true;
             // Overlay shows and places the popover before committing its closed styles and starting the entrance.
@@ -768,8 +749,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
             return;
         }
 
-        let entry = keep ? bound.get(target.trigger) : undefined,
-            to = target.anchor(),
+        let to = target.anchor(),
             x = 0,
             y = 0;
 
@@ -813,9 +793,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         }
 
         let travel = animate ? { x, y } : null,
-            layer = entry
-                ? (entry.layer ??= create(box, entry.content, true, travel))
-                : create(box, target.content, false, travel),
+            layer = create(box, target.content, travel),
             node = layer.element;
 
         active = layer;
@@ -846,6 +824,11 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         unobserve = undefined;
         watched = null;
     }
+
+    onCleanup(() => {
+        close();
+        unwatch();
+    });
 
     // Driven through 'state' from outside. Both return nothing on purpose: an effect's value is a dependency of
     // whatever renders this, which would re-render on every open and close.

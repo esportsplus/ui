@@ -1,4 +1,4 @@
-import { effect, onCleanup, reactive, signal, write } from '@esportsplus/reactivity';
+import { effect, flush, onCleanup, reactive, signal, write } from '@esportsplus/reactivity';
 import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
 import check from '@esportsplus/ui/svg/check.svg';
 import chevron from '@esportsplus/ui/svg/chevron.svg';
@@ -7,6 +7,7 @@ import form from '~/components/form';
 import highlight from '~/components/highlight';
 import icon from '~/components/icon';
 import overlay from '~/components/overlay';
+import { presence } from '~/components/overlay/popup';
 import scrollbar from '~/modifiers/scrollbar';
 import { clamp } from '~/shared/clamp';
 import { follow } from '~/shared/follow';
@@ -60,7 +61,6 @@ type Parts = {
 type State = {
     active: boolean;
     error: string;
-    render?: boolean;
     selected?: number | string;
 };
 
@@ -95,7 +95,7 @@ function template(
         name,
         options: choices,
         selected: initial,
-        state = reactive<State>({ active: false, error: '', render: false, selected: initial ?? (Array.isArray(choices) ? choices[0]?.value : Object.keys(choices)[0]) }),
+        state = reactive<State>({ active: false, error: '', selected: initial ?? (Array.isArray(choices) ? choices[0]?.value : Object.keys(choices)[0]) }),
         ...attributes
     }: A,
     content: (state: State) => Renderable<unknown>
@@ -119,6 +119,7 @@ function template(
         id = `select-menu-${++uid}`,
         last = { x: -1, y: -1 },
         menu = reactive({ down: false, highlight: 0, hover: false, placement: '', up: false }),
+        mounted = presence(),
         parts: Parts = {},
         query = '',
         texts: string[] | undefined,
@@ -244,14 +245,20 @@ function template(
         }
     }
 
-    // Into the top layer and placed before it turns active, so the panel lays out to be measured and its entrance
-    // starts from the closed styles.
+    // Rendered, then into the top layer and placed before it turns active, so the panel lays out to be measured and its
+    // entrance starts from the closed styles. A fresh render finds its first option's label anew.
     function open() {
+        if (!mounted.mounted) {
+            parts.label = undefined;
+        }
+
+        mounted.preparing = true;
+        flush();
+
         let { label, layer, option, panel, scroller, trigger, value } = parts,
             index = selected();
 
         menu.highlight = index;
-        state.render = true;
 
         if (layer && !layer.matches(':popover-open')) {
             layer.showPopover();
@@ -272,6 +279,7 @@ function template(
         }
 
         state.active = true;
+        mounted.preparing = false;
     }
 
     function scroll(direction: 1 | -1, e: PointerEvent) {
@@ -428,13 +436,13 @@ function template(
                     following = undefined;
                 },
                 popover: true,
+                presence: mounted,
                 state,
                 target: () => parts.layer
             })}
         >
             <span class='select-menu-label' id='${id}-label'>${label ?? defaults?.label ?? String(ariaLabel ?? 'Select option')}</span>
             <button
-                aria-controls='${id}-list'
                 aria-haspopup='listbox'
                 aria-labelledby='${id}-label ${id}-value'
                 class='select-menu-trigger'
@@ -446,6 +454,7 @@ function template(
                 ${attributes[SELECT_TRIGGER]}
                 ${{
                     'aria-activedescendant': () => state.active && `${id}-option-${menu.highlight}`,
+                    'aria-controls': () => mounted.mounted && `${id}-list`,
                     'aria-expanded': () => state.active ? 'true' : 'false',
                     // A press inside the panel keeps focus here, so losing it is leaving the menu.
                     onblur: close,
@@ -497,19 +506,21 @@ function template(
                     value: () => state.selected
                 }}
             />
-            <div
+            ${() => mounted.mounted && html`<div
                 class='select-menu-layer'
                 popover='manual'
                 ${{
-                    onconnect: (element: HTMLElement) => {
+                    // The layer and its parts are taken as they bind, so the open places what it has just mounted.
+                    style: (element: HTMLElement) => {
                         parts.layer = element;
-                    },
-                    style: () => ({
-                        height: view.height === undefined ? undefined : `${view.height}px`,
-                        left: view.left === undefined ? undefined : `${view.left}px`,
-                        top: view.top === undefined ? undefined : `${view.top}px`,
-                        width: view.width === undefined ? undefined : `${view.width}px`
-                    })
+
+                        return {
+                            height: view.height === undefined ? undefined : `${view.height}px`,
+                            left: view.left === undefined ? undefined : `${view.left}px`,
+                            top: view.top === undefined ? undefined : `${view.top}px`,
+                            width: view.width === undefined ? undefined : `${view.width}px`
+                        };
+                    }
                 }}
             >
                 <div
@@ -521,7 +532,6 @@ function template(
                         inert: () => !state.active,
                         onconnect: (element: HTMLElement, on) => {
                             on(element, 'wheel', wheel, { direct: true, passive: false });
-                            parts.panel = element;
                         },
                         // The trigger keeps focus through a press in here, so the keys still drive the menu.
                         onmousedown: (e: MouseEvent) => {
@@ -536,17 +546,23 @@ function template(
                             menu.hover = false;
                             stop();
                         },
-                        style: () => menu.placement
+                        style: (element: HTMLElement) => {
+                            parts.panel = element;
+
+                            return menu.placement;
+                        }
                     }}
                 >
                     <div
                         class='select-menu-scroller'
                         ${scrollbar({ fade: true })}
                         ${{
+                            class: (element: HTMLElement) => {
+                                parts.scroller = element;
+                            },
                             // Bound rather than an 'onscroll' key, which would replace the fade's own fallback listener.
                             onconnect: (element: HTMLElement, on) => {
                                 on(element, 'scroll', () => edges(menu, element), { direct: true, passive: true });
-                                parts.scroller = element;
                             }
                         }}
                     >
@@ -560,9 +576,9 @@ function template(
                                     ${defaults?.[SELECT_OPTION]}
                                     ${attributes[SELECT_OPTION]}
                                     ${index === 0 && {
-                                        // The first option, and its label once connected ahead of it, stand in for every
+                                        // The first option, and its label whichever binds first, stand in for every
                                         // option when the panel is placed.
-                                        onconnect: (element: HTMLElement) => {
+                                        class: (element: HTMLElement) => {
                                             parts.label ??= element;
                                             parts.option = element;
                                         }
@@ -592,7 +608,7 @@ function template(
                                         <span
                                             class='select-menu-option-label'
                                             ${index === 0 && {
-                                                onconnect: (element: HTMLElement) => {
+                                                class: (element: HTMLElement) => {
                                                     parts.label = element;
                                                 }
                                             }}
@@ -628,7 +644,7 @@ function template(
                         ${icon({ class: 'select-menu-scroll-icon icon--down' }, chevron)}
                     </div>
                 </div>
-            </div>
+            </div>`}
         </div>
     `;
 }

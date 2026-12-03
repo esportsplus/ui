@@ -690,7 +690,7 @@ export default component(
                         ...attributes[COMMAND_DIALOG],
                         class: ['command-dialog', this?.attributes?.[COMMAND_DIALOG]?.class, attributes[COMMAND_DIALOG]?.class].flat()
                     },
-                    html`
+                    () => html`
                         <div
                             class='command-panel'
                             ${{ onmousedown: keep }}

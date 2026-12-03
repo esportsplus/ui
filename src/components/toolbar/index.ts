@@ -3,6 +3,7 @@ import { component, html, type Attributes, type Renderable } from '@esportsplus/
 import icon from '~/components/icon';
 import inlineEdit from '~/components/inline-edit';
 import overlay from '~/components/overlay';
+import { presence } from '~/components/overlay/popup';
 import searchbox from '~/components/search';
 import sortable, { type SortableCombine, type SortableOptions } from '~/components/sortable';
 import tooltip from '~/components/tooltip';
@@ -397,6 +398,8 @@ const toolbar = ({
         // Shows the buttons off the page for as long as 'measure()' reads them.
         measuring = reactive({ active: false }),
         more = mode === 'dock' ? 'All apps' : 'More',
+        // The drawer is rendered from its open until its close has played out.
+        mounted = presence(),
         // Each group's name as its panel edits it, which every place the name shows follows.
         names = new WeakMap<Group, { editing: boolean, saved: boolean, value: string }>(),
         // The bar's group button its panel opened from, which takes focus back as it closes.
@@ -404,7 +407,7 @@ const toolbar = ({
         panel: HTMLElement | undefined,
         // The rail's letter under the pointer, none (-1) once it leaves.
         pointed = signal(-1),
-        popup = drawn && overlay.popup({ state, target: surface }),
+        popup = drawn && overlay.popup({ presence: mounted, state, target: surface }),
         // The bar's own box, which it grows from and lands back on.
         resting = { height: 0, radius: 0, width: 0 },
         running = new WeakMap<Button, { running: boolean }>(),
@@ -677,12 +680,12 @@ const toolbar = ({
                 }}
             >
                 <button
-                    aria-controls='${id}-drawer'
                     aria-haspopup='dialog'
                     aria-label='${more}'
                     class='button button--feedback toolbar-button'
                     type='button'
                     ${{
+                        'aria-controls': () => mounted.mounted && `${id}-drawer`,
                         'aria-expanded': () => state.active ? 'true' : 'false',
                         onclick: () => {
                             state.active = !state.active;
@@ -739,21 +742,6 @@ const toolbar = ({
             write(current, shown()[selected()]);
         });
 
-        // Every opening starts afresh, on all the buttons, with the keys going to the drawer, and grows the bar into
-        // it; every close shrinks it back.
-        effect(() => state.active, (open) => {
-            if (!open) {
-                write(pointed, -1);
-                collapse();
-                return;
-            }
-
-            launch.index = -1;
-            launch.query = '';
-            shut();
-            expand();
-        });
-
         return html`
             <div
                 aria-label='${more}'
@@ -762,6 +750,10 @@ const toolbar = ({
                 role='dialog'
                 ${keys}
                 ${{
+                    // Taken as it binds, so the open measures the drawer it has just mounted.
+                    class: (element: HTMLElement) => {
+                        panel = element;
+                    },
                     // Followed while open, so a search that changes its rows resizes the bar around them.
                     onconnect: (element: HTMLElement) => {
                         let resize = observer(() => {
@@ -772,7 +764,6 @@ const toolbar = ({
                             }
                         });
 
-                        panel = element;
                         resize.observe(element);
                         onCleanup(resize.disconnect);
                     },
@@ -1585,6 +1576,23 @@ const toolbar = ({
         }),
         tip = tooltip.shared({ 'aria-hidden': 'true', axis: vertical ? 'x' : 'y', class: 'toolbar-label', delay: { open: delay }, swap: false });
 
+    // Every opening starts afresh, on all the buttons, with the keys going to the drawer, and grows the bar into it;
+    // every close shrinks it back.
+    if (stash) {
+        effect(() => state.active, (open) => {
+            if (!open) {
+                write(pointed, -1);
+                collapse();
+                return;
+            }
+
+            launch.index = -1;
+            launch.query = '';
+            shut();
+            expand();
+        });
+    }
+
     // A toolbar takes one tab stop, kept on a control the bar still shows as its items change.
     if (!dock) {
         effect(() => {
@@ -1664,7 +1672,7 @@ const toolbar = ({
             </div>
             ${arrows && arrow(1)}
             ${tip.render()}
-            ${stash && drawer(stash)}
+            ${stash && (() => mounted.mounted && drawer(stash))}
             ${pane()}
         </div>
     `;

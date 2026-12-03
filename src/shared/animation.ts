@@ -8,14 +8,15 @@ const SLIDE = Symbol();
 
 
 // Settles once every finite animation on the element has, however each ended: a rejection only means the animation
-// stopped running (reopening mid-close, say). Looping decoration must not keep a closing dialog modal forever.
-// Every 'finished' is taken up front, since cancelling one replaces it with a promise that never settles.
+// stopped running (reopening mid-close, say). Looping decoration must not keep a closing dialog modal forever, nor
+// may a scroll-driven one, which follows a scroll position rather than time. Every 'finished' is taken up front, since
+// cancelling one replaces it with a promise that never settles.
 const finished = async (element: HTMLElement, options?: GetAnimationsOptions) => {
     let animations = element.getAnimations(options),
         pending: Promise<unknown>[] = [];
 
     for (let i = 0, n = animations.length; i < n; i++) {
-        if (animations[i].effect?.getComputedTiming().endTime !== Infinity) {
+        if (animations[i].timeline instanceof DocumentTimeline && animations[i].effect?.getComputedTiming().endTime !== Infinity) {
             pending.push(animations[i].finished.catch(() => {}));
         }
     }

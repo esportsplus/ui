@@ -2,6 +2,7 @@ import { flush, onCleanup, reactive } from '@esportsplus/reactivity';
 import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
 import faces from '~/components/button/faces';
 import form from '~/components/form';
+import { host, lifecycle, presence } from '~/components/overlay/popup';
 import { morph, shape } from '~/components/tooltip/utilities';
 import dismiss from '~/shared/dismiss';
 import '~/components/button/scss/index.scss';
@@ -56,6 +57,7 @@ function template({
     let elements: HTMLElement[] = [],
         hover = openOn === 'hover',
         menu: HTMLElement | undefined,
+        mounted = presence(),
         opening: VoidFunction | undefined,
         status = reactive({ active: false, landing: false, pinned: null as number | null }),
         trigger: HTMLElement | undefined;
@@ -64,6 +66,7 @@ function template({
         opening?.();
         opening = undefined;
         status.active = false;
+        mounted.preparing = false;
 
         if (focus) {
             trigger?.focus();
@@ -76,10 +79,17 @@ function template({
         return status.pinned ?? selected();
     }
 
-    // Placed before the morph measures it, which seeds the close onto the trigger from that same box. A keyboard open
-    // moves focus into the row once it is no longer inert.
+    // Rendered, then placed before the morph measures it, which seeds the close onto the trigger from that same box. A
+    // keyboard open moves focus into the row once it is no longer inert.
     function open(focus = false) {
-        if (!menu || !trigger || opening || status.active) {
+        if (!trigger || opening || status.active) {
+            return;
+        }
+
+        mounted.preparing = true;
+        flush();
+
+        if (!menu) {
             return;
         }
 
@@ -92,6 +102,7 @@ function template({
         opening = morph(trigger, () => {
             opening = undefined;
             status.active = true;
+            mounted.preparing = false;
 
             if (focus) {
                 flush();
@@ -141,8 +152,18 @@ function template({
         return 0;
     }
 
+    // The row is rendered from its open until its close has played out.
+    let { scope, stop } = lifecycle({
+        animations: () => menu,
+        open: () => {},
+        presence: mounted,
+        state: status,
+        subtree: true
+    });
+
     onCleanup(() => {
         opening?.();
+        stop();
     });
 
     return html`
@@ -152,7 +173,11 @@ function template({
             ${{
                 class: [
                     () => status.active && '--active',
-                    () => status.landing && 'select-expand--landing'
+                    () => status.landing && 'select-expand--landing',
+                    // Registered as it binds, so the row's morph shape is bound in its mount scope.
+                    (element: HTMLElement) => {
+                        host(element, scope);
+                    }
                 ],
                 ondocumentclick: dismiss(() => status.active, () => close()),
                 onkeydown: (event: KeyboardEvent) => {
@@ -219,14 +244,16 @@ function template({
                 })))}
             </button>
 
-            <div
+            ${() => mounted.mounted && html`<div
                 aria-label='${label}'
                 class='select-expand-menu tooltip-content tooltip-content--morph'
                 role='radiogroup'
                 ${{
-                    inert: () => !status.active,
-                    onconnect: (element: HTMLElement) => {
+                    // Taken as it binds, so the open measures the row it has just mounted.
+                    inert: (element: HTMLElement) => {
                         menu = element;
+
+                        return !status.active;
                     }
                 }}
             >
@@ -239,17 +266,18 @@ function template({
                         type='button'
                         ${attributes[EXPAND_OPTION]}
                         ${{
-                            'aria-checked': () => state.selected === option.value ? 'true' : 'false',
-                            onclick: () => pick(i),
-                            onconnect: (element: HTMLElement) => {
+                            'aria-checked': (element: HTMLElement) => {
                                 elements[i] = element;
-                            }
+
+                                return state.selected === option.value ? 'true' : 'false';
+                            },
+                            onclick: () => pick(i)
                         }}
                     >
                         ${option.content()}
                     </button>
                 `)}
-            </div>
+            </div>`}
 
             ${name && html`
                 <input

@@ -207,11 +207,11 @@ function mention(profile: Profile, tip: ReturnType<typeof tooltip.shared>) {
     `;
 }
 
-// 'keep' renders each panel once, on its first open, 'dismiss' closes the panel as a link is followed,
+// 'dismiss' closes the panel as a link is followed,
 // and 'state.index' rests the highlight on the open section.
 function navigation() {
     let state = reactive({ active: false, index: -1 }),
-        tip = tooltip.shared({ axis: 'y', class: 'tooltip-nav-demo-surface', delay: { close: 150, open: 50 }, dismiss: 'a[href]', interactive: true, keep: true, state });
+        tip = tooltip.shared({ axis: 'y', class: 'tooltip-nav-demo-surface', delay: { close: 150, open: 50 }, dismiss: 'a[href]', interactive: true, state });
 
     return html`
         <nav
@@ -271,13 +271,15 @@ export default {
     variants: [
         {
             render: () => tooltip.onhover(
-                { class: trigger },
-                html`
-                    hover me
-                    <div class='tooltip-message'>
-                        Tooltip shown on hover
-                    </div>
-                `
+                {
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-message'>
+                            Tooltip shown on hover
+                        </div>
+                    `
+                },
+                'hover me'
             ),
             title: 'onhover'
         },
@@ -287,22 +289,28 @@ export default {
             render: () => html`
                 <div style='display: flex; gap: var(--size-400); max-width: 260px; overflow: auto; padding: var(--size-400); border: 1px dashed var(--surface-border-default); border-radius: var(--border-radius-400);'>
                     ${tooltip.onhover(
-                        { class: trigger, tabindex: '0' },
-                        html`
-                            beside
-                            <div class='tooltip-message'>
-                                Over the box around its trigger
-                            </div>
-                        `
+                        {
+                            class: trigger,
+                            tabindex: '0',
+                            content: () => html`
+                                <div class='tooltip-message'>
+                                    Over the box around its trigger
+                                </div>
+                            `
+                        },
+                        'beside'
                     )}
                     ${tooltip.onhover(
-                        { class: trigger, tabindex: '0' },
-                        html`
-                            expand
-                            <div class='tooltip-content tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
-                                In the top layer, over the box around its trigger.
-                            </div>
-                        `
+                        {
+                            class: trigger,
+                            tabindex: '0',
+                            content: () => html`
+                                <div class='tooltip-content tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
+                                    In the top layer, over the box around its trigger.
+                                </div>
+                            `
+                        },
+                        'expand'
                     )}
                     <span style='flex: none; width: 200px;'></span>
                 </div>
@@ -311,13 +319,15 @@ export default {
         },
         {
             render: () => tooltip.onclick(
-                { class: trigger },
-                html`
-                    click me
-                    <div class='tooltip-message'>
-                        Tooltip toggled on click
-                    </div>
-                `
+                {
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-message'>
+                            Tooltip toggled on click
+                        </div>
+                    `
+                },
+                'click me'
             ),
             title: 'onclick'
         },
@@ -338,13 +348,15 @@ export default {
         },
         {
             render: () => tooltip.onclick(
-                { class: trigger },
-                html`
-                    click me
-                    <div class='tooltip-content tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
-                        Covers the button and grows out of it, toward whichever corner has room.
-                    </div>
-                `
+                {
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-content tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
+                            Covers the button and grows out of it, toward whichever corner has room.
+                        </div>
+                    `
+                },
+                'click me'
             ),
             title: 'expand (onclick)'
         },
@@ -429,52 +441,60 @@ export default {
             ['tooltip-message--spring', 'spring']
         ].map(([variant, title]) => ({
             render: () => tooltip.onhover(
-                { class: trigger },
-                html`
-                    hover me
-                    <div class='tooltip-message ${variant}'>
-                        ${title}
-                    </div>
-                `
+                {
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-message ${variant}'>
+                            ${title}
+                        </div>
+                    `
+                },
+                'hover me'
             ),
             title
         })),
         {
             render: () => tooltip.onhover(
-                { class: trigger },
-                html`
-                    hover me
-                    <div class='tooltip-message tooltip-message--morph'>Morphs out of the button, then deblurs</div>
-                `
+                {
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-message tooltip-message--morph'>Morphs out of the button, then deblurs</div>
+                    `
+                },
+                'hover me'
             ),
             title: 'morph (onhover)'
         },
         // Rich content: a 'tooltip-content' styled as the surface, wrapping instead of the message's single line.
         {
             render: () => tooltip.onclick(
-                { class: trigger },
-                html`
-                    click me
-                    <div
-                        class='tooltip-content tooltip-content--morph'
-                        style='--background: var(--color-primary-400); --width: 280px; color: var(--surface-background-default); padding: var(--size-400) var(--size-500); white-space: normal;'
-                    >
-                        <div class='tooltip-morph-demo-body' style='--gap-vertical: var(--size-200);'>
-                            <strong style='--color: var(--surface-background-default);'>Liquid tooltip</strong>
-                            <span>Grows out from behind the button, springs open, and shrinks back on close.</span>
+                {
+                    class: trigger,
+                    content: () => html`
+                        <div
+                            class='tooltip-content tooltip-content--morph'
+                            style='--background: var(--color-primary-400); --width: 280px; color: var(--surface-background-default); padding: var(--size-400) var(--size-500); white-space: normal;'
+                        >
+                            <div class='tooltip-morph-demo-body' style='--gap-vertical: var(--size-200);'>
+                                <strong style='--color: var(--surface-background-default);'>Liquid tooltip</strong>
+                                <span>Grows out from behind the button, springs open, and shrinks back on close.</span>
+                            </div>
                         </div>
-                    </div>
-                `
+                    `
+                },
+                'click me'
             ),
             title: 'morph (onclick)'
         },
         {
             render: () => tooltip.onhover(
-                { class: trigger },
-                html`
-                    hover me
-                    <div class='tooltip-message tooltip-message--morph'>Plain text message, no wrapper</div>
-                `
+                {
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-message tooltip-message--morph'>Plain text message, no wrapper</div>
+                    `
+                },
+                'hover me'
             ),
             title: 'morph message (onhover)'
         },
@@ -571,7 +591,7 @@ export default {
         },
         {
             render: () => navigation(),
-            title: 'shared (navigation: keep, dismiss, state.index)'
+            title: 'shared (navigation: dismiss, state.index)'
         }
     ]
 } satisfies Entry;

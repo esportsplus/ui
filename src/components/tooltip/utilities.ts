@@ -71,9 +71,9 @@ const WARM_FOR = 500;
 let closedAt = 0;
 
 
-// Builds the content's bindings once and keeps them under 'key', owned by its popup host's connect scope so they are
-// released with the host. An open usually starts in an event handler, under no owner, which would otherwise leave them
-// bound to content the template has already removed.
+// Builds the content's bindings once and keeps them under 'key', owned by its popup host's mount scope so they are
+// released as the content unmounts. An open usually starts in an event handler, under no owner, which would otherwise
+// leave them bound to content the template has already removed.
 function bind<T>(tooltip: HTMLElement, key: symbol, fn: () => T): T {
     let store = tooltip as HTMLElement & { [key: symbol]: T | undefined };
 
@@ -83,7 +83,7 @@ function bind<T>(tooltip: HTMLElement, key: symbol, fn: () => T): T {
         });
 
         return fn();
-    }, scope(tooltip));
+    }, scope(tooltip.closest<HTMLElement>('.tooltip') ?? tooltip));
 }
 
 function content(element: HTMLElement) {
@@ -162,12 +162,25 @@ function morph(element: HTMLElement, open: VoidFunction, tooltip = content(eleme
         goo();
     }
 
-    let box = tooltip.getBoundingClientRect(),
+    let fresh = !(tooltip as HTMLElement & { [MORPH_STATE]?: Shape })[MORPH_STATE],
+        box = tooltip.getBoundingClientRect(),
         cancelled = false,
         frame = 0,
         rect = anchor.getBoundingClientRect(),
         scale = box.width / tooltip.offsetWidth || 1,
         state = shape(tooltip);
+
+    // Content just mounted closed has started the close it plays from open, with nothing to close from; a reopen
+    // mid-close keeps its close running.
+    if (fresh) {
+        let animations = tooltip.getAnimations();
+
+        for (let i = 0, n = animations.length; i < n; i++) {
+            if ((animations[i] as CSSAnimation).animationName === 'tooltip-morph-close') {
+                animations[i].finish();
+            }
+        }
+    }
 
     // Jump straight to the new start shape instead of transitioning into it. The insets place
     // the clip over the trigger; negative values reach outside the tooltip's own box.

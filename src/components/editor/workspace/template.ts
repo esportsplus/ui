@@ -1291,7 +1291,7 @@ const workspace = ({
                     class: 'card overlay--alert code-workspace-confirm',
                     state: dialog
                 },
-                html`
+                () => html`
                     <h2 class='code-workspace-confirm-title' id='${id}-confirm'>Save unsaved changes?</h2>
                     <p class='code-workspace-confirm-files'>${() => read(request)?.dirty.join(', ')}</p>
                     <p class='code-workspace-confirm-text'>

@@ -1,11 +1,11 @@
-import { flush, reactive, root } from '@esportsplus/reactivity';
-import { component, html, setProperties, type Attributes, type Element as Bound } from '@esportsplus/template';
+import { flush, onCleanup, reactive, root } from '@esportsplus/reactivity';
+import { component, html, setProperties, type Attributes, type Element as Bound, type Renderable } from '@esportsplus/template';
 import { noop } from '@esportsplus/utilities';
 import { edge } from '~/shared/anchor';
 import { finished, ms } from '~/shared/animation';
 import { drag, fling, INTERACTIVE, toward, type Direction, type Drag } from '~/shared/drag';
 import { observer, type Observer } from '~/shared/resize';
-import popup, { lifecycle } from './popup';
+import popup, { lifecycle, presence } from './popup';
 import './scss/index.scss';
 
 
@@ -233,14 +233,17 @@ function view() {
 
 
 export default component(
-    function(this, { flow = false, modal = !flow, rail = false, state = reactive({ active: false }), ...attributes }: A, content) {
-        let fill = 0,
+    // The dialog is rendered only while it shows or plays its close, so its content comes as a function, rendered on
+    // every open. A rail is always open and stays rendered.
+    function(this, { flow = false, modal = !flow, rail = false, state = reactive({ active: false }), ...attributes }: A, content: () => Renderable<unknown>) {
+        let element: HTMLDialogElement | undefined,
+            fill = 0,
             height = 0,
             motion: Animation | undefined,
+            mounted = presence(),
             resize: Observer | undefined,
             self = view(),
-            space: HTMLElement | undefined,
-            stop: VoidFunction | undefined;
+            space: HTMLElement | undefined;
 
         // Flow overlays give their space back as they are dragged out, without moving the page into a layer stack.
         function resetSpace() {
@@ -403,26 +406,148 @@ export default component(
             release: (element, drag, dismiss) => settle(element as HTMLDialogElement, dismiss, drag)
         });
 
-        return html`
+        // '--active' follows the dialog's own open and close rather than 'state.active': it has to land after
+        // 'showModal()' and the closed styles are committed, so the transition runs. A rail never closes;
+        // 'state.active', like hover and keyboard focus in its stylesheet, only expands it.
+        let lifetime = !rail && lifecycle({
+            animations: () => element,
+            close: () => {
+                self.active = false;
+
+                if (element) {
+                    unstack(element);
+                }
+            },
+            closed: () => {
+                resize?.disconnect();
+                resize = undefined;
+                element?.close();
+                self.shown = false;
+                resetSpace();
+                reset(self);
+            },
+            open: () => {
+                let dialog = element;
+
+                if (!dialog) {
+                    return;
+                }
+
+                resetSpace();
+                reset(self);
+
+                if (!dialog.open) {
+                    let previous = flow ? document.activeElement : null;
+
+                    // Opening focuses the first control, scrolling a contained overlay's container toward where it
+                    // starts its transition and raising the on-screen keyboard for inputs. Still inert through the call
+                    // it focuses nothing; the overlay takes focus itself unless its content asks for it, once 'shown'
+                    // has landed.
+                    if (modal && !flow) {
+                        dialog.showModal();
+                    }
+                    else {
+                        dialog.show();
+                    }
+
+                    self.shown = true;
+
+                    if (flow) {
+                        if (previous instanceof HTMLElement && previous !== document.activeElement) {
+                            previous.focus({ preventScroll: true });
+                        }
+                    }
+                    else {
+                        queueMicrotask(() => {
+                            if (self.active && dialog.open) {
+                                (dialog.querySelector<HTMLElement>('[autofocus]') ?? dialog).focus({ preventScroll: true });
+                            }
+                        });
+                    }
+
+                    resize?.disconnect();
+                    resize = observer(() => measure(dialog, self));
+                    resize.observe(dialog);
+
+                    for (let i = 0, n = dialog.children.length; i < n; i++) {
+                        resize.observe(dialog.children[i]);
+                    }
+
+                    // Commit the closed styles first so adding '--active' transitions in.
+                    dialog.getBoundingClientRect();
+                }
+
+                if (!flow && !layer(dialog)) {
+                    layers.push({
+                        dragging: false,
+                        element: dialog,
+                        host: modal ? document.body : dialog.parentElement ?? document.body,
+                        progress: 0,
+                        view: self
+                    });
+                    restack();
+                }
+
+                self.active = true;
+            },
+            presence: mounted,
+            state
+        });
+
+        onCleanup(() => {
+            resize?.disconnect();
+            resize = undefined;
+
+            if (lifetime) {
+                lifetime.stop();
+            }
+
+            resetSpace();
+
+            if (element) {
+                unstack(element);
+            }
+        });
+
+        let render = () => html`
             <dialog
                 class='overlay'
                 ${flow && { class: 'overlay--flow' }}
                 ${rail
-                    ? { class: ['overlay--rail', () => state.active && '--active'] }
+                    ? {
+                        class: ['overlay--rail', () => state.active && '--active'],
+                        // 'show' focuses the first control, but a rail is part of the page rather than something the
+                        // user opened, so focus stays where it was.
+                        onconnect: (dialog: HTMLDialogElement) => {
+                            let previous = document.activeElement;
+
+                            dialog.show();
+                            (document.activeElement as HTMLElement | null)?.blur();
+
+                            if (previous instanceof HTMLElement && previous !== document.body) {
+                                previous.focus({ preventScroll: true });
+                            }
+                        }
+                    }
                     : { class: 'overlay--draggable', tabindex: -1 }}
                 ${this?.attributes}
                 ${attributes}
                 ${gesture}
                 ${{
-                    class: () => [
-                        self.active && '--active',
+                    // Taken as it binds, so the open a microtask after the mount has it.
+                    class: (dialog: HTMLDialogElement) => {
+                        element = dialog;
+
+                        return [
+                            self.active && '--active',
                         self.covered && 'overlay--covered',
                         self.dragging && 'overlay--dragging',
                         self.edgeFill && 'overlay--edge-fill',
                         self.scrollable && 'overlay--scrollable',
                         self.stacked && 'overlay--stacked',
-                        self.tracking && 'overlay--tracking'
-                    ],
+                            self.tracking && 'overlay--tracking'
+                        ];
+                    },
                     inert: !rail && (() => !self.shown || self.covered),
                     oncancel: (e) => {
                         e.preventDefault();
@@ -437,106 +562,6 @@ export default component(
                     },
                     onclose: () => {
                         state.active = false;
-                    },
-                    onconnect: (element: HTMLDialogElement) => {
-                        // A rail never closes; 'state.active', like hover and keyboard focus in its stylesheet, only expands it.
-                        if (rail) {
-                            let previous = document.activeElement;
-
-                            // 'show' focuses the first control, but a rail is part of the page rather than
-                            // something the user opened, so focus stays where it was.
-                            element.show();
-                            (document.activeElement as HTMLElement | null)?.blur();
-
-                            if (previous instanceof HTMLElement && previous !== document.body) {
-                                previous.focus({ preventScroll: true });
-                            }
-
-                            return;
-                        }
-
-                        // '--active' follows the dialog's own open and close rather than 'state.active': it has to
-                        // land after 'showModal()' and the closed styles are committed, so the transition runs.
-                        stop = lifecycle(element, {
-                            state,
-                            open: () => {
-                                resetSpace();
-                                reset(self);
-
-                                if (!element.open) {
-                                    let previous = flow ? document.activeElement : null;
-
-                                    // Opening focuses the first control, scrolling a contained overlay's container
-                                    // toward where it starts its transition and raising the on-screen keyboard
-                                    // for inputs. Still inert through the call it focuses nothing; the overlay
-                                    // takes focus itself unless its content asks for it, once 'shown' has landed.
-                                    if (modal && !flow) {
-                                        element.showModal();
-                                    }
-                                    else {
-                                        element.show();
-                                    }
-
-                                    self.shown = true;
-
-                                    if (flow) {
-                                        if (previous instanceof HTMLElement && previous !== document.activeElement) {
-                                            previous.focus({ preventScroll: true });
-                                        }
-                                    }
-                                    else {
-                                        queueMicrotask(() => {
-                                            if (self.active && element.open) {
-                                                (element.querySelector<HTMLElement>('[autofocus]') ?? element).focus({ preventScroll: true });
-                                            }
-                                        });
-                                    }
-
-                                    resize?.disconnect();
-                                    resize = observer(() => measure(element, self));
-                                    resize.observe(element);
-
-                                    for (let i = 0, n = element.children.length; i < n; i++) {
-                                        resize.observe(element.children[i]);
-                                    }
-
-                                    // Commit the closed styles first so adding '--active' transitions in.
-                                    element.getBoundingClientRect();
-                                }
-
-                                if (!flow && !layer(element)) {
-                                    layers.push({
-                                        dragging: false,
-                                        element,
-                                        host: modal ? document.body : element.parentElement ?? document.body,
-                                        progress: 0,
-                                        view: self
-                                    });
-                                    restack();
-                                }
-
-                                self.active = true;
-                            },
-                            close: () => {
-                                self.active = false;
-                                unstack(element);
-                            },
-                            closed: () => {
-                                resize?.disconnect();
-                                resize = undefined;
-                                element.close();
-                                self.shown = false;
-                                resetSpace();
-                                reset(self);
-                            }
-                        });
-                    },
-                    ondisconnect: (element: HTMLDialogElement) => {
-                        resize?.disconnect();
-                        resize = undefined;
-                        stop?.();
-                        resetSpace();
-                        unstack(element);
                     },
                     style: () => ({
                         '--depth': self.depth,
@@ -562,6 +587,8 @@ export default component(
                 ${content}
             </dialog>
         `;
+
+        return rail ? render() : html`${() => mounted.mounted && render()}`;
     },
     { handle: OVERLAY_HANDLE, popup }
 );
