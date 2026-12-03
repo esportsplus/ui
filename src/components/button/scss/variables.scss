@@ -220,7 +220,7 @@
             --swap-duration: 300ms;
             --swap-timing-function: var(--spring);
 
-            &--loading svg {
+            &--loading {
                 --spin-duration: 700ms;
                 --spin-timing-function: linear;
 

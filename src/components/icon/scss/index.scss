@@ -9,8 +9,7 @@
     rotate: var(--rotate);
     width: var(--width);
 
-    // On the box rather than the <svg>, which inherits it, and at zero specificity, so a stroked icon's 'fill: none' set
-    // on the box wins regardless of stylesheet order.
+    // At zero specificity, so a stroked icon's 'fill: none' wins regardless of stylesheet order.
     :where(&) {
         fill: currentColor;
     }
@@ -24,11 +23,5 @@
         @media (prefers-reduced-motion: reduce) {
             transition: none;
         }
-    }
-
-
-    svg {
-        height: 100%;
-        width: 100%;
     }
 }

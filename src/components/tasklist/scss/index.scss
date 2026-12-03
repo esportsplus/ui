@@ -42,7 +42,7 @@
 
     // The checkbox reads no delay of its own, so the uncheck is held back from here until the strike clears.
     &-item--unchecking &-checkbox,
-    &-item--unchecking &-checkbox .checkbox-check svg {
+    &-item--unchecking &-checkbox .checkbox-check {
         transition-delay: var(--strike-duration);
     }
 

@@ -10,15 +10,12 @@
         gap: var(--gap-vertical) var(--gap-horizontal);
         width: 100%;
 
+        // The shared check carries no stroke of its own; the copy glyph brings its own and ignores these.
         &-copy {
+            @extend %icon-stroke;
             --size: var(--size-400);
             color: inherit;
             flex: 0 0 var(--size-400);
-
-            // The shared check carries no stroke of its own; the copy glyph brings its own and ignores these.
-            svg {
-                @extend %icon-stroke;
-            }
         }
 
         &-family {

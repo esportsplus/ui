@@ -41,17 +41,14 @@
 
         // Qualified to outrank the '.icon' it pairs with.
         &-icon.icon {
+            @extend %icon-stroke;
             animation: var(--animation-name) var(--animation-duration) var(--animation-timing-function);
+            stroke-width: var(--stroke-width);
             transform-origin: var(--animation-origin);
 
             @media (prefers-reduced-motion: reduce) {
                 animation: none;
                 transition: none;
-            }
-
-            svg {
-                @extend %icon-stroke;
-                stroke-width: var(--stroke-width);
             }
         }
 

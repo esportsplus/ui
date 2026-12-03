@@ -60,12 +60,10 @@ export default component(
                     }
                 }}
             >
-                <div aria-hidden='true' class='icon'>
-                    <svg fill='none' focusable='false' stroke='currentColor' stroke-width='1.5' viewBox='0 0 16 16'>
-                        <path d='M5.5 5.5v5' stroke-linecap='round' />
-                        <rect x='2.25' y='2.25' width='11.5' height='11.5' rx='2.75' />
-                    </svg>
-                </div>
+                <svg aria-hidden='true' class='icon' fill='none' focusable='false' stroke='currentColor' stroke-width='1.5' viewBox='0 0 16 16'>
+                    <path d='M5.5 5.5v5' stroke-linecap='round' />
+                    <rect x='2.25' y='2.25' width='11.5' height='11.5' rx='2.75' />
+                </svg>
             </button>
         `;
     }

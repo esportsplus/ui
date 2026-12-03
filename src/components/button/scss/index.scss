@@ -178,7 +178,7 @@
     }
 
     &--sidebar {
-        &-right svg {
+        &-right .icon {
             scale: -1 1;
         }
 
@@ -198,7 +198,7 @@
         }
 
         // Drawn in strokes, with fills set per path, where the icon would fill the whole SVG.
-        svg {
+        .icon {
             fill: none;
             overflow: hidden;
         }
@@ -290,7 +290,7 @@
             grid-area: 1 / 1;
 
 
-            &--loading svg {
+            &--loading {
                 animation: button-spin var(--spin-duration) var(--spin-timing-function) infinite;
                 transform-origin: center;
             }

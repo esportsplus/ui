@@ -40,7 +40,7 @@ $open: ':is(:hover, :focus-within)';
 
 
         // Chained through '.icon' like its size, so it wins regardless of stylesheet order.
-        &-icon.icon svg {
+        &-icon.icon {
             stroke-width: var(--stroke-width);
         }
     }

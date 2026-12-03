@@ -113,25 +113,20 @@
     // root so both win over the reused icon styles regardless of stylesheet order.
     .checkbox-check,
     .checkbox-group-dash {
-        @extend %absolute-full;
+        @extend %absolute-full, %icon-stroke-draw;
+        fill: none;
         margin: auto;
         pointer-events: none;
+        stroke: var(--indicator-color);
+        stroke-dashoffset: var(--offset);
+        stroke-linecap: var(--linecap);
+        stroke-linejoin: var(--linejoin);
+        stroke-width: var(--stroke-width);
+        transition: stroke-dashoffset var(--transition-duration) var(--transition-timing-function);
 
 
-        svg {
-            @extend %icon-stroke-draw;
-            fill: none;
-            stroke: var(--indicator-color);
-            stroke-dashoffset: var(--offset);
-            stroke-linecap: var(--linecap);
-            stroke-linejoin: var(--linejoin);
-            stroke-width: var(--stroke-width);
-            transition: stroke-dashoffset var(--transition-duration) var(--transition-timing-function);
-
-
-            @media (prefers-reduced-motion: reduce) {
-                transition: none;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
         }
     }
 
