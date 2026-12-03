@@ -21,6 +21,10 @@
     "exports": {
         "./css-utilities/*.scss": "./src/css-utilities/*.scss",
         "./css-utilities/font/*.scss": "./src/css-utilities/font/*/index.scss",
+        "./css-utilities/font/*": {
+            "types": "./build/css-utilities/font/*/index.d.ts",
+            "default": "./build/css-utilities/font/*/index.js"
+        },
         "./layer.scss": "./layer.scss",
         "./modifiers": {
             "types": "./build/modifiers/index.d.ts",

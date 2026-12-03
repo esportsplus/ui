@@ -3,6 +3,7 @@ import otp from './otp';
 import password from './password';
 import scrub from './scrub';
 import tag from './tag';
+import '~/css-utilities/font/geist';
 import './scss/index.scss';
 
 

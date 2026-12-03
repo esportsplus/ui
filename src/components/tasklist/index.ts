@@ -4,6 +4,7 @@ import { finished, measure, slides, timing } from '~/shared/animation';
 import checkbox from '~/components/checkbox';
 import sortable from '~/components/sortable';
 import '~/components/group/scss/index.scss';
+import '~/css-utilities/font/geist';
 import './scss/index.scss';
 
 

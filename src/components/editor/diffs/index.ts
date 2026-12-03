@@ -1,6 +1,7 @@
 import merge from './merge';
 import view from './view';
 import '~/components/button/scss/index.scss';
+import '~/css-utilities/font/geist';
 import './scss/index.scss';
 
 

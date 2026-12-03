@@ -1,5 +1,6 @@
 import editor from './editor';
 import '~/components/button/scss/index.scss';
+import '~/css-utilities/font/geist';
 import './scss/index.scss';
 
 

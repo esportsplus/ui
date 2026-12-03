@@ -8,6 +8,7 @@ import range from '~/components/range';
 import { measure, slides, timing } from '~/shared/animation';
 import { clamp } from '~/shared/clamp';
 import { keystep } from '~/shared/keystep';
+import '~/css-utilities/font/geist';
 import './scss/index.scss';
 
 

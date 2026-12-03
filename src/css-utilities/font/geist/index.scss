@@ -1,41 +1,7 @@
 @use '../../../shared/scss/css-variables' as shared;
 
 
-@font-face {
-    font-display: swap;
-    font-family: 'Geist';
-    font-style: normal;
-    font-weight: 100 900;
-    src: url('./Geist-Variable.woff2') format('woff2');
-}
-
-@font-face {
-    font-display: swap;
-    font-family: 'Geist';
-    font-style: italic;
-    font-weight: 100 900;
-    src: url('./Geist-Italic-Variable.woff2') format('woff2');
-}
-
-// Geist Mono, for components that set code and figures in it whatever family the page uses: extending
-// '%font-geist-mono' loads the face with the component and points the element's '--font-family' at it.
-@font-face {
-    font-display: swap;
-    font-family: 'Geist Mono';
-    font-style: normal;
-    font-weight: 100 900;
-    src: url('./GeistMono-Variable.woff2') format('woff2');
-}
-
-@font-face {
-    font-display: swap;
-    font-family: 'Geist Mono';
-    font-style: italic;
-    font-weight: 100 900;
-    src: url('./GeistMono-Italic-Variable.woff2') format('woff2');
-}
-
-
+// The faces are registered by './index.ts', which whatever extends these placeholders must import.
 %font-geist {
     --font-family: 'Geist', sans-serif;
 

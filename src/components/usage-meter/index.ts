@@ -1,6 +1,7 @@
 import { computed, read } from '@esportsplus/reactivity';
 import { component, html, type Attributes } from '@esportsplus/template';
 import number from '~/components/number';
+import '~/css-utilities/font/geist';
 import './scss/index.scss';
 
 

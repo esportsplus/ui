@@ -91,11 +91,12 @@ export default defineConfig(() => {
                     {
                         name: '@esportsplus/ui-assets-copy',
                         writeBundle() {
-                            for (let license of globSync('./src/css-utilities/font/*/OFL.txt')) {
-                                let target = license.replace('src', 'build');
+                            // The fonts are registered from script, which tsc compiles beside them without copying them.
+                            for (let file of globSync('./src/css-utilities/font/*/{OFL.txt,*.woff2}')) {
+                                let target = file.replace('src', 'build');
 
                                 mkdirSync(dirname(target), { recursive: true });
-                                copyFileSync(license, target);
+                                copyFileSync(file, target);
                             }
                         }
                     }
