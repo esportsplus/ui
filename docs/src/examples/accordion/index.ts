@@ -7,7 +7,7 @@ import 'docs/examples/accordion/scss/index.scss';
 
 
 // The consumer owns the control, label, and shared expansion state.
-const more = (attributes: { lines?: number, style?: string }, content: Renderable<unknown>) => {
+const more = (attributes: { lines?: number, style?: string }, content: () => Renderable<unknown>) => {
     let fade = scrollbar({ fade: true }),
         id = `accordion-example-${crypto.randomUUID()}`,
         state = reactive({ active: false, expandable: false });
@@ -81,7 +81,7 @@ const toggles = (group?: ReturnType<typeof accordion.group>) => {
                             id,
                             role: 'region',
                             state
-                        }, html`<p class='accordion-demo-description'>${content}</p>`)}
+                        }, () => html`<p class='accordion-demo-description'>${content}</p>`)}
                     </div>
                 `;
             })}
@@ -106,7 +106,7 @@ export default {
             title: 'grouped, required'
         },
         {
-            render: () => more({}, html`
+            render: () => more({}, () => html`
                 <div class='preview-text'>
                     Show more reveals clamped content progressively. Only the container height animates,
                     so the text keeps its layout and never reflows while expanding. The consumer supplies
@@ -118,7 +118,7 @@ export default {
             title: 'show more'
         },
         {
-            render: () => more({ lines: 2, style: '--max-height: 160px;' }, html`
+            render: () => more({ lines: 2, style: '--max-height: 160px;' }, () => html`
                 <div class='preview-text accordion-demo-paragraphs'>
                     ${Array.from({ length: 6 }, (_, i) => html`
                         <p>
@@ -131,7 +131,7 @@ export default {
             title: 'max height'
         },
         {
-            render: () => more({}, html`
+            render: () => more({}, () => html`
                 <div class='preview-text'>Short content fits without clamping, so there is nothing to expand and no button is shown.</div>
             `),
             title: 'fits'

@@ -1,5 +1,7 @@
 import { effect, reactive, untrack } from '@esportsplus/reactivity';
-import { component, html, type Attributes } from '@esportsplus/template';
+import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
+import { presence } from '~/components/overlay/popup';
+import { finished } from '~/shared/animation';
 import { observeSize } from '~/shared/resize';
 import { trackTransition } from '~/shared/transition';
 import group, { settle, type Group } from './group';
@@ -21,10 +23,13 @@ const ACCORDION_CONTENT = Symbol.for('@esportsplus/ui/accordion.content');
 // The attributes are typed on the parameter rather than as a type argument, which would stop the 'group' static
 // from being inferred.
 export default component(
-    function({ [ACCORDION_CONTENT]: inner, group, lines, state = reactive({ active: false, expandable: false }), ...attributes }: A, content) {
+    function({ [ACCORDION_CONTENT]: inner, group, lines, state = reactive({ active: false, expandable: false }), ...attributes }: A, content: () => Renderable<unknown>) {
         let a: Attributes | undefined,
             c: Attributes | undefined,
+            generation = 0,
             property = lines === undefined ? 'grid-template-rows' : 'height',
+            // A clamped accordion always shows its first lines, so only a collapsing one mounts its content while open.
+            shown = lines === undefined ? presence() : undefined,
             ui = reactive({ scrollable: false }),
             viewport: HTMLElement | undefined;
 
@@ -44,6 +49,27 @@ export default component(
 
             motion.settle();
         });
+
+        // Unmounted once the close has played out, unless it reopened meanwhile. A microtask on, the close's class is
+        // written, so the transition it waits on has started.
+        if (shown) {
+            effect(() => {
+                let current = ++generation;
+
+                if (state.active) {
+                    shown.mounted = true;
+                    return;
+                }
+
+                void Promise.resolve()
+                    .then(() => viewport && finished(viewport))
+                    .then(() => {
+                        if (generation === current) {
+                            shown.mounted = false;
+                        }
+                    });
+            });
+        }
 
         // Only this member's own state is tracked; the rest of the group is read and written as it stands.
         if (group) {
@@ -82,6 +108,10 @@ export default component(
             });
         }
 
+        function body() {
+            return html`<div class='accordion-content' ${inner} ${c}>${content()}</div>`;
+        }
+
         return html`
             <div
                 class='accordion'
@@ -109,7 +139,7 @@ export default component(
                     }
                 }}
             >
-                <div class='accordion-content' ${inner} ${c}>${content}</div>
+                ${() => (!shown || shown.mounted) && untrack(body)}
             </div>
         `;
     },

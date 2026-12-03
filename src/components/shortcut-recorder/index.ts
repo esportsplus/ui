@@ -13,7 +13,7 @@ import './scss/index.scss';
 
 type A = Attributes & {
     // Shown where the error opens; the error takes its place while it shows.
-    description?: Renderable<unknown>;
+    description?: () => Renderable<unknown>;
     limit?: number;
     state?: { error: string, value: string };
     taken?: (shortcut: string) => string | null | undefined;

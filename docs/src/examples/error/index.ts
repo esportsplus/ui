@@ -8,7 +8,7 @@ type Check = (value: string) => string[];
 
 type Text = {
     check: Check;
-    description?: string;
+    description?: () => string;
     duration?: number;
     label: string;
     placeholder: string;
@@ -138,8 +138,8 @@ export default {
         {
             render: () => html`
                 <div class='error-demo'>
-                    ${text({ check: name, description: 'Shown on invoices and shared links.', label: 'Name', placeholder: 'Ada Lovelace' })}
-                    ${text({ check: issues, description: 'We only use this for sign-in links.', label: 'Work email', placeholder: 'you@company.com', type: 'email' })}
+                    ${text({ check: name, description: () => 'Shown on invoices and shared links.', label: 'Name', placeholder: 'Ada Lovelace' })}
+                    ${text({ check: issues, description: () => 'We only use this for sign-in links.', label: 'Work email', placeholder: 'you@company.com', type: 'email' })}
                 </div>
             `,
             title: 'input, description'
@@ -187,7 +187,7 @@ export default {
                                 state,
                                 style: '--width: 100%;'
                             })}
-                            ${error({ description: 'Calendars and date pickers start here.', state })}
+                            ${error({ description: () => 'Calendars and date pickers start here.', state })}
                         </div>
                     </div>
                 `;

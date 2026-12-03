@@ -7,7 +7,7 @@ import './scss/index.scss';
 
 type A = Attributes & {
     // The field's description, shown in the error's place while there's none; the two swap as the error comes and goes.
-    description?: Renderable<unknown>;
+    description?: () => Renderable<unknown>;
     // Milliseconds an error shows before it clears 'state.error' itself, counted from its latest failure; left out, it
     // shows until its owner clears it.
     duration?: number;
@@ -50,7 +50,7 @@ export default component<A>(({ description, duration, state, ...attributes }) =>
                     class: 'error-description',
                     state: { get active() { return !state.error; } }
                 },
-                html`<small class='group-description'>${description}</small>`
+                () => html`<small class='group-description'>${description()}</small>`
             )}
             ${accordion(
                 {
@@ -58,7 +58,7 @@ export default component<A>(({ description, duration, state, ...attributes }) =>
                     class: 'error-message',
                     state: { get active() { return !!state.error; } }
                 },
-                html`${() => {
+                () => html`${() => {
                     if (state.error) {
                         shown = state.error;
                     }

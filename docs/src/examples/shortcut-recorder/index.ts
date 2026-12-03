@@ -5,7 +5,7 @@ import 'docs/examples/shortcut-recorder/scss/index.scss';
 
 
 type Row = {
-    hint?: string;
+    hint?: () => string;
     label: string;
     limit?: number;
     state: State;
@@ -57,7 +57,7 @@ function errors() {
 
     return html`
         <div class='shortcut-recorder-demo'>
-            ${row({ hint: 'K alone, Mod+K, or Mod+L for a long one', label: 'Whole field', state, taken: (shortcut) => TAKEN[shortcut] })}
+            ${row({ hint: () => 'K alone, Mod+K, or Mod+L for a long one', label: 'Whole field', state, taken: (shortcut) => TAKEN[shortcut] })}
         </div>
     `;
 }
@@ -77,7 +77,7 @@ export default {
         {
             render: () => html`
                 <div class='shortcut-recorder-demo'>
-                    ${row({ hint: 'Two keys at most', label: 'Quick switch', limit: 2, state: reactive({ error: '', value: '' }) })}
+                    ${row({ hint: () => 'Two keys at most', label: 'Quick switch', limit: 2, state: reactive({ error: '', value: '' }) })}
                 </div>
             `,
             title: 'limit'
