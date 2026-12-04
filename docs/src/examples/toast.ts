@@ -1,10 +1,29 @@
 import { reactive } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
+import { toaster as createToaster } from '@esportsplus/ui/components';
 import toast, { toaster, placement } from 'docs/components/toaster';
 
 
 const PLACEMENTS = ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se'];
 
+
+function dismiss(): void {
+    inbox.toast.dismiss();
+}
+
+
+// A second stack that dims the page while it holds toasts, stays fanned out under a header, and scrolls once it
+// outgrows the screen; a click on the backdrop, or the header's button, dismisses them all.
+let inbox = createToaster({
+    [createToaster.backdrop]: { onclick: dismiss },
+    backdrop: true,
+    class: 'toaster--n',
+    expanded: true,
+    header: () => html`
+        <button class='button button--surface' type='button' onclick=${dismiss}>Dismiss all</button>
+    `,
+    scrollable: true
+});
 
 let burst = 0,
     timer: { active: boolean, duration: number } | undefined;
@@ -144,6 +163,23 @@ export default {
                 </div>
             `,
             title: 'promise'
+        },
+        {
+            render: () => html`
+                ${inbox.content}
+                <button
+                    class='button'
+                    type='button'
+                    onclick='${() => {
+                        for (let i = 1; i <= 12; i++) {
+                            inbox.toast({ duration: 0 }, () => `Notice ${i} of 12, kept until dismissed.`);
+                        }
+                    }}'
+                >
+                    Show 12
+                </button>
+            `,
+            title: 'backdrop + expanded + header + scrollable'
         }
     ]
 };

@@ -4,6 +4,8 @@ import check from '@esportsplus/ui/svg/check.svg';
 import close from '@esportsplus/ui/svg/close.svg';
 import icon from '~/components/icon';
 import loading from '~/components/loading';
+import overlay from '~/components/overlay';
+import scrollbar from '~/modifiers/scrollbar';
 import { edge, type Edge } from '~/shared/anchor';
 import { drag, fling, toward, type Fling } from '~/shared/drag';
 import { observeSize } from '~/shared/resize';
@@ -63,9 +65,22 @@ type Toast = {
 };
 
 type ToasterAttributes = Attributes & {
+    [TOASTER_BACKDROP]?: Attributes;
+    [TOASTER_HEADER]?: Attributes;
     [TOASTER_OVERFLOW]?: Attributes;
+    // Dims the page behind the stack while it holds toasts, with 'overlay.backdrop'.
+    backdrop?: boolean;
+    // Keeps the stack fanned out while it holds toasts, as though hovered; a scrollable one also takes the pointer,
+    // passing clicks beside the stack on to its backdrop.
+    expanded?: boolean;
+    // Shown over a scrollable stack while it holds toasts, fixed while the stack scrolls under it, which fades into
+    // view below it. Its padding gives way once the stack has scrolled.
+    header?: () => Renderable<any>;
     limit?: number;
     overflow?: (count: number) => Renderable<any>;
+    // Sets the stack in a viewport-sized scroller, so an open stack taller than the screen scrolls, its scrollbar at
+    // the screen's edge. For stacks that grow downward: top and side placements.
+    scrollable?: boolean;
 };
 
 
@@ -81,11 +96,20 @@ const TOAST_CLOSE = Symbol.for('@esportsplus/ui/toast.close');
 
 const TOAST_CONTENT = Symbol.for('@esportsplus/ui/toast.content');
 
+const TOASTER_BACKDROP = Symbol.for('@esportsplus/ui/toaster.backdrop');
+
+const TOASTER_HEADER = Symbol.for('@esportsplus/ui/toaster.header');
+
 const TOASTER_OVERFLOW = Symbol.for('@esportsplus/ui/toaster.overflow');
 
 // Where a toaster sits without a placement: top right.
 const UNPLACED: Edge = { x: 1, y: -1 };
 
+
+// Whether the header's padding is still on its way, giving or coming back: its height then is neither.
+function resizing(element: HTMLElement) {
+    return element.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty.startsWith('padding'));
+}
 
 function row(toast: Toast, layout: () => Layout, remove: (toast: Toast) => void) {
     let element: HTMLElement | undefined,
@@ -208,7 +232,15 @@ function row(toast: Toast, layout: () => Layout, remove: (toast: Toast) => void)
 // into it. The toast renders its content lazily with its 'state'; 'state.active = false' dismisses it, and changing
 // 'state.duration' keeps the time already spent.
 const toaster = Object.assign(
-    function({ limit = LIMIT, overflow = (count: number) => `${count} more`, ...attributes }: ToasterAttributes = {}) {
+    function({
+        backdrop = false,
+        expanded = false,
+        header,
+        limit = LIMIT,
+        overflow = (count: number) => `${count} more`,
+        scrollable = false,
+        ...attributes
+    }: ToasterAttributes = {}) {
         let toasts = reactive([] as Toast[]);
 
         // Newest in front. Leaving toasts keep the slot they left so their exit starts where they were, while the
@@ -252,12 +284,25 @@ const toaster = Object.assign(
             return { anchor, count, frontmost, height, hidden: Math.max(0, count - limit), slots };
         });
 
-        let layout = () => read(stack),
+        // A scrollable stack is held open from the pointer entering it until it moves onto the page around it, and the
+        // scroller takes the pointer only while it is, so its scrollbar can be reached without covering the page.
+        let hold = reactive({ held: false }),
+            layout = () => read(stack);
+
+        // The header's height, live for where toasts fade under it and as it stands unscrolled for where the stack
+        // starts, so the stack keeps its place as the header gives way and comes back; and how far the stack has scrolled.
+        let bar = reactive({ height: 0, scrolled: false, space: 0, top: 0 }),
+            dim = { get active() { return layout().count > 0; } },
+            held = () => (expanded || hold.held) && layout().count > 0,
             remove = (toast: Toast) => {
                 let index = toasts.indexOf(toast);
 
                 if (index !== -1) {
                     toasts.splice(index, 1);
+                }
+
+                if (toasts.length === 0) {
+                    hold.held = false;
                 }
             },
             toast = component(
@@ -290,24 +335,100 @@ const toaster = Object.assign(
             );
 
         return {
-            content: () => html`
-                <div
-                    class='toaster'
-                    ${attributes}
-                    ${{
-                        style: () => {
-                            let { anchor, count, frontmost, height, hidden } = layout();
+            content: () => {
+                let stack = html`
+                    <div
+                        class='toaster'
+                        ${attributes}
+                        ${scrollable && { onpointerenter: () => { hold.held = true; } }}
+                        ${{
+                            class: () => held() && '--held',
+                            style: () => {
+                                let { anchor, count, frontmost, height, hidden } = layout();
 
-                            return `--anchor-height: ${anchor}px; --count: ${count}; --frontmost-height: ${frontmost}px; --hidden: ${hidden}; --limit: ${limit}; --stack-height: ${height}px;`;
-                        }
-                    }}
-                >
-                    ${html.reactive(toasts, (toast: Toast) => row(toast, layout, remove))}
-                    <div aria-hidden='true' class='toaster-overflow' ${attributes[TOASTER_OVERFLOW]}>
-                        ${() => overflow(layout().hidden)}
+                                return `--anchor-height: ${anchor}px; --count: ${count}; --frontmost-height: ${frontmost}px; --hidden: ${hidden}; --limit: ${limit}; --stack-height: ${height}px;`;
+                            }
+                        }}
+                    >
+                        ${html.reactive(toasts, (toast: Toast) => row(toast, layout, remove))}
+                        <div aria-hidden='true' class='toaster-overflow' ${attributes[TOASTER_OVERFLOW]}>
+                            ${() => overflow(layout().hidden)}
+                        </div>
                     </div>
-                </div>
-            `,
+                `;
+
+                return html`
+                    ${backdrop && overlay.backdrop({ ...attributes[TOASTER_BACKDROP], state: dim })}
+                    ${scrollable
+                        ? html`
+                            <div
+                                class='toaster-scroll'
+                                ${scrollbar()}
+                                ${{
+                                    class: () => held() && '--held',
+                                    // A click beside the stack, short of the scrollbar, is a click on the page under it.
+                                    onclick: (e: MouseEvent) => {
+                                        let element = e.currentTarget as HTMLElement,
+                                            previous = element.previousElementSibling;
+
+                                        if (e.target === element && e.offsetX < element.clientWidth && previous?.classList.contains('overlay-backdrop')) {
+                                            (previous as HTMLElement).click();
+                                        }
+                                    },
+                                    onpointerleave: () => {
+                                        hold.held = false;
+                                    },
+                                    // On the scroller itself, short of its scrollbar: the page around the stack.
+                                    onpointermove: (e: PointerEvent) => {
+                                        let element = e.currentTarget as HTMLElement;
+
+                                        if (e.target === element && e.offsetX < element.clientWidth) {
+                                            hold.held = false;
+                                        }
+                                    },
+                                    onscroll: (e: Event) => {
+                                        let top = (e.currentTarget as HTMLElement).scrollTop;
+
+                                        bar.scrolled = top > 0;
+
+                                        if (header) {
+                                            bar.top = top;
+                                        }
+                                    },
+                                    style: () => header && `--header-height: ${bar.height}px; --header-space: ${bar.space}px; --scroll-top: ${bar.top}px;`
+                                }}
+                            >
+                                ${stack}
+                            </div>
+                            ${header && html`
+                                <div
+                                    class='toaster-header'
+                                    ${attributes[TOASTER_HEADER]}
+                                    ${observeSize(({ height }, element) => {
+                                        bar.height = height;
+
+                                        if (!bar.scrolled && !resizing(element)) {
+                                            bar.space = height;
+                                        }
+                                    })}
+                                    ${{
+                                        class: () => [layout().count > 0 && '--active', bar.scrolled && '--scrolled'],
+                                        inert: () => layout().count === 0,
+                                        // Back at the top, the stack takes the header's height once it has grown back.
+                                        ontransitionend: (e: TransitionEvent) => {
+                                            if (e.target === e.currentTarget && e.propertyName.startsWith('padding') && !bar.scrolled) {
+                                                bar.space = (e.currentTarget as HTMLElement).getBoundingClientRect().height;
+                                            }
+                                        }
+                                    }}
+                                >
+                                    ${header()}
+                                </div>
+                            `}
+                        `
+                        : stack}
+                `;
+            },
             // Shows 'pending' while 'work' runs, then 'success' with a check for a moment; a failure closes it at once.
             promise: ({ pending, success, ...attributes }: A & Labels, work: Promise<unknown>) => {
                 let local = reactive({ settled: false }),
@@ -331,7 +452,7 @@ const toaster = Object.assign(
             toast
         };
     },
-    { overflow: TOASTER_OVERFLOW }
+    { backdrop: TOASTER_BACKDROP, header: TOASTER_HEADER, overflow: TOASTER_OVERFLOW }
 );
 
 
