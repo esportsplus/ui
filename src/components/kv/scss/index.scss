@@ -1,0 +1,131 @@
+@use 'variables';
+
+// A stack of lines ('.kv-row'), each held to its capitals with a line-height of 1, so '--gap-vertical' is the whole space
+// between them and the stack centres exactly in whatever holds it. A line made of parts (a ticker, its links, an age)
+// lays each out as a '.kv-row-item'.
+.kv {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-vertical);
+    min-width: 0;
+
+
+    &--center {
+        align-items: center;
+        text-align: center;
+    }
+
+    &--end {
+        align-items: flex-end;
+        text-align: end;
+    }
+
+    // Each line a label, a leader running to its value, and the value, at the line's natural height so the icons in
+    // them have room; 'kv.rows' builds one.
+    &--row {
+        align-items: stretch;
+        display: grid;
+        font-size: var(--font-size);
+        margin: 0;
+
+        > .kv-row {
+            align-items: center;
+            display: flex;
+            gap: var(--size-100);
+            height: auto;
+            justify-content: space-between;
+            line-height: inherit;
+
+            &.kv-row--hidden {
+                display: none;
+            }
+        }
+    }
+
+    // For lines that shrink to the column and ellipsize, or spread their items across it.
+    &--stretch {
+        align-items: stretch;
+    }
+
+    &-hint.icon {
+        border-radius: 50%;
+        color: var(--color-default);
+        cursor: help;
+        outline: none;
+        transition: color var(--transition-duration) var(--transition-timing-function);
+
+        &:focus-visible {
+            outline: var(--focus-width) solid var(--focus-color);
+        }
+
+        &:focus-visible,
+        &:hover {
+            color: var(--color-hover);
+        }
+    }
+
+    &-label {
+        align-items: center;
+        color: var(--color);
+        display: flex;
+        flex: 1;
+        gap: calc(var(--size-100) / 2);
+        white-space: nowrap;
+
+        &::after {
+            border-top: var(--leader-width) var(--leader-style) var(--leader-color);
+            content: '';
+            flex: 1;
+            margin-left: calc(var(--size-100) / 2);
+            min-width: var(--size-200);
+        }
+
+        .icon {
+            --size: var(--icon-size);
+        }
+    }
+
+    // 'text-box' trims a block's text but not a flex container's, so the height holds a line of items to its capitals as
+    // well; anything taller in it (an icon, a padded button) overflows it rather than growing it.
+    &-row {
+        height: 1cap;
+        line-height: 1;
+        margin: 0;
+        min-width: 0;
+        text-box: trim-both cap alphabetic;
+        white-space: nowrap;
+
+        &-item {
+            line-height: 1;
+            min-width: 0;
+            text-box: trim-both cap alphabetic;
+
+            // An item laid out as a flex box, such as text led by an icon, holds its text in children that its own trim
+            // doesn't reach, so each trims itself. Text directly in such an item is out of reach: wrap it.
+            > * {
+                text-box: trim-both cap alphabetic;
+            }
+        }
+
+        &:has(> .kv-row-item) {
+            align-items: center;
+            display: flex;
+            gap: var(--size-100);
+        }
+    }
+
+    &-value {
+        align-items: center;
+        color: var(--color);
+        display: flex;
+        font-weight: var(--font-weight);
+        gap: calc(var(--size-100) / 2);
+        margin: 0;
+        white-space: nowrap;
+
+        .icon {
+            --size: var(--icon-size);
+        }
+    }
+}

@@ -81,6 +81,9 @@ const meta: Record<string, Meta> = {
     json: {
         description: 'Structured JSON viewer with download support.'
     },
+    kv: {
+        description: 'Stacked lines held to their capitals so spacing and centring are exact, with lines made of parts, and label-to-value rows joined by a leader, with hints, tones and drag to reorder.'
+    },
     link: {
         description: 'Inline and block navigation links with hover states.'
     },
