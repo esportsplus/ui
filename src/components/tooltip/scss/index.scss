@@ -365,6 +365,15 @@
             min-width: 0;
         }
 
+        // Trimmed to the capitals so centring lines them up with the row's icon whatever the font's line box; the
+        // padding gives the line's height back evenly, keeping the row's height and room for the truncation's clip.
+        &-label,
+        &-title-bold,
+        &-title-regular {
+            padding-block: calc((1lh - 1cap) / 2);
+            text-box: trim-both cap alphabetic;
+        }
+
         // A text item: a block of prose among the rows, wrapping rather than cut to one line, padded as far above and
         // below as at its sides, with its first line's capitals and last line's baseline trimmed so the padding alone
         // spaces it.
