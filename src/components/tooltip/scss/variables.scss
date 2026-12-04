@@ -155,6 +155,27 @@
         }
     }
 
+    &-hint {
+        --color-default: inherit;
+        --color-hover: var(--color-text-500);
+        --focus-color: var(--color-primary-400);
+        --focus-radius: var(--border-radius-200);
+        --focus-width: var(--border-width-500);
+        --transition-duration: 0.15s;
+        --transition-timing-function: ease;
+        --underline-offset: 3px;
+        --underline-style: dotted;
+    }
+
+    &-hint-content {
+        --background-default: var(--surface-background-default);
+        --color: var(--color-text-500);
+        --font-size: var(--font-size-300);
+        --font-weight: var(--font-weight-500);
+        --padding-horizontal: var(--size-300);
+        --padding-vertical: var(--size-200);
+    }
+
     &-menu {
         // A checkable item's checkbox, bare: no border or shadow, so a checked item shows only its check, in the item's
         // text colour on the panel's own fill, and an unchecked one nothing. Chained through '.checkbox' so these win over

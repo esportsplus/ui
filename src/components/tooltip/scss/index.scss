@@ -286,6 +286,35 @@
         }
     }
 
+    // The dotted underline says the label explains itself.
+    &-hint {
+        color: var(--color-default);
+        cursor: help;
+        outline: none;
+        text-decoration: underline var(--underline-style);
+        text-underline-offset: var(--underline-offset);
+        transition: color var(--transition-duration) var(--transition-timing-function);
+
+        &:focus-visible {
+            border-radius: var(--focus-radius);
+            outline: var(--focus-width) solid var(--focus-color);
+        }
+
+        &:focus-visible,
+        &:hover {
+            color: var(--color-hover);
+        }
+    }
+
+    // Chained through '.tooltip-content' so it outranks the content's own rules.
+    &-hint-content.tooltip-content {
+        color: var(--color);
+        font-size: var(--font-size);
+        font-weight: var(--font-weight);
+        padding: var(--padding-vertical) var(--padding-horizontal);
+        text-decoration: none;
+    }
+
     &-menu {
         // The path is a quarter of the box wide on either side of its centre, which it turns about, so the box's
         // empty sides are taken back out of the row.

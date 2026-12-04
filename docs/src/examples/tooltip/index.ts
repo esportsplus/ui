@@ -283,6 +283,14 @@ export default {
             ),
             title: 'onhover'
         },
+        {
+            render: () => html`
+                <span>
+                    Market cap ${tooltip.hint({ text: 'Market cap at its all-time high' }, 'ATH')}
+                </span>
+            `,
+            title: 'hint'
+        },
         // Inside a box that clips its overflow, and scrolls: both open in the top layer over its edges, beside the trigger
         // and covering it as '--expand' content does, and stay on their triggers as the box scrolls.
         {
