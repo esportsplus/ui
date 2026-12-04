@@ -175,16 +175,16 @@ export default {
             title: 'default (⌘K / Ctrl+K)'
         },
         {
-            render: () => demo({ [command.dialog]: { class: 'overlay--blur' }, label: 'Blurred' }),
-            title: 'blur'
+            render: () => demo({ [command.dialog]: { class: 'overlay--glass' }, label: 'Glass backdrop' }),
+            title: 'glass backdrop'
         },
         {
-            render: () => demo({ [command.dialog]: { class: 'overlay--blur' }, class: 'command--centered', label: 'Centered, blurred' }),
-            title: 'centered + blur'
+            render: () => demo({ [command.dialog]: { class: 'overlay--glass' }, class: 'command--centered', label: 'Centered, glass backdrop' }),
+            title: 'centered + glass backdrop'
         },
         {
-            render: () => demo({ [command.dialog]: { class: 'command-dialog--glass' }, label: 'Glass' }),
-            title: 'glass'
+            render: () => demo({ [command.dialog]: { class: 'command-dialog--glass' }, label: 'Glass dialog' }),
+            title: 'glass dialog'
         },
         {
             render: () => hub(),

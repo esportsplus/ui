@@ -2,9 +2,22 @@
 @use 'css-utilities/surface';
 
 
+// The one dim behind every modal surface, read by the overlay's own '::backdrop' and by the 'overlay-backdrop' element
+// toasters and tooltips open over the page: opaque black, or glass, which also blurs what lies under it.
+%backdrop {
+    --backdrop: color-mix(in srgb, var(--color-black-500) 60%, transparent);
+    --backdrop-filter: none;
+}
+
+%backdrop--glass {
+    --backdrop: color-mix(in srgb, var(--color-black-500) 40%, transparent);
+    --backdrop-filter: blur(var(--blur-500));
+}
+
+
 .overlay {
     @extend %anchor;
-    --backdrop: color-mix(in srgb, var(--color-black-500) 48%, transparent);
+    @extend %backdrop;
     --close-duration: 0.3s;
     // Read by JS for a flow overlay's space, which grows and gives way without bouncing.
     --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -53,15 +66,10 @@
     // Motion modifiers follow placement so they win when paired with an edge.
     &--alert {
         --backdrop: rgb(0 0 0 / 10%);
-        --blur: var(--blur-400);
+        --backdrop-filter: blur(var(--blur-400));
         --opacity: 0;
         --scale: 0.95;
         --translate: 0px;
-    }
-
-    &--blur {
-        --backdrop: color-mix(in srgb, var(--color-black-500) 32%, transparent);
-        --blur: var(--blur-500);
     }
 
     &--fade {
@@ -72,6 +80,10 @@
     &--floating {
         --margin-horizontal: var(--size-100);
         --margin-vertical: var(--size-100);
+    }
+
+    &--glass {
+        @extend %backdrop--glass;
     }
 
     &--scale {
@@ -86,6 +98,18 @@
         --translate: 0px;
     }
 
+
+    &-backdrop {
+        @extend %backdrop;
+        --transition-duration: 0.3s;
+        --transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+        // Under a toaster, which follows it at the same level.
+        --z-index: 9999;
+
+        &--glass {
+            @extend %backdrop--glass;
+        }
+    }
 
     &-handle {
         --background: var(--surface-border-default);

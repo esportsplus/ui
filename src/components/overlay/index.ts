@@ -5,6 +5,7 @@ import { edge } from '~/shared/anchor';
 import { finished, ms } from '~/shared/animation';
 import { drag, fling, INTERACTIVE, toward, type Direction, type Drag } from '~/shared/drag';
 import { observer, type Observer } from '~/shared/resize';
+import backdrop from './backdrop';
 import popup, { lifecycle, presence } from './popup';
 import './scss/index.scss';
 
@@ -590,5 +591,5 @@ export default component(
 
         return rail ? render() : html`${() => mounted.mounted && render()}`;
     },
-    { handle: OVERLAY_HANDLE, popup }
+    { backdrop, handle: OVERLAY_HANDLE, popup }
 );

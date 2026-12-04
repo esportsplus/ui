@@ -241,8 +241,8 @@ export default {
             title: 'spring'
         },
         {
-            render: () => demo('overlay--scale overlay--blur', 'Blurs the page behind the backdrop.'),
-            title: 'blur backdrop'
+            render: () => demo('overlay--scale overlay--glass', 'A glass backdrop: lighter, and blurs the page behind it.'),
+            title: 'glass backdrop'
         },
         {
             render: () => demo('overlay--alert', 'Quick fade and scale over a light blurred backdrop.'),
