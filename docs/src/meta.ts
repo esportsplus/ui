@@ -25,6 +25,9 @@ const meta: Record<string, Meta> = {
     card: {
         description: 'Rounded surface that groups related content and actions, plus cards that morph into a detail dialog and fly back into their slot.'
     },
+    change: {
+        description: 'Percentage change with a caret that points up or turns down, coloured to match.'
+    },
     'chat-minimap': {
         description: 'A rail of lines mapping a conversation, one per turn: the hovered line swells its neighbours, a card previews the turn, the turns in view stay lit as the thread scrolls, and the rail grows with the chat.',
         label: 'Chat Minimap'

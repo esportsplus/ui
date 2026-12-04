@@ -1,0 +1,32 @@
+@use '/tokens';
+
+.change {
+    --color: currentColor;
+    --font-family: inherit;
+    --font-size: inherit;
+    --font-weight: var(--font-weight-500);
+    --gap: 3px;
+    --icon-size: 0.8cap;
+    --text-color: inherit;
+
+
+    &--200 {
+        --font-size: var(--font-size-200);
+    }
+
+    &--300 {
+        --font-size: var(--font-size-300);
+    }
+
+    &--400 {
+        --font-size: var(--font-size-400);
+    }
+
+    &--down {
+        --color: var(--color-red-400);
+    }
+
+    &--up {
+        --color: var(--color-green-400);
+    }
+}

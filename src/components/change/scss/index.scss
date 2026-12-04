@@ -1,0 +1,30 @@
+@use 'variables';
+
+// A percentage held to its capitals, so it lines up with other trimmed text; the caret points up or turns down with it.
+.change {
+    align-items: center;
+    color: var(--color);
+    display: inline-flex;
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight);
+    gap: var(--gap);
+    white-space: nowrap;
+
+
+    &--down &-icon {
+        rotate: 180deg;
+    }
+
+    &-icon.icon {
+        --color: currentColor;
+        --size: var(--icon-size);
+    }
+
+    &-text {
+        color: var(--text-color);
+        line-height: 1;
+        text-box: trim-both cap alphabetic;
+    }
+}
