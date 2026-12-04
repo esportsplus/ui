@@ -40,9 +40,10 @@ type A = Attributes & {
 type Controller = {
     // Hands focus back only when it was inside the menu.
     close: () => void;
-    // A context menu opens at 'position', a viewport point, or by the focused element inside it when omitted; either
-    // way focus returns to whatever held it before. A menu opens under its trigger and ignores 'position'.
-    open: (position?: Point) => void;
+    // A context menu opens at 'position', a viewport point, beside it when it's an element, as a menu beside its
+    // trigger, or by the focused element inside it when omitted; either way focus returns to whatever held it before. A
+    // menu opens under its trigger and ignores 'position'.
+    open: (position?: Element | Point) => void;
 };
 
 // A rule between rows; the keys pass over it.
@@ -141,7 +142,7 @@ function createMenu(context = false) {
                 leaving: ReturnType<typeof setTimeout> | undefined,
                 mounted = presence(),
                 // Where a context menu was asked to open, as a viewport point.
-                origin: Point | undefined,
+                origin: Element | Point | undefined,
                 pending: VoidFunction | undefined,
                 // The root panel's place over the layer, the height it scrolls past, and the way an expanding one grows
                 // across, 1 rightward and -1 leftward.
@@ -235,8 +236,10 @@ function createMenu(context = false) {
 
                 let { maxHeight, side, x, y } = place({
                         align,
-                        anchor: context && origin ? new DOMRect(origin.x, origin.y, 0, 0) : bounds,
-                        gap: context ? 0 : parseFloat(getComputedStyle(element).getPropertyValue('--offset')) || 0,
+                        anchor: context && origin
+                            ? origin instanceof Element ? origin.getBoundingClientRect() : new DOMRect(origin.x, origin.y, 0, 0)
+                            : bounds,
+                        gap: context && !(origin instanceof Element) ? 0 : parseFloat(getComputedStyle(element).getPropertyValue('--offset')) || 0,
                         height,
                         margin: space,
                         side: last.side,
@@ -250,7 +253,7 @@ function createMenu(context = false) {
             }
 
             // Opens a context menu at 'point', or moves it there while open.
-            function at(point: Point) {
+            function at(point: Element | Point) {
                 if (!host) {
                     return;
                 }
