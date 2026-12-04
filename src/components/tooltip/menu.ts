@@ -27,6 +27,8 @@ type A = Attributes & {
     // A layer gliding between rows on hover and keyboard focus, in place of each item's own fill; an object configures
     // the highlight.
     highlight?: boolean | HighlightAttributes;
+    // Shows the panel in place and always open, with no trigger: picking a row only folds any open submenu.
+    inline?: boolean;
     items: Item[];
     ondocumentclick?: never;
     onkeydown?: never;
@@ -125,7 +127,7 @@ function covered(node: MenuNode) {
 
 function createMenu(context = false) {
     return component(
-        ({ align = 'start', animate = true, controller, expand: expansion = false, highlight: highlighted = false, items, onselect, openOn = 'click', state = reactive({ active: false }), ...attributes }: A, content) => {
+        ({ align = 'start', animate = true, controller, expand: expansion = false, highlight: highlighted = false, inline = false, items, onselect, openOn = 'click', state = reactive({ active: inline }), ...attributes }: A, content) => {
             let following: VoidFunction | undefined,
                 // A touch holding on a context menu's host: where it went down, and the timer that opens the menu there.
                 holding: { point: Point, timer: ReturnType<typeof setTimeout> } | undefined,
@@ -271,6 +273,11 @@ function createMenu(context = false) {
             }
 
             function close(focus: boolean) {
+                if (inline) {
+                    reset();
+                    return;
+                }
+
                 stay();
                 pending?.();
                 pending = undefined;
@@ -548,7 +555,12 @@ function createMenu(context = false) {
                     case 'Home':
                         nodes[0]?.button?.focus();
                         break;
+                    // An inline menu sits in the page's tab order, so Tab moves on from it as it would anywhere else.
                     case 'Tab':
+                        if (inline) {
+                            return;
+                        }
+
                         close(true);
                         break;
                     // Enter and Space fall through to the native button click
@@ -847,6 +859,14 @@ function createMenu(context = false) {
                 view.left = bounds.left;
                 view.top = bounds.top;
                 view.width = bounds.width;
+            }
+
+            if (inline) {
+                return html`
+                    <div class='tooltip tooltip--menu tooltip-menu-inline' ${attributes} ${{ onkeydown: keydown }}>
+                        ${panel(root)}
+                    </div>
+                `;
             }
 
             let hover = !context && openOn === 'hover',

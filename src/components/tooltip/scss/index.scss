@@ -412,6 +412,12 @@
             text-box: trim-both cap alphabetic;
         }
 
+        // An inline menu's root panel, laid out where the menu sits rather than placed beside a trigger. Its submenus
+        // still cover it from the row that opened them.
+        &-inline.tooltip > .tooltip-menu-panel {
+            position: relative;
+        }
+
         // The root panel's popover, so an open menu stands above every stacking context around it. Laid over the
         // trigger's box, which 'tooltip.menu' writes on it and keeps current as the page scrolls, so its panels place
         // against it as they would against the trigger; it takes no clicks itself. Qualified so the popover reset
