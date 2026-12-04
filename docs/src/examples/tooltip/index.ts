@@ -340,6 +340,22 @@ export default {
             title: 'onclick'
         },
         {
+            render: () => tooltip.onclick(
+                {
+                    [tooltip.onclick.backdrop]: { class: 'overlay-backdrop--glass' },
+                    backdrop: true,
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-message'>
+                            The page dims behind it; a click there closes it
+                        </div>
+                    `
+                },
+                'click me'
+            ),
+            title: 'onclick (glass backdrop)'
+        },
+        {
             render: () => tooltip.menu(
                 { items: [{ label: 'Profile' }, { label: 'Settings' }, { label: 'Docs ↗', href: '#' }], [tooltip.menu.trigger]: { class: trigger } },
                 'open menu'

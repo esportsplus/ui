@@ -6,9 +6,12 @@ import { content as surface, lift, morph, morphs, position, type Axis } from './
 
 
 type A = Attributes & {
+    [TOOLTIP_BACKDROP]?: Attributes,
     // Keeps the content beside the trigger ('x'), above and below it ('y'), or centered over it ('c'); left out, beside
     // or above and below.
     axis?: Axis,
+    // Dims the page behind the open content with 'overlay.backdrop'; a click on it closes the tooltip.
+    backdrop?: boolean,
     // The surface, a '.tooltip-content' or '.tooltip-message', rendered afresh on every open.
     content: () => Renderable<unknown>,
     // Controlled triggers handle their own clicks while sharing the tooltip's visibility and dismissal.
@@ -26,8 +29,21 @@ type A = Attributes & {
 };
 
 
-export default component<A>(
-    ({ axis, content, manual = false, state = reactive({ active: false }), toggle = false, ...attributes }, trigger) => {
+const TOOLTIP_BACKDROP = Symbol.for('@esportsplus/ui/tooltip.backdrop');
+
+
+// Into the top layer just ahead of the content 'lift()' raises, so it lies under it.
+function raise(host: HTMLElement) {
+    let backdrop = host.querySelector<HTMLElement>(':scope > .overlay-backdrop');
+
+    if (backdrop && !backdrop.matches(':popover-open')) {
+        backdrop.showPopover();
+    }
+}
+
+
+export default component(
+    ({ [TOOLTIP_BACKDROP]: dim, axis, backdrop = false, content, manual = false, state = reactive({ active: false }), toggle = false, ...attributes }: A, trigger: Renderable<unknown>) => {
         let cancel: VoidFunction | undefined,
             following: VoidFunction | undefined,
             host: HTMLElement | undefined,
@@ -54,6 +70,7 @@ export default component<A>(
             onopen: () => {
                 if (manual && host) {
                     following?.();
+                    raise(host);
                     following = lift(host);
                     position(host, axis);
                 }
@@ -87,6 +104,7 @@ export default component<A>(
                         mounted.preparing = true;
                         flush();
                         following?.();
+                        raise(this);
                         following = lift(this);
                         position(this, axis);
                         cancel = morph(this, () => {
@@ -102,8 +120,18 @@ export default component<A>(
                 } }}
             >
                 ${trigger}
+                ${backdrop && (() => mounted.mounted && overlay.backdrop({
+                    ...dim,
+                    onclick: (e: MouseEvent) => {
+                        e.stopPropagation();
+                        state.active = false;
+                    },
+                    popover: 'manual',
+                    state
+                }))}
                 ${() => mounted.mounted && content()}
             </div>
         `;
-    }
+    },
+    { backdrop: TOOLTIP_BACKDROP }
 );
