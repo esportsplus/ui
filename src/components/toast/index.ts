@@ -1,7 +1,9 @@
 import { computed, reactive, read } from '@esportsplus/reactivity';
 import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
+import check from '@esportsplus/ui/svg/check.svg';
 import close from '@esportsplus/ui/svg/close.svg';
 import icon from '~/components/icon';
+import loading from '~/components/loading';
 import { edge, type Edge } from '~/shared/anchor';
 import { drag, fling, toward, type Fling } from '~/shared/drag';
 import { observeSize } from '~/shared/resize';
@@ -25,6 +27,11 @@ type A = Attributes & {
 };
 
 type Content = (state: State) => Renderable<any>;
+
+type Labels = {
+    pending: Renderable<any>;
+    success: Renderable<any>;
+};
 
 type Layout = {
     anchor: number;
@@ -63,6 +70,9 @@ type ToasterAttributes = Attributes & {
 
 
 const DURATION = 4000;
+
+// How long a promise's toast stays once it has settled.
+const DURATION_SETTLED = 2400;
 
 // Toasts shown while the stack is collapsed; the rest wait behind a count of them.
 const LIMIT = 3;
@@ -249,28 +259,8 @@ const toaster = Object.assign(
                 if (index !== -1) {
                     toasts.splice(index, 1);
                 }
-            };
-
-        return {
-            content: () => html`
-                <div
-                    class='toaster'
-                    ${attributes}
-                    ${{
-                        style: () => {
-                            let { anchor, count, frontmost, height, hidden } = layout();
-
-                            return `--anchor-height: ${anchor}px; --count: ${count}; --frontmost-height: ${frontmost}px; --hidden: ${hidden}; --limit: ${limit}; --stack-height: ${height}px;`;
-                        }
-                    }}
-                >
-                    ${html.reactive(toasts, (toast: Toast) => row(toast, layout, remove))}
-                    <div aria-hidden='true' class='toaster-overflow' ${attributes[TOASTER_OVERFLOW]}>
-                        ${() => overflow(layout().hidden)}
-                    </div>
-                </div>
-            `,
-            toast: component(
+            },
+            toast = component(
                 function(
                     this: { attributes?: Partial<A> } | void,
                     { dismissible = true, duration = DURATION, state = reactive({ active: true, duration }), ...attributes }: A,
@@ -297,7 +287,48 @@ const toaster = Object.assign(
                         }
                     }
                 }
-            )
+            );
+
+        return {
+            content: () => html`
+                <div
+                    class='toaster'
+                    ${attributes}
+                    ${{
+                        style: () => {
+                            let { anchor, count, frontmost, height, hidden } = layout();
+
+                            return `--anchor-height: ${anchor}px; --count: ${count}; --frontmost-height: ${frontmost}px; --hidden: ${hidden}; --limit: ${limit}; --stack-height: ${height}px;`;
+                        }
+                    }}
+                >
+                    ${html.reactive(toasts, (toast: Toast) => row(toast, layout, remove))}
+                    <div aria-hidden='true' class='toaster-overflow' ${attributes[TOASTER_OVERFLOW]}>
+                        ${() => overflow(layout().hidden)}
+                    </div>
+                </div>
+            `,
+            // Shows 'pending' while 'work' runs, then 'success' with a check for a moment; a failure closes it at once.
+            promise: ({ pending, success, ...attributes }: A & Labels, work: Promise<unknown>) => {
+                let local = reactive({ settled: false }),
+                    state = reactive({ active: true, duration: 0 });
+
+                toast({ ...attributes, class: ['toast--promise', attributes.class ?? []].flat(), state }, () => () => local.settled
+                    ? html`${icon({ 'aria-hidden': 'true', class: 'toast-promise-icon toast-promise-icon--check' }, check)}${success}`
+                    : html`${loading({ 'aria-hidden': 'true', class: 'toast-promise-icon' })}${pending}`
+                );
+
+                work.then(
+                    () => {
+                        local.settled = true;
+                        state.duration = DURATION_SETTLED;
+                    },
+                    () => {
+                        state.active = false;
+                    }
+                );
+            },
+            toast
         };
     },
     { overflow: TOASTER_OVERFLOW }

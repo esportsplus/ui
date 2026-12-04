@@ -123,6 +123,27 @@ export default {
                 </div>
             `,
             title: 'placement'
+        },
+        {
+            render: () => html`
+                <div style='display: flex; gap: var(--size-400);'>
+                    <button
+                        class='button'
+                        type='button'
+                        onclick='${() => toaster.promise({ pending: 'Saving…', success: 'Saved' }, new Promise((resolve) => setTimeout(resolve, 1500)))}'
+                    >
+                        Save
+                    </button>
+                    <button
+                        class='button'
+                        type='button'
+                        onclick='${() => toaster.promise({ pending: 'Saving…', success: 'Saved' }, new Promise((_, reject) => setTimeout(reject, 1500)))}'
+                    >
+                        Save, then fail
+                    </button>
+                </div>
+            `,
+            title: 'promise'
         }
     ]
 };

@@ -56,6 +56,15 @@ $close-button-size: var(--size-500);
         --gap-vertical: var(--size-300);
     }
 
+    &-promise-icon {
+        --icon-color: currentColor;
+        --icon-size: 14px;
+
+        &--check {
+            --icon-color: var(--color-green-400);
+        }
+    }
+
 
     // The close button is centered on the inline-end top corner; the mask reaches past the box by '--cutout-bleed'
     // so the overhanging button and shadow survive it.

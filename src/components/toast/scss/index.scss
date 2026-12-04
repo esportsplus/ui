@@ -53,6 +53,20 @@ $open: ':is(:hover, :focus-within)';
         opacity: var(--content-opacity);
     }
 
+    // Chained through '.icon' and '.loading' so the size wins over theirs, whatever order they are sorted into. The
+    // spinner is the check's size, so the toast keeps its width as one turns into the other.
+    &-promise-icon {
+        &.icon {
+            --color: var(--icon-color);
+            --size: var(--icon-size);
+        }
+
+        &.loading {
+            --size: var(--icon-size);
+            flex: none;
+        }
+    }
+
 
     // Chromium rounds the mask clip by border-radius, which would crop the overhanging close button.
     &:has(> .toast-close--cutout) {
