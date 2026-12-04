@@ -2,7 +2,7 @@ import { computed, effect, flush, onCleanup, reactive, read, root, signal, untra
 import { component, html, render, type Attributes, type Renderable } from '@esportsplus/template';
 import icon from '~/components/icon';
 import tooltip from '~/components/tooltip';
-import type { Controller, Item } from '~/components/tooltip/menu';
+import type { Controller, Item, Row } from '~/components/tooltip/menu';
 import type { Options as Scrollbar } from '~/modifiers/scrollbar';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
@@ -34,6 +34,9 @@ type A = Attributes & {
     onconnect?: never;
     // Each sidebar's label, whether it peeks while the pointer rests on its edge, and whether it resizes.
     sidebars?: Partial<Record<Edge, Options>>;
+    // Orders the add menu's rows, kinds and actions together, in place of the catalog's order with the actions after it.
+    // Dividers have no place in a sorted menu, so they're left out.
+    sort?: (a: Row, b: Row) => number;
     state: ReturnType<typeof state>;
     // The add menu's submenus by key, for kinds naming one.
     submenus?: Record<string, { icon?: string; label: string }>;
@@ -208,7 +211,7 @@ function under(workspace: HTMLElement, x: number, y: number) {
 // corner, and a closed sidebar's edge holds a handle to drag it out by. A sidebar holding a single unsortable surface
 // is static: it shows the surface without tabs, takes no drops, and swipes closed toward its edge.
 const shell = component(
-    function({ actions = [], catalog, empty, icons = false, narrow: breakpoint = NARROW, sidebars: options = {}, state, submenus = {}, tabs = {}, ...attributes }: A) {
+    function({ actions = [], catalog, empty, icons = false, narrow: breakpoint = NARROW, sidebars: options = {}, sort, state, submenus = {}, tabs = {}, ...attributes }: A) {
         let adding: Controller | undefined,
             // The add menu shows, opened from 'subject.group''s add button.
             added = reactive({ active: false }),
@@ -272,15 +275,32 @@ const shell = component(
             return found !== null && state.shares(surface.id, found.placement);
         }
 
-        // Whether the group already holds the kind, where adding it would only reselect its tab. A kind that opens a new
-        // surface on every add never is.
-        function holds(group: string, kind: string) {
-            return !catalog[kind]?.multiple && !!findGroup(state.layout.root, group)?.surfaces.some((surface) => surface.kind === kind);
+        // Whether adding the kind to the group has nothing to offer: the group already holds it, where adding would only
+        // reselect its tab, or another area does, which adding would only take it from or reveal it in. Another group of
+        // the group's own area still offers it, to move it over. A kind that opens a new surface on every add never is.
+        function holds(group: string | undefined, kind: string) {
+            if (group === undefined || catalog[kind]?.multiple) {
+                return false;
+            }
+
+            let root = state.layout.root,
+                target = findGroup(root, group);
+
+            if (!target) {
+                return false;
+            }
+
+            let area = (entry: Group) => entry.placement === 'left' || entry.placement === 'right' ? entry.placement : 'main',
+                here = area(target);
+
+            return allGroups(root).some((entry) =>
+                (entry.id === target.id || area(entry) !== here) && entry.surfaces.some((surface) => surface.kind === kind)
+            );
         }
 
         // The add menu's rows for 'kinds', the kinds naming a submenu gathered under one row where the first of them
         // sits; a submenu hides once every kind in it does.
-        function offer(kinds: [string, Kind][], group: () => string) {
+        function offer(kinds: [string, Kind][], group: () => string | undefined) {
             let gathered = new Map<string, { items: Item[]; kinds: string[] }>(),
                 rows: Item[] = [];
 
@@ -325,6 +345,13 @@ const shell = component(
             return rows;
         }
 
+        // Every add menu's rows for the group: the kinds, then the actions, unless 'sort' orders them.
+        function rows(group: () => string | undefined) {
+            let list = [...offer(context.addable, group), ...actions];
+
+            return sort ? list.filter((item): item is Row => !item.divider).sort(sort) : list;
+        }
+
         let context: Context = {
             actions,
             add(kind: string, group?: string) {
@@ -365,6 +392,7 @@ const shell = component(
             empty,
             held: (e: MouseEvent) => apple ? e.metaKey : e.ctrlKey,
             icons,
+            items: (group?: string) => rows(() => group),
             // The toggles cover the top corners: each sidebar's corner group clears its toggle, and the main area's
             // while that sidebar is closed.
             inset(group: string, edge: Edge) {
@@ -938,7 +966,7 @@ const shell = component(
                         controller: (value: Controller) => {
                             adding = value;
                         },
-                        items: [...offer(context.addable, () => subject.group), ...actions],
+                        items: rows(() => subject.group),
                         state: added,
                         [tooltip.context.panel]: { 'aria-label': 'Add panel' }
                     },

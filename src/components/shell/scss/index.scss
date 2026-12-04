@@ -365,66 +365,20 @@
         padding-block: var(--padding-vertical);
         padding-inline: var(--padding-horizontal);
 
-        &-card {
-            align-items: flex-start;
-            border: var(--border-width) solid var(--border-color);
-            flex-direction: column;
-            gap: var(--gap-vertical) var(--gap-horizontal);
-            justify-content: flex-start;
-            position: relative;
-            text-align: start;
-            white-space: normal;
-            width: 100%;
-
-            &-description {
-                color: var(--color);
-                font-size: var(--font-size);
-                line-height: var(--line-height);
-            }
-
-            &-key {
-                inset-block-start: var(--inset);
-                inset-inline-end: var(--inset);
-                position: absolute;
-            }
-
-            &-title {
-                align-items: center;
-                display: flex;
-                font-size: var(--font-size);
-                font-weight: var(--font-weight-500);
-                gap: var(--gap-vertical) var(--gap-horizontal);
-                padding-inline-end: var(--padding-end);
-            }
+        // The add button's mark over the menu it would open: the menu is already open, so it takes no presses.
+        &-add {
+            height: var(--size);
+            pointer-events: none;
+            width: var(--size);
         }
 
-        &-cards {
-            display: grid;
-            gap: var(--gap-vertical) var(--gap-horizontal);
-            grid-template-columns: repeat(auto-fill, minmax(var(--column-width), 1fr));
-        }
-
+        // The mark centred over the menu.
         &-content {
-            max-width: var(--max-width);
-            width: 100%;
-        }
-
-        &-description {
-            color: var(--color);
-            font-size: var(--font-size);
-        }
-
-        &-header {
+            align-items: center;
             display: flex;
             flex-direction: column;
             gap: var(--gap-vertical) var(--gap-horizontal);
-            margin-block-end: var(--spacer);
-            text-align: center;
-        }
-
-        &-title {
-            font-size: var(--font-size);
-            font-weight: var(--font-weight-500);
+            margin-block: auto;
         }
     }
 

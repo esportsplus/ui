@@ -1,8 +1,9 @@
-import { computed, effect, reactive, read, ReactiveArray } from '@esportsplus/reactivity';
+import { computed, effect, read, ReactiveArray } from '@esportsplus/reactivity';
 import { html, type Attributes, type Renderable } from '@esportsplus/template';
 import highlight from '~/components/highlight';
 import icon from '~/components/icon';
 import sortable, { type SortableOptions } from '~/components/sortable';
+import tooltip from '~/components/tooltip';
 import type { Item } from '~/components/tooltip/menu';
 import scrollbar, { type Options as ScrollbarOptions } from '~/modifiers/scrollbar';
 import { fixed, type Group, type Layout, type Surface } from './model';
@@ -33,6 +34,8 @@ type Context = {
     empty: ((group?: string) => Renderable<unknown>) | undefined;
     // Whether the press holds the modifier that picks tabs to zoom to: ⌘ on Apple platforms, Ctrl elsewhere.
     held: (e: MouseEvent) => boolean;
+    // The add menu's rows for the group, actions last: what its add button and its launcher both offer.
+    items: (group?: string) => Item[];
     // Tabs show their kind's icon alone, closing from their menu.
     icons: boolean;
     // Whether the group's header clears a sidebar toggle sitting over that corner.
@@ -200,26 +203,17 @@ function title(context: Context, surface: Surface) {
 }
 
 
-// The default panel: what an empty group or layout shows, a card for every kind in the catalog, each with the key
-// that opens it while this group is focused.
+// The default panel: what an empty group or layout shows, the add menu itself, open in place in the middle of the
+// group; each kind's key opens it while this group is focused.
 const launcher = (context: Context, group?: string) => {
     if (context.empty) {
         return context.empty(group);
     }
 
-    let highlighted = reactive({ index: -1 }),
-        kinds = context.addable;
+    let kinds = context.addable;
 
     function current() {
         return group === undefined || context.state.layout.active === group;
-    }
-
-    function open(index: number) {
-        let entry = kinds[index];
-
-        if (entry) {
-            context.add(entry[0], group);
-        }
     }
 
     return html`
@@ -236,25 +230,18 @@ const launcher = (context: Context, group?: string) => {
                         element.focus({ preventScroll: true });
                     }
                 },
+                // From the launcher itself the arrows step into the menu, which moves between its rows from there.
                 onkeydown: (e: KeyboardEvent) => {
-                    let n = kinds.length;
-
-                    if (!n || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) {
+                    if (e.target !== e.currentTarget || e.defaultPrevented || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) {
                         return;
                     }
 
-                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-                        e.preventDefault();
-                        highlighted.index = (highlighted.index + 1) % n;
-                    }
-                    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                        e.preventDefault();
-                        highlighted.index = highlighted.index < 1 ? n - 1 : highlighted.index - 1;
-                    }
-                    else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button')) {
-                        e.preventDefault();
-                        open(highlighted.index);
-                    }
+                    let rows = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
+                            '.tooltip-menu-inline > .tooltip-menu-panel > .tooltip-menu-scroller .tooltip-menu-item:not(:disabled)'
+                        )].filter((row) => row.checkVisibility());
+
+                    e.preventDefault();
+                    rows[e.key === 'ArrowDown' ? 0 : rows.length - 1]?.focus();
                 },
                 onwindowkeydown: (e: KeyboardEvent) => {
                     if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || !current()) {
@@ -267,47 +254,18 @@ const launcher = (context: Context, group?: string) => {
                         return;
                     }
 
-                    let index = kinds.findIndex(([, kind]) => kind.shortcut?.toLowerCase() === e.key.toLowerCase());
+                    let entry = kinds.find(([, kind]) => kind.shortcut?.toLowerCase() === e.key.toLowerCase());
 
-                    if (index !== -1) {
+                    if (entry) {
                         e.preventDefault();
-                        open(index);
+                        context.add(entry[0], group);
                     }
                 }
             }}
         >
             <div class='shell-launcher-content'>
-                <div class='shell-launcher-header'>
-                    <span class='shell-launcher-title'>Open a panel</span>
-                    <span class='shell-launcher-description'>Choose what to show in this group.</span>
-                </div>
-                <div class='shell-launcher-cards'>
-                    ${kinds.map(([, kind], index) => html`
-                        <button
-                            class='button shell-launcher-card'
-                            type='button'
-                            ${{
-                                class: () => highlighted.index === index && '--active',
-                                onclick: () => open(index),
-                                onpointerenter: () => {
-                                    highlighted.index = index;
-                                },
-                                onpointerleave: () => {
-                                    if (highlighted.index === index) {
-                                        highlighted.index = -1;
-                                    }
-                                }
-                            }}
-                        >
-                            <span class='shell-launcher-card-title'>
-                                ${kind.icon && icon({ 'aria-hidden': 'true', class: 'shell-launcher-card-icon' }, kind.icon)}
-                                ${typeof kind.title === 'function' ? kind.title({ id: '', kind: kinds[index][0] }) : kind.title}
-                            </span>
-                            ${kind.description && html`<span class='shell-launcher-card-description'>${kind.description}</span>`}
-                            ${kind.shortcut && html`<kbd class='button button--kbd shell-launcher-card-key'>${kind.shortcut}</kbd>`}
-                        </button>
-                    `)}
-                </div>
+                <span aria-hidden='true' class='button shell-launcher-add'>${icon({ 'aria-hidden': 'true' }, plus)}</span>
+                ${tooltip.menu({ inline: true, items: context.items(group), [tooltip.menu.panel]: { 'aria-label': 'Add panel' } }, '')}
             </div>
         </div>
     `;
