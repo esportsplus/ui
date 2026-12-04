@@ -26,6 +26,10 @@ type A = Attributes & {
     catalog: Catalog;
     // What an empty group or main area shows in place of the launcher.
     empty?: (group?: string) => Renderable<unknown>;
+    // What a group's add menu does with a kind already open in another group: 'hide' leaves it out; 'move' moves its tab
+    // into the group, or leaves it out when it's in an area the group's doesn't share with; 'show' brings its tab forward
+    // where it is. A kind open in the group itself is always left out.
+    held?: 'hide' | 'move' | 'show';
     // Tabs show their kind's icon alone, closing from their menu.
     icons?: boolean;
     // At or below this width (px) of the layout, an open sidebar pushes the main area aside, one at a time, and the
@@ -211,7 +215,7 @@ function under(workspace: HTMLElement, x: number, y: number) {
 // corner, and a closed sidebar's edge holds a handle to drag it out by. A sidebar holding a single unsortable surface
 // is static: it shows the surface without tabs, takes no drops, and swipes closed toward its edge.
 const shell = component(
-    function({ actions = [], catalog, empty, icons = false, narrow: breakpoint = NARROW, sidebars: options = {}, sort, state, submenus = {}, tabs = {}, ...attributes }: A) {
+    function({ actions = [], catalog, empty, held = 'move', icons = false, narrow: breakpoint = NARROW, sidebars: options = {}, sort, state, submenus = {}, tabs = {}, ...attributes }: A) {
         let adding: Controller | undefined,
             // The add menu shows, opened from 'subject.group''s add button.
             added = reactive({ active: false }),
@@ -276,8 +280,8 @@ const shell = component(
         }
 
         // Whether adding the kind to the group has nothing to offer: the group already holds it, where adding would only
-        // reselect its tab, or another area does, which adding would only take it from or reveal it in. Another group of
-        // the group's own area still offers it, to move it over. A kind that opens a new surface on every add never is.
+        // reselect its tab, or, as 'held' has it, any other group does, or one in another area, which adding would only
+        // take it from or reveal it in. A kind that opens a new surface on every add never is.
         function holds(group: string | undefined, kind: string) {
             if (group === undefined || catalog[kind]?.multiple) {
                 return false;
@@ -294,7 +298,8 @@ const shell = component(
                 here = area(target);
 
             return allGroups(root).some((entry) =>
-                (entry.id === target.id || area(entry) !== here) && entry.surfaces.some((surface) => surface.kind === kind)
+                (entry.id === target.id || held === 'hide' || (held === 'move' && area(entry) !== here)) &&
+                entry.surfaces.some((surface) => surface.kind === kind)
             );
         }
 
@@ -363,6 +368,15 @@ const shell = component(
 
                 let id = kind;
 
+                if (!entry.multiple && held === 'show') {
+                    let open = allGroups(state.layout.root).flatMap((group) => group.surfaces).find((surface) => surface.kind === kind);
+
+                    if (open) {
+                        state.open(open);
+                        return;
+                    }
+                }
+
                 if (entry.multiple) {
                     let taken = new Set(allGroups(state.layout.root).flatMap((group) => group.surfaces.map((surface) => surface.id))),
                         n = 1;
@@ -383,11 +397,9 @@ const shell = component(
                     return;
                 }
 
-                let { bottom, left } = (e.currentTarget as HTMLElement).getBoundingClientRect();
-
                 subject.group = group;
                 flush();
-                adding.open({ x: left, y: bottom });
+                adding.open(e.currentTarget as HTMLElement);
             },
             empty,
             held: (e: MouseEvent) => apple ? e.metaKey : e.ctrlKey,
@@ -528,9 +540,7 @@ const shell = component(
                 window.addEventListener('pointerup', end);
             },
             switcher(e: MouseEvent) {
-                let { bottom, left } = (e.currentTarget as HTMLElement).getBoundingClientRect();
-
-                switching?.open({ x: left, y: bottom });
+                switching?.open(e.currentTarget as HTMLElement);
             },
             switches: () => read(switches)
         };
