@@ -30,7 +30,7 @@ type A = Attributes & {
     items: Item[];
     ondocumentclick?: never;
     onkeydown?: never;
-    onselect?: (item: Item) => void;
+    onselect?: (item: Row) => void;
     openOn?: 'click' | 'hover';
     state?: { active: boolean };
 };
@@ -43,7 +43,31 @@ type Controller = {
     open: (position?: Point) => void;
 };
 
-type Item = {
+// A rule between rows; the keys pass over it.
+type Divider = {
+    divider: true;
+    hidden?: Attributes['hidden'];
+};
+
+type Item = Divider | Row;
+
+type MenuNode = {
+    button?: HTMLElement;
+    children: MenuNode[];
+    divider?: Divider;
+    item?: Row;
+    panel?: HTMLElement;
+    parent?: MenuNode;
+    // A branch panel's place over its parent: 'top' in the parent's box, how far it is lifted above the row that opened
+    // it to stay on screen, and the height it scrolls past. 'render' holds from drilling in until its close has played
+    // out.
+    state: { height: number | undefined, lift: number, open: boolean, render: boolean, settled: boolean, top: number };
+};
+
+type Point = { x: number, y: number };
+
+type Row = {
+    divider?: never;
     // A checkable item, led by a checkbox showing whether 'checked' holds; choosing it leaves the menu open, so several
     // can be toggled in one visit.
     checked?: () => boolean;
@@ -58,7 +82,7 @@ type Item = {
     icon?: () => Renderable<unknown>;
     items?: Item[];
     label: Renderable<unknown>;
-    onselect?: (item: Item, event: MouseEvent) => void;
+    onselect?: (item: Row, event: MouseEvent) => void;
     // With 'items', a heading over them in the same panel that folds them away on a click, rather than a branch opening
     // a panel of its own. Its items are plain rows: neither branches nor sections.
     section?: boolean;
@@ -67,20 +91,6 @@ type Item = {
     // it's never chosen.
     text?: boolean;
 };
-
-type MenuNode = {
-    button?: HTMLElement;
-    children: MenuNode[];
-    item?: Item;
-    panel?: HTMLElement;
-    parent?: MenuNode;
-    // A branch panel's place over its parent: 'top' in the parent's box, how far it is lifted above the row that opened
-    // it to stay on screen, and the height it scrolls past. 'render' holds from drilling in until its close has played
-    // out.
-    state: { height: number | undefined, lift: number, open: boolean, render: boolean, settled: boolean, top: number };
-};
-
-type Point = { x: number, y: number };
 
 
 // How long (ms) a touch holds still on a context menu's host before it opens, as a long-press does natively.
@@ -337,6 +347,10 @@ function createMenu(context = false) {
             }
 
             function entry(node: MenuNode): Renderable<unknown> {
+                if (node.divider) {
+                    return html`<div class='tooltip-menu-divider' role='separator' ${{ hidden: node.divider.hidden }}></div>`;
+                }
+
                 if (node.item!.section) {
                     return section(node);
                 }
@@ -974,15 +988,20 @@ function tree(items: Item[], parent?: MenuNode) {
     let nodes: MenuNode[] = [];
 
     for (let i = 0, n = items.length; i < n; i++) {
-        let node: MenuNode = {
-            children: [],
-            item: items[i],
-            parent,
-            // A section shows its items unless it starts collapsed; a branch's panel starts closed.
-            state: reactive({ height: undefined as number | undefined, lift: 0, open: items[i].section === true && items[i].collapsed !== true, render: false, settled: false, top: 0 })
-        };
+        let item = items[i],
+            state = { height: undefined as number | undefined, lift: 0, open: false, render: false, settled: false, top: 0 };
 
-        node.children = tree(items[i].items ?? [], node);
+        if (item.divider) {
+            nodes.push({ children: [], divider: item, parent, state });
+            continue;
+        }
+
+        // A section shows its items unless it starts collapsed; a branch's panel starts closed.
+        state.open = item.section === true && item.collapsed !== true;
+
+        let node: MenuNode = { children: [], item, parent, state: reactive(state) };
+
+        node.children = tree(item.items ?? [], node);
         nodes.push(node);
     }
 
@@ -1014,4 +1033,4 @@ const menu = createMenu();
 export default menu;
 export { context };
 
-export type { A, Controller, Item };
+export type { A, Controller, Divider, Item, Row };

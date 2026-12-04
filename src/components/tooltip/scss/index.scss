@@ -294,6 +294,11 @@
             opacity: var(--opacity);
         }
 
+        &-divider {
+            border-top: var(--border-width-400) solid var(--divider-color);
+            margin-block: var(--inset-vertical);
+        }
+
         // An item's 'hidden' takes its whole row out; the item's own 'display' would outrank the attribute.
         &-entry:has(> [hidden]) {
             display: none;

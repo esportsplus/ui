@@ -208,6 +208,10 @@
             }
         }
 
+        &-divider {
+            --divider-color: var(--surface-border-default);
+        }
+
         // Doubled so it outranks a class paired onto the item, such as '.link'.
         &-header,
         &-item.tooltip-menu-item {
