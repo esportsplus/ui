@@ -20,6 +20,9 @@ const SHELL_TOGGLE = Symbol.for('@esportsplus/ui/shell.toggle');
 type A = Attributes & {
     // Passed to each sidebar's toggle.
     [SHELL_TOGGLE]?: Toggle;
+    // Rows closing every add menu and always offered: actions run from there rather than panels. Include a divider item
+    // to set them apart.
+    actions?: Item[];
     catalog: Catalog;
     // What an empty group or main area shows in place of the launcher.
     empty?: (group?: string) => Renderable<unknown>;
@@ -32,6 +35,8 @@ type A = Attributes & {
     // Each sidebar's label, whether it peeks while the pointer rests on its edge, and whether it resizes.
     sidebars?: Partial<Record<Edge, Options>>;
     state: ReturnType<typeof state>;
+    // The add menu's submenus by key, for kinds naming one.
+    submenus?: Record<string, { icon?: string; label: string }>;
     // Every group's tab strip: 'scrollbar' over the strip's own hidden horizontal bar, such as 'fade' for edge shadows.
     tabs?: { scrollbar?: Scrollbar };
 };
@@ -203,7 +208,7 @@ function under(workspace: HTMLElement, x: number, y: number) {
 // corner, and a closed sidebar's edge holds a handle to drag it out by. A sidebar holding a single unsortable surface
 // is static: it shows the surface without tabs, takes no drops, and swipes closed toward its edge.
 const shell = component(
-    function({ catalog, empty, icons = false, narrow: breakpoint = NARROW, sidebars: options = {}, state, tabs = {}, ...attributes }: A) {
+    function({ actions = [], catalog, empty, icons = false, narrow: breakpoint = NARROW, sidebars: options = {}, state, submenus = {}, tabs = {}, ...attributes }: A) {
         let adding: Controller | undefined,
             // The add menu shows, opened from 'subject.group''s add button.
             added = reactive({ active: false }),
@@ -273,7 +278,55 @@ const shell = component(
             return !catalog[kind]?.multiple && !!findGroup(state.layout.root, group)?.surfaces.some((surface) => surface.kind === kind);
         }
 
+        // The add menu's rows for 'kinds', the kinds naming a submenu gathered under one row where the first of them
+        // sits; a submenu hides once every kind in it does.
+        function offer(kinds: [string, Kind][], group: () => string) {
+            let gathered = new Map<string, { items: Item[]; kinds: string[] }>(),
+                rows: Item[] = [];
+
+            for (let i = 0, n = kinds.length; i < n; i++) {
+                let [kind, entry] = kinds[i],
+                    row: Item = {
+                        ...(entry.icon ? { icon: () => icon({ 'aria-hidden': 'true' }, entry.icon!) } : {}),
+                        hidden: () => holds(group(), kind),
+                        label: typeof entry.title === 'function' ? entry.title({ id: '', kind }) : entry.title,
+                        onselect: () => context.add(kind, group())
+                    };
+
+                if (!entry.submenu) {
+                    rows.push(row);
+                    continue;
+                }
+
+                let submenu = gathered.get(entry.submenu);
+
+                if (!submenu) {
+                    let created = { items: [] as Item[], kinds: [] as string[] },
+                        options = submenus[entry.submenu];
+
+                    if (!options) {
+                        throw new Error(`Shell: submenu '${entry.submenu}' is undefined`);
+                    }
+
+                    gathered.set(entry.submenu, created);
+                    rows.push({
+                        ...(options.icon ? { icon: () => icon({ 'aria-hidden': 'true' }, options.icon!) } : {}),
+                        hidden: () => created.kinds.every((member) => holds(group(), member)),
+                        items: created.items,
+                        label: options.label
+                    });
+                    submenu = created;
+                }
+
+                submenu.items.push(row);
+                submenu.kinds.push(kind);
+            }
+
+            return rows;
+        }
+
         let context: Context = {
+            actions,
             add(kind: string, group?: string) {
                 let entry = catalog[kind];
 
@@ -331,7 +384,7 @@ const shell = component(
                 flush();
                 controller.open(e.button === 2 ? { x: e.clientX, y: e.clientY } : undefined);
             },
-            offering: (group: string) => context.addable.some(([kind]) => !holds(group, kind)),
+            offering: (group: string) => actions.length > 0 || context.addable.some(([kind]) => !holds(group, kind)),
             pick(group: string) {
                 let current = read(picks);
 
@@ -885,12 +938,7 @@ const shell = component(
                         controller: (value: Controller) => {
                             adding = value;
                         },
-                        items: context.addable.map(([kind, entry]) => ({
-                            ...(entry.icon ? { icon: () => icon({ 'aria-hidden': 'true' }, entry.icon!) } : {}),
-                            hidden: () => holds(subject.group, kind),
-                            label: typeof entry.title === 'function' ? entry.title({ id: '', kind }) : entry.title,
-                            onselect: () => context.add(kind, subject.group)
-                        })),
+                        items: [...offer(context.addable, () => subject.group), ...actions],
                         state: added,
                         [tooltip.context.panel]: { 'aria-label': 'Add panel' }
                     },
@@ -918,4 +966,4 @@ const layout: typeof shell & { state: typeof state } = Object.assign(shell, { st
 
 
 export default layout;
-export type { Catalog, Kind, Layout, Node, Placement, Saved, Sharing, Store, Surface };
+export type { Catalog, Item, Kind, Layout, Node, Placement, Saved, Sharing, Store, Surface };

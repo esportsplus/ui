@@ -18,6 +18,8 @@ import stack from '@esportsplus/ui/svg/stack.svg';
 type Catalog = Record<string, Kind>;
 
 type Context = {
+    // Rows closing every add menu, after the kinds.
+    actions: Item[];
     // Opens a surface of the kind, in the group or wherever the layout puts it.
     add: (kind: string, group?: string) => void;
     // The kinds the add menu and launcher offer.
@@ -72,6 +74,9 @@ type Kind = {
     // Spread on the surface's tab after the layout's own bindings, what the tab shows after its title, and its icon in
     // place of the kind's.
     tab?: (surface: Surface) => { attributes?: Attributes; badges?: () => Renderable<unknown>; icon?: () => Renderable<unknown> };
+    // The add menu offers it inside this entry of the layout's 'submenus', with the other kinds sharing it, where the
+    // first of them would sit.
+    submenu?: string;
     // Read reactively, so a title that follows a signal retitles the tab.
     title: string | ((surface: Surface) => string);
     // The tab's tooltip, its title unless set.
@@ -404,7 +409,7 @@ const group = (context: Context, live: Live) => {
                 >
                     ${highlight({ class: 'shell-tabs-highlight', target: ':is(.shell-tab, .shell-add)' })}
                     ${list.render()}
-                    ${context.addable.length > 0 && html`
+                    ${(context.actions.length > 0 || context.addable.length > 0) && html`
                         <button
                             aria-haspopup='menu'
                             aria-label='Add panel'
