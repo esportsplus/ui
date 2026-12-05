@@ -5,6 +5,10 @@
     --font-size: var(--font-size-400);
 
 
+    &--compact {
+        --font-size: var(--font-size-300);
+    }
+
     // Zeroes every fold timing, so nothing transitions until the first fit has painted.
     &--instant &-segment {
         --enter-duration: 0s;
