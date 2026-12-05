@@ -323,7 +323,7 @@
         }
 
         &-entry {
-            --min-width: var(--spacer-400);
+            --min-width: 120px;
         }
 
         // Qualified so it wins over the reused input styles regardless of stylesheet order.

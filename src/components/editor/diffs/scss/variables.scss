@@ -44,7 +44,7 @@
     --keyword-color: light-dark(var(--color-purple-400), oklch(from var(--color-purple-400) 0.75 0.15 h));
     --label-font-size: var(--font-size-200);
     --literal-color: var(--number-color);
-    --min-height: var(--spacer-400);
+    --min-height: 120px;
     --muted-color: var(--color-text-300);
     --number-color: light-dark(var(--color-blue-400), oklch(from var(--color-blue-400) 0.78 0.12 h));
     // The digits plus '.diffs-number''s padding on both sides.

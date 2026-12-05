@@ -1,5 +1,5 @@
 // LiftKit golden-ratio scale engine (github.com/Chainlift/liftkit)
-// One factor drives the type, size, and spacer scales.
+// One factor drives the type and size scales.
 @use 'sass:math';
 
 $factor: 1.618;
