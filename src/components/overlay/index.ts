@@ -137,6 +137,24 @@ function reset(view: View) {
     view.translate = undefined;
 }
 
+// Whether a press on 'target' lands on text its content made selectable again ('user-select: text' or 'all') inside an
+// overlay that turns selection off, so the press selects rather than drags. The nearest set value decides.
+function selectable(target: Element, root: Element) {
+    for (let node: Element | null = target; node && node !== root; node = node.parentElement) {
+        let value = getComputedStyle(node).userSelect;
+
+        if (value === 'all' || value === 'text') {
+            return true;
+        }
+
+        if (value === 'none') {
+            return false;
+        }
+    }
+
+    return false;
+}
+
 // Each layer recedes by how much of every layer above it in the same host is still open, so dragging the top
 // one lets the rest follow the finger back. The host's '.overlay-page' child, if it opts in, recedes under all.
 function restack() {
@@ -356,6 +374,7 @@ export default component(
                     self.covered ||
                     outside(element, e) ||
                     target.closest(INTERACTIVE) ||
+                    selectable(target, element) ||
                     (target.clientWidth > 0 && (e.offsetX > target.clientWidth || e.offsetY > target.clientHeight))
                 ) {
                     return null;
