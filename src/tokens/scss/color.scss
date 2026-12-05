@@ -5,13 +5,13 @@
 // The palette, each color written once as its 400; shared 'color-weights()' derives the rest where the color is used.
 $color: (
     'black': oklch(16% 0.012 257),
-    'blue': oklch(51.45% 0.28 266.6),
-    'green': oklch(79% 0.245 145),
+    'blue': oklch(58% 0.225 266),
+    'green': oklch(83% 0.24 148),
     'grey': oklch(92% 0.008 257),
-    'purple': oklch(51.66% 0.28 289.7),
-    'red': oklch(62.87% 0.24 27.7),
+    'purple': oklch(58% 0.25 292),
+    'red': oklch(63% 0.24 22),
     'white': oklch(99% 0.008 257),
-    'yellow': oklch(85.2% 0.2 91.9)
+    'yellow': oklch(86% 0.175 92)
 );
 
 $colors: list.join(primary text, map.keys($color));
