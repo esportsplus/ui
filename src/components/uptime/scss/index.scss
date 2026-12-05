@@ -38,7 +38,7 @@
 
         &:focus-visible {
             outline: var(--border-width-500) solid var(--color);
-            outline-offset: calc(var(--size-100) / 2);
+            outline-offset: var(--size-100);
         }
     }
 
@@ -111,7 +111,7 @@
                     content: '';
                     display: inline-block;
                     height: var(--dot-size);
-                    margin-inline-end: var(--size-100);
+                    margin-inline-end: var(--size-200);
                     vertical-align: middle;
                     width: var(--dot-size);
                 }

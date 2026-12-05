@@ -3,7 +3,7 @@
 .error {
     --error-duration: 240ms;
     // How far the description and the message travel as they swap.
-    --error-slide: var(--size-100);
+    --error-slide: var(--size-200);
     --error-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
     @media (prefers-reduced-motion: reduce) {

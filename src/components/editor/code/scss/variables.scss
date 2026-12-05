@@ -43,7 +43,7 @@
     --input-cursor: text;
     --invalid-color: var(--color-red-400);
     --keyword-color: light-dark(var(--color-purple-400), oklch(from var(--color-purple-400) 0.75 0.15 h));
-    --line-height: var(--size-600);
+    --line-height: var(--size-500);
     --line-width: max-content;
     --link-color: light-dark(var(--color-blue-400), oklch(from var(--color-blue-400) 0.74 0.14 h));
     // CSS color literals.
@@ -59,7 +59,7 @@
     --muted-color: var(--color-text-300);
     --number-color: light-dark(var(--color-blue-400), oklch(from var(--color-blue-400) 0.78 0.12 h));
     --number-display: block;
-    --number-padding-horizontal: var(--size-100);
+    --number-padding-horizontal: var(--size-200);
     --number-width: calc(var(--digits) * 1ch + var(--number-padding-horizontal));
     --occurrence-background: oklch(from var(--color-yellow-400) l c h / 0.22);
     --operator-color: var(--color-text-400);
@@ -133,7 +133,7 @@
         --gap-horizontal: var(--size-300);
         --gap-vertical: var(--size-300);
         --height: var(--row-height);
-        --padding-horizontal: var(--size-200);
+        --padding-horizontal: var(--size-300);
 
 
         &-detail {
@@ -145,7 +145,7 @@
     &-completions {
         @extend %surface-raise;
         --border-radius: var(--border-radius-300);
-        --row-height: var(--size-600);
+        --row-height: var(--size-500);
         --rows: 8;
         --width: 240px;
     }
@@ -155,17 +155,17 @@
     }
 
     &-diagnostic {
-        --offset: calc(var(--size-100) / 4);
+        --offset: var(--size-50);
     }
 
     &-find,
     &-goto {
         @extend %surface-lower;
         --font-size: var(--font-size-300);
-        --gap-horizontal: var(--size-100);
-        --gap-vertical: var(--size-100);
-        --padding-horizontal: var(--size-100);
-        --padding-vertical: var(--size-100);
+        --gap-horizontal: var(--size-200);
+        --gap-vertical: var(--size-200);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
     }
 
     &-find-button {
@@ -175,9 +175,9 @@
         --border-radius: var(--border-radius-200);
         --color-default: var(--color);
         --font-size: var(--font-size-300);
-        --height: var(--size-700);
+        --height: var(--size-600);
         --line-height: 1;
-        --padding-horizontal: var(--size-100);
+        --padding-horizontal: var(--size-200);
         --padding-vertical: 0px;
     }
 
@@ -197,9 +197,9 @@
         --border-width-default: var(--border-width-400);
         --color-default: var(--color);
         --font-size: var(--font-size-300);
-        --padding-horizontal: var(--size-100);
+        --padding-horizontal: var(--size-200);
         --padding-vertical: 0px;
-        --size: var(--size-700);
+        --size: var(--size-600);
         --width: 160px;
 
 
@@ -210,8 +210,8 @@
     }
 
     &-find-row {
-        --gap-horizontal: var(--size-100);
-        --gap-vertical: var(--size-100);
+        --gap-horizontal: var(--size-200);
+        --gap-vertical: var(--size-200);
     }
 
     &-fold {
@@ -226,7 +226,7 @@
     // order.
     &-fold-icon.icon {
         --rotate: 90deg;
-        --size: var(--size-100);
+        --size: var(--size-200);
         --transition-duration: 0.15s;
         --transition-timing-function: ease-out;
     }
@@ -236,15 +236,15 @@
         --border-radius: var(--border-radius-300);
         --max-height: 300px;
         --max-width: 480px;
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-200);
+        --padding-horizontal: var(--size-300);
+        --padding-vertical: var(--size-300);
     }
 
     // The textarea; the text layer drawn under it reads its padding back, so the two stay aligned. The shared scrollbar
     // scope must not animate caret reveals in the editing surface.
     &-input {
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-200);
+        --padding-horizontal: var(--size-300);
+        --padding-vertical: var(--size-300);
         --scrollbar-behavior: auto;
     }
 
@@ -299,10 +299,10 @@
         &-bar {
             @extend %surface-lower;
             --font-size: var(--font-size-300);
-            --gap-horizontal: var(--size-100);
-            --gap-vertical: var(--size-100);
-            --padding-horizontal: var(--size-100);
-            --padding-vertical: var(--size-100);
+            --gap-horizontal: var(--size-200);
+            --gap-vertical: var(--size-200);
+            --padding-horizontal: var(--size-200);
+            --padding-vertical: var(--size-200);
         }
 
         // Chained through '.button' so it wins over the button's own defaults regardless of stylesheet order.
@@ -313,7 +313,7 @@
             --color-default: currentColor;
             --padding-horizontal: 0px;
             --padding-vertical: 0px;
-            --size: var(--size-700);
+            --size: var(--size-600);
 
 
             &:disabled {
@@ -328,7 +328,7 @@
 
         &-lines {
             --background: oklch(from var(--color-red-400) l c h / 0.08);
-            --padding-horizontal: var(--size-200);
+            --padding-horizontal: var(--size-300);
         }
     }
 
@@ -336,17 +336,17 @@
         @extend %background-state;
         --background-hover: var(--active-line-background);
         --background-pressed: var(--background-hover);
-        --padding-horizontal: var(--size-200);
+        --padding-horizontal: var(--size-300);
     }
 
     &-problems {
         @extend %surface-lower;
         --font-size: var(--font-size-300);
-        --gap-horizontal: var(--size-100);
-        --gap-vertical: var(--size-100);
+        --gap-horizontal: var(--size-200);
+        --gap-vertical: var(--size-200);
         --max-height: 120px;
-        --padding-horizontal: var(--size-100);
-        --padding-vertical: var(--size-100);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
     }
 
     &-sticky {

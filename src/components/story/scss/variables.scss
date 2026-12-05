@@ -59,7 +59,7 @@
         --fill-play-state: running;
         --flex: 1;
         --height: 4px;
-        --hit-vertical: var(--size-100);
+        --hit-vertical: var(--size-200);
         --transition-duration: 0.3s;
         --transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
         --width: auto;
@@ -81,7 +81,7 @@
     // Overlays the story content, which runs the full height of the card beneath it. The spacing around the row of
     // bars.
     &-bars {
-        --gap-horizontal: calc(var(--size-100) / 2);
+        --gap-horizontal: var(--size-100);
         --gap-vertical: 0px;
         --padding-horizontal: 12px;
         --padding-vertical: 12px;

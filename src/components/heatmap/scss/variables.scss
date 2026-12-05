@@ -51,18 +51,18 @@
     }
 
     &-legend {
-        --gap-horizontal: calc(var(--size-100) / 2);
+        --gap-horizontal: var(--size-100);
         --gap-vertical: 0px;
 
         &-less,
         &-more {
-            --spacer: calc(var(--size-100) / 2);
+            --spacer: var(--size-100);
         }
     }
 
     // Room on every side for the focus and hover rings, and more below them for the scroll bar.
     &-scroll {
-        --padding-bottom: var(--size-200);
+        --padding-bottom: var(--size-300);
         --padding-horizontal: var(--outline-space);
         --padding-vertical: var(--outline-space);
     }
@@ -79,7 +79,7 @@
 
         &-layer {
             --padding-horizontal: var(--size-400);
-            --padding-vertical: var(--size-100);
+            --padding-vertical: var(--size-200);
         }
     }
 }

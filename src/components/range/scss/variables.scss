@@ -13,7 +13,7 @@
     --border-radius: 240px;
     --fill-color: var(--thumb-background);
     --fill-direction: to right;
-    --height: var(--size-200);
+    --height: var(--size-300);
     --margin-horizontal: 0px;
     --margin-vertical: 0px;
     --thumb-background: var(--surface-background-default);
@@ -122,7 +122,7 @@
             --height: var(--thickness);
             --left: calc(var(--start) * 100%);
             --start: min(var(--preview), var(--high));
-            --thickness: var(--size-100);
+            --thickness: var(--size-200);
             --top: 50%;
             --translate: 0 -50%;
             --width: calc((var(--end) - var(--start)) * 100%);
@@ -135,8 +135,8 @@
 
 
             &.group {
-                --gap-horizontal: var(--size-100);
-                --gap-vertical: var(--size-100);
+                --gap-horizontal: var(--size-200);
+                --gap-vertical: var(--size-200);
             }
 
 
@@ -239,7 +239,7 @@
 
         &-body {
             --gap-horizontal: 0px;
-            --gap-vertical: calc(var(--size-100) / 2);
+            --gap-vertical: var(--size-100);
             --justify-self: stretch;
         }
 
@@ -257,8 +257,8 @@
             --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-500);
             --gap-vertical: 0px;
-            --padding-horizontal: var(--size-200);
-            --padding-vertical: var(--size-100);
+            --padding-horizontal: var(--size-300);
+            --padding-vertical: var(--size-200);
             --transition-duration: 150ms;
             --transition-timing-function: ease-out;
 
@@ -277,7 +277,7 @@
         // The space the label opens beside the icon. Qualified by the button so it wins over the reveal's own values
         // regardless of stylesheet order.
         &-reset > .button-reveal {
-            --gap-horizontal: calc(var(--size-100) / 2);
+            --gap-horizontal: var(--size-100);
         }
 
         // Chained through '.icon' so it wins over the icon's own size and color regardless of stylesheet order.
@@ -357,14 +357,14 @@
         }
 
         // Its text the body's gap below the track as the ticks' is, so a thumb's value sits in their row. Its text is
-        // centred in a row a line plus '--size-100' tall, so it starts half of that below the box's top. A slim box
+        // centred in a row a line plus '--size-200' tall, so it starts half of that below the box's top. A slim box
         // either side, room enough for the hover tint, with no space kept for a pencil.
         &-tip {
             // Its thumb's centre, as the thumb's own travel places it, in the track's width.
             --center: calc(var(--thumb-size) / 2 + var(--position) * (100cqi - var(--thumb-size)));
             --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-500);
-            --offset: calc(var(--ticks-gap-vertical) - var(--size-100));
+            --offset: calc(var(--ticks-gap-vertical) - var(--size-200));
 
             // Chained through '.inline-edit' so these win over the inline edit's own regardless of stylesheet order.
             &.inline-edit {
@@ -384,7 +384,7 @@
             --margin-horizontal: 0px;
             --margin-vertical: 0px;
             --overflow: hidden;
-            --thickness: var(--size-100);
+            --thickness: var(--size-200);
         }
 
 
@@ -466,13 +466,13 @@
 
             // One box for both, so the overlay insets them alike: the same height, and the value's padding either side.
             .range-surface-label.group-label {
-                --height: var(--size-600);
-                --padding-horizontal: var(--size-100);
+                --height: var(--size-500);
+                --padding-horizontal: var(--size-200);
             }
 
             .range-surface-unit {
                 --font-weight: var(--font-weight-400);
-                --margin-horizontal: calc(var(--size-100) / 2);
+                --margin-horizontal: var(--size-100);
             }
 
             .range-surface-value {
@@ -481,7 +481,7 @@
 
             // Its row sized by the box rather than the inline edit's own line height.
             .range-surface-value.inline-edit {
-                --height: var(--size-600);
+                --height: var(--size-500);
                 --margin-end: 0px;
                 --margin-start: 0px;
                 --margin-vertical: 0px;

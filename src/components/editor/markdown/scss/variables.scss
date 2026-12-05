@@ -31,7 +31,7 @@
     --height: 320px;
     --invalid-color: var(--color-red-400);
     --keyword-color: light-dark(var(--color-purple-400), oklch(from var(--color-purple-400) 0.75 0.15 h));
-    --line-height: var(--size-600);
+    --line-height: var(--size-500);
     --link-color: light-dark(var(--color-blue-400), oklch(from var(--color-blue-400) 0.74 0.14 h));
     --link-cursor: var(--cursor);
     --marker-width: 1.5em;
@@ -109,19 +109,19 @@
 
     // Padding, not margin: the layout measures each block's border box, so space outside it would go uncounted.
     &-block--task {
-        --padding-vertical: calc(var(--size-100) / 2);
+        --padding-vertical: var(--size-100);
     }
 
     &-cell {
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-100);
+        --padding-horizontal: var(--size-300);
+        --padding-vertical: var(--size-200);
     }
 
     &-chip {
         --background: oklch(from var(--color-primary-300) l c h / 0.15);
         --border-radius: var(--border-radius-200);
         --font-size: var(--font-size-400);
-        --margin-horizontal: var(--size-100);
+        --margin-horizontal: var(--size-200);
         --padding-horizontal: 0.25em;
         --padding-vertical: 0px;
     }
@@ -150,7 +150,7 @@
     // Chained through '.icon' so they win over the icon's own size regardless of stylesheet order.
     &-fold-icon.icon,
     &-summary-icon.icon {
-        --size: var(--size-100);
+        --size: var(--size-200);
         --transition-duration: 0.15s;
         --transition-timing-function: ease-out;
 
@@ -210,7 +210,7 @@
     }
 
     &-summary {
-        --gap-horizontal: var(--size-100);
+        --gap-horizontal: var(--size-200);
         --gap-vertical: 0px;
 
 
@@ -228,8 +228,8 @@
     // The field; the layout reads its padding back, so the rendered blocks stay aligned with it. The shared scrollbar
     // scope must not animate caret reveals in the editing surface.
     &-surface {
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-200);
+        --padding-horizontal: var(--size-300);
+        --padding-vertical: var(--size-300);
         --scrollbar-behavior: auto;
     }
 
@@ -237,7 +237,7 @@
         --background-active: var(--task-color);
         --border-color-active: var(--task-color);
         --border-width: var(--border-width-400);
-        --margin-horizontal: var(--size-100);
+        --margin-horizontal: var(--size-200);
     }
 
     // Feeds the reused tooltip content, which only places and animates the bar: the 'toolbar' inside paints itself.
@@ -296,7 +296,7 @@
         --color-default: var(--color-text-500);
         --font-size: var(--font-size-400);
         --height: 36px;
-        --padding-horizontal: var(--size-100);
+        --padding-horizontal: var(--size-200);
         --padding-vertical: 0px;
         --width: 220px;
 

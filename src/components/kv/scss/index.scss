@@ -32,7 +32,7 @@
         > .kv-row {
             align-items: center;
             display: flex;
-            gap: var(--size-100);
+            gap: var(--size-200);
             height: auto;
             justify-content: space-between;
             line-height: inherit;
@@ -70,15 +70,15 @@
         color: var(--color);
         display: flex;
         flex: 1;
-        gap: calc(var(--size-100) / 2);
+        gap: var(--size-100);
         white-space: nowrap;
 
         &::after {
             border-top: var(--leader-width) var(--leader-style) var(--leader-color);
             content: '';
             flex: 1;
-            margin-left: calc(var(--size-100) / 2);
-            min-width: var(--size-200);
+            margin-left: var(--size-100);
+            min-width: var(--size-300);
         }
 
         .icon {
@@ -111,7 +111,7 @@
         &:has(> .kv-row-item) {
             align-items: center;
             display: flex;
-            gap: var(--size-100);
+            gap: var(--size-200);
         }
     }
 
@@ -120,7 +120,7 @@
         color: var(--color);
         display: flex;
         font-weight: var(--font-weight);
-        gap: calc(var(--size-100) / 2);
+        gap: var(--size-100);
         margin: 0;
         white-space: nowrap;
 

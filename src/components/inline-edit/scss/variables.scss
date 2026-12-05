@@ -8,11 +8,11 @@
 // '--box-padding-vertical' above and below as well, so its text sits where plain text would. The row gap alone sets the
 // save status off from the box.
 .inline-edit {
-    --box-padding-start: var(--size-100);
-    --box-padding-vertical: calc(var(--size-100) / 2);
+    --box-padding-start: var(--size-200);
+    --box-padding-vertical: var(--size-100);
     --color: var(--color-text-500);
     --gap-horizontal: 0px;
-    --gap-vertical: calc(var(--size-100) / 2);
+    --gap-vertical: var(--size-100);
 
 
     // Wraps onto as many lines as the text needs. Chained through the root so it wins over the boxes' own values.
@@ -63,7 +63,7 @@
     &-icon {
         --color: var(--color-primary-300);
         --end: calc(var(--size-300) / 2);
-        --inset-top: calc(var(--size-100) / 2);
+        --inset-top: var(--size-100);
         --size: 24px;
 
 
@@ -165,11 +165,11 @@
     }
 
 
-    // A line of the inherited height and the boxes' padding either side ('--padding-vertical', half of '--size-100'),
+    // A line of the inherited height and the boxes' padding either side ('--padding-vertical', '--size-100'),
     // with the text at its natural height centered in it. '1lh' resolves on the root, where the line height is still
     // the inherited one.
     &:not(#{&}--multiline) {
-        --row-height: calc(1lh + var(--size-100));
+        --row-height: calc(1lh + var(--size-200));
     }
 
     &:not(#{&}--multiline) > #{&}-display,

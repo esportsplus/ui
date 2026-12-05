@@ -42,7 +42,7 @@
         --transition-duration: 0.15s;
         --transition-timing-function: ease-out;
         --underline-color: oklch(from var(--color-primary-500) l c h / 0.4);
-        --underline-offset: calc(var(--size-100) / 2);
+        --underline-offset: var(--size-100);
     }
 
     &-list {

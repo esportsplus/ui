@@ -62,7 +62,7 @@
 
 
         &::before {
-            --height: var(--size-100);
+            --height: var(--size-200);
             --width: var(--height);
         }
     }
@@ -112,7 +112,7 @@
             &-key {
                 --border-color: var(--surface-border-default);
                 --border-width: 1px;
-                --padding-horizontal: calc(var(--size-100) / 2);
+                --padding-horizontal: var(--size-100);
                 --padding-vertical: 1px;
             }
         }
@@ -179,7 +179,7 @@
 // checkbox's own. Chained through '.group' so these win over the row's own regardless of stylesheet order.
 .group.group--grid:has(> .checkbox) {
     --gap-horizontal: var(--size-300);
-    --gap-vertical: calc(var(--size-100) / 4);
+    --gap-vertical: var(--size-50);
 
     > .checkbox {
         --control-width: var(--width);

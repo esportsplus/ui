@@ -1,19 +1,9 @@
-// Golden-ratio size ladder: 400 = 16px (1em), each key one φ half-step (×1.272).
-@use 'sass:math';
-@use 'scale';
-
-$size-100: scale.px(scale.step(-1.5));
-
 $size: (
-    25: math.div($size-100, 4),
-    50: math.div($size-100, 2),
-    100: $size-100,
-    200: scale.px(scale.step(-1)),
-    300: scale.px(scale.step(-0.5)),
-    400: scale.px(scale.step(0)),
-    500: scale.px(scale.step(0.5)),
-    600: scale.px(scale.step(1)),
-    700: scale.px(scale.step(1.5)),
-    800: scale.px(scale.step(2)),
-    900: scale.px(scale.step(2.5))
+    50: 2px,
+    100: 4px,
+    200: 8px,
+    300: 12px,
+    400: 16px,
+    500: 24px,
+    600: 32px
 );

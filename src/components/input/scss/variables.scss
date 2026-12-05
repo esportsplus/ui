@@ -10,7 +10,7 @@
     @extend %background-state, %border-state, %box-shadow-surface, %box-shadow-state, %color-state;
     --font-size: var(--font-size-400);
     --padding-horizontal: var(--size-300);
-    --padding-vertical: var(--size-100);
+    --padding-vertical: var(--size-200);
     --size: var(--size-400);
 
 
@@ -57,9 +57,9 @@
 
     &--compact {
         --font-size: var(--font-size-400);
-        --padding-horizontal: var(--size-200);
+        --padding-horizontal: var(--size-300);
         --padding-vertical: 6px;
-        --size: var(--size-100);
+        --size: var(--size-200);
     }
 
     // Never scrolls, so its height is its content's; the gutter matches the field's.
@@ -127,8 +127,8 @@
     // The cells' gap, and what a group's first cell adds to it to sit a group's width apart; qualified by the group so
     // they win over its own gaps regardless of stylesheet order.
     &-otp.group {
-        --gap-horizontal: var(--size-100);
-        --input-otp-break: calc(var(--size-500) - var(--size-100));
+        --gap-horizontal: var(--size-200);
+        --input-otp-break: calc(var(--size-500) - var(--size-200));
     }
 
     &-password {
@@ -153,7 +153,7 @@
         // Qualified like the rule it feeds, so it wins over the reused input's own value regardless of stylesheet order.
         & > #{&}-field {
             // Matches the label's '--padding-horizontal', so the value ends as far in as the label's text starts.
-            --padding-end: calc(var(--size-100) / 2);
+            --padding-end: var(--size-100);
             --text-align: right;
         }
 
@@ -162,9 +162,9 @@
         &-label {
             @extend %color-state, %color-text;
             --font-size: var(--font-size-400);
-            --height: var(--size-600);
-            --min-width: var(--size-600);
-            --padding-horizontal: calc(var(--size-100) / 2);
+            --height: var(--size-500);
+            --min-width: var(--size-500);
+            --padding-horizontal: var(--size-100);
 
             &:has(svg) {
                 --padding-horizontal: 0px;
@@ -226,7 +226,7 @@
     &-tag {
         --color: var(--color-text-500);
         --font-size: var(--font-size-400);
-        --text-inset-horizontal: var(--size-200);
+        --text-inset-horizontal: var(--size-300);
         --width: min(440px, 100%);
 
         // An input holding the chips: 8px chip corners inside 6px of padding keep its 14px corners concentric.
@@ -253,12 +253,12 @@
         &-chip {
             --blur: var(--blur-400);
             --color: var(--color-text-500);
-            --gap-horizontal: var(--size-100);
+            --gap-horizontal: var(--size-200);
             --gap-vertical: 0px;
             --height: 32px;
             --leave-duration: 150ms;
             --leave-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-            --padding-end: calc(var(--size-100) / 2);
+            --padding-end: var(--size-100);
             --pop-duration: 380ms;
             --pop-timing-function: linear(0, 0.035, 0.107, 0.208, 0.31, 0.42, 0.524, 0.61, 0.692, 0.757, 0.815, 0.863, 0.898, 0.928, 0.95, 0.968, 0.981, 0.989, 0.996, 1, 1.003, 1.004, 1.005, 1.005, 1.005, 1.005, 1.004, 1.004, 1.003, 1.003, 1);
             --remove-scale: 0.25;
@@ -289,7 +289,7 @@
                 --border-radius: var(--border-radius-300);
                 --padding-horizontal: 0px;
                 --padding-vertical: 0px;
-                --reach: calc(var(--size-100) / -2);
+                --reach: calc(var(--size-100) * -1);
                 --size: 24px;
             }
 
@@ -334,7 +334,7 @@
             --box-shadow-pressed: none;
             --color-default: currentColor;
             --height: 32px;
-            --padding-end: var(--size-100);
+            --padding-end: var(--size-200);
             --placeholder-color: var(--color-text-300);
         }
 

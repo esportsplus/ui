@@ -24,8 +24,8 @@
 
     &--copy {
         --border-radius: var(--border-radius-300);
-        --padding-horizontal: var(--size-100);
-        --padding-vertical: var(--size-100);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
     }
 
     &--group {
@@ -49,8 +49,8 @@
             0 0 0 var(--border-width-400) var(--border-color-default),
             inset 0 calc(var(--border-width-400) * -1) 0 var(--border-color-default);
         --line-height: 1;
-        --padding-horizontal: var(--size-100);
-        --padding-vertical: var(--size-100);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
         --transition-duration: 0.3s;
         --transition-timing-function: ease-out;
 
@@ -252,7 +252,7 @@
 
     // Chained through '.button' so it wins over the button's own padding regardless of stylesheet order.
     &#{&}--trigger {
-        --padding-horizontal: var(--size-200);
+        --padding-horizontal: var(--size-300);
 
         &[aria-expanded='true'] .icon--rotate {
             --rotate: 270deg;
@@ -263,8 +263,8 @@
 
 // Segment buttons sit joined in whatever group holds them, rather than at the group's own spacing.
 .group:has(> .button--group) {
-    --gap-horizontal: calc(var(--size-100) / 4);
-    --gap-vertical: calc(var(--size-100) / 4);
+    --gap-horizontal: var(--size-50);
+    --gap-vertical: var(--size-50);
 }
 
 // Actions and their trigger sit flush, sharing an edge.

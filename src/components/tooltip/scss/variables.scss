@@ -14,11 +14,11 @@
         --close-timing-function: cubic-bezier(0.2, 0, 0, 1);
         --color: var(--color-text-500);
         --font-size: var(--font-size-400);
-        --offset: var(--size-100);
+        --offset: var(--size-200);
         --open-duration: 0.16s;
         --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
         --scrim: oklch(from #{surface.shadow-color(6.4)} 0 0 0 / alpha);
-        --viewport-margin: var(--size-100);
+        --viewport-margin: var(--size-200);
         --width: 17rem;
 
         &.tooltip--instant {
@@ -44,7 +44,7 @@
             --expand-content-duration: 0.15s;
             --expand-content-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
             --expand-direction: 1;
-            --expand-offset: var(--size-100);
+            --expand-offset: var(--size-200);
             --expand-shift: calc(var(--expand-offset) * var(--expand-direction) * -1) 0;
             --expand-stagger: 0.02s;
 
@@ -86,14 +86,14 @@
         @extend %background-state, %box-shadow-state, %surface-raise;
         --border-radius: var(--border-radius-400);
         --box-shadow-default: var(--surface-shadow-default);
-        --max-width: calc(90vw - (var(--size-700) * 2));
+        --max-width: calc(90vw - (var(--size-600) * 2));
         --min-width: auto;
         --offset: calc(var(--spacer) * 2);
         --scale: 1;
         --spacer: var(--size-300);
         --transition-duration: 0.24s;
         --transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-        --viewport-margin: var(--size-100);
+        --viewport-margin: var(--size-200);
         --width: auto;
 
         // The shape carries the motion, so the content neither travels nor scales.
@@ -172,7 +172,7 @@
             --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-500);
             --padding-horizontal: var(--size-300);
-            --padding-vertical: var(--size-200);
+            --padding-vertical: var(--size-300);
         }
     }
 
@@ -193,7 +193,7 @@
 
         // Qualified past '.icon' and '.icon--rotate', which set the same properties.
         &-chevron.icon {
-            --margin-horizontal: calc(var(--size-100) / 4);
+            --margin-horizontal: var(--size-50);
             --opacity: 0.6;
             --rotate: 0deg;
             --size: var(--size-400);
@@ -240,7 +240,7 @@
             --gap-horizontal: var(--size-200);
             --gap-vertical: var(--size-200);
             --height: var(--item-height);
-            --padding-horizontal: var(--size-200);
+            --padding-horizontal: var(--size-300);
         }
 
         &-hint {
@@ -279,8 +279,8 @@
             @extend %background-state, %box-shadow-state, %surface-raise;
             --background-default: var(--surface-background-default);
             --box-shadow-default: var(--surface-shadow-default);
-            --inset-horizontal: calc(var(--size-100) / 2);
-            --inset-vertical: calc(var(--size-100) / 2);
+            --inset-horizontal: var(--size-100);
+            --inset-vertical: var(--size-100);
             --item-background-hover: var(--surface-primary-default);
             --item-background-pressed: var(--surface-primary-pressed);
             --item-border-radius: var(--border-radius-400);
@@ -358,13 +358,13 @@
         --font-weight: var(--font-weight-400);
         --glide-duration: 0.4s;
         --glide-timing-function: cubic-bezier(0.22, 1.12, 0.36, 1);
-        --max-width: calc(90vw - (var(--size-700) * 2));
+        --max-width: calc(90vw - (var(--size-600) * 2));
         --open-duration: 0.16s;
         --open-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
         --rise: 4px;
         --scale: 0.94;
         --spacer: var(--size-300);
-        --viewport-margin: var(--size-100);
+        --viewport-margin: var(--size-200);
         --white-space: nowrap;
 
         // Only the fades remain.

@@ -640,7 +640,7 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
         inset-block-end: var(--bottom);
         inset-inline-end: var(--end);
         outline: 0 solid var(--focus-color);
-        outline-offset: calc(var(--size-100) / 4);
+        outline-offset: var(--size-50);
         position: absolute;
 
 

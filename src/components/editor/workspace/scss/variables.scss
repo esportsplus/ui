@@ -10,12 +10,12 @@
     --accent: var(--color-accent-400);
     --accent-color: var(--color-white-300);
     --background-default: var(--surface-background-default);
-    --bar-height: var(--size-800);
+    --bar-height: 42px;
     --border-color-default: var(--surface-border-default);
     --border-radius: var(--border-radius-300);
     --color: var(--color-text-500);
     --control-active-background: var(--surface-background-active);
-    --control-size: var(--size-600);
+    --control-size: var(--size-500);
     --disabled-opacity: 0.45;
     --divider: var(--border-width-400) solid var(--border-color);
     --error-color: var(--color-red-400);
@@ -25,8 +25,8 @@
     --min-height: 160px;
     --muted-color: var(--color-text-300);
     --raised: var(--surface-background-default);
-    --spacing: var(--size-100);
-    --spacing-tight: calc(var(--size-100) / 2);
+    --spacing: var(--size-200);
+    --spacing-tight: var(--size-100);
     --status-font-size: var(--font-size-100);
     --status-item-height: var(--size-500);
 
@@ -69,7 +69,7 @@
         --gap-horizontal: var(--spacing);
         --gap-vertical: var(--spacing);
         --padding-horizontal: var(--spacing);
-        --padding-start: var(--size-200);
+        --padding-start: var(--size-300);
     }
 
     &-breadcrumb.breadcrumb {
@@ -169,11 +169,11 @@
     &-keybindings {
         --columns: minmax(0, 1fr) minmax(9rem, auto) 4.5rem 4.5rem;
         --conflict-color: var(--color-red-400);
-        --row-height: var(--size-800);
+        --row-height: 42px;
 
 
         &-button {
-            --padding-horizontal: var(--size-200);
+            --padding-horizontal: var(--size-300);
             --padding-vertical: var(--spacing-tight);
         }
 
@@ -190,12 +190,12 @@
         }
 
         &-recorder--add.shortcut-recorder {
-            --min-width: var(--size-600);
+            --min-width: var(--size-500);
         }
 
         &-recorder.shortcut-recorder {
             --font-size: var(--font-size-300);
-            --height: var(--size-600);
+            --height: var(--size-500);
         }
 
         &-row {
@@ -237,7 +237,7 @@
         --background-hover: var(--control-active-background);
         --border-radius: var(--border-radius-300);
         --color-default: var(--color);
-        --padding-horizontal: var(--size-200);
+        --padding-horizontal: var(--size-300);
         --padding-vertical: var(--spacing-tight);
     }
 
@@ -266,7 +266,7 @@
 
 
         &-icon.icon {
-            --size: var(--size-200);
+            --size: var(--size-300);
         }
 
         &-item.button {
@@ -287,11 +287,11 @@
     }
 
     &-tab {
-        --dirty-size: calc(var(--size-100) * 0.75);
+        --dirty-size: calc(var(--size-200) * 0.75);
 
 
         &-pin.icon {
-            --size: var(--size-200);
+            --size: var(--size-300);
         }
     }
 }

@@ -5,7 +5,7 @@
 
 .nav-tree {
     --gap-horizontal: 0px;
-    --gap-vertical: var(--size-100);
+    --gap-vertical: var(--size-200);
 
 
     // The rail as wide as the highlight's border, which lies over it.
@@ -26,7 +26,7 @@
         --gap-horizontal: var(--size-200);
         --gap-vertical: 0px;
         --padding-horizontal: var(--size-300);
-        --padding-vertical: var(--size-100);
+        --padding-vertical: var(--size-200);
 
         @include tokens.state(active) {
             --font-weight: var(--font-weight-500);
@@ -38,7 +38,7 @@
         --font-weight: var(--font-weight-500);
         --gap-horizontal: 0px;
         --gap-vertical: 0px;
-        --margin-vertical: var(--size-100);
+        --margin-vertical: var(--size-200);
 
         &.nav-tree-link {
             @include tokens.state(active) {

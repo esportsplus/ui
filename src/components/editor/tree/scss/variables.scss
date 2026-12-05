@@ -133,7 +133,7 @@ $icons: (
     --input-border-color: var(--color-blue-400);
     --input-radius: var(--border-radius-200);
     // Between a row's parts; the drag label and the error message line up with it.
-    --item-gap-horizontal: calc(var(--size-100) / 2);
+    --item-gap-horizontal: var(--size-100);
     // Opaque, since it covers the rows below the input.
     --message-background: color-mix(in srgb, var(--error-color) 10%, var(--surface-background-default));
     --message-font-size: var(--font-size-200);
@@ -142,7 +142,7 @@ $icons: (
     --open-color: var(--color-primary-300);
     --row-height: 22px;
     // Inside each row; the guides and the error message line up with it.
-    --row-padding-horizontal: var(--size-100);
+    --row-padding-horizontal: var(--size-200);
     --row-radius: var(--border-radius-300);
     // Rows scroll under the pinned folders, so these hide them with the surface the tree sits on.
     --sticky-shadow: 0 6px 16px -10px #{surface.shadow-color(4.4)};
@@ -212,8 +212,8 @@ $icons: (
         --gap-vertical: var(--item-gap-horizontal);
         --margin-horizontal: var(--size-300);
         --margin-vertical: var(--size-300);
-        --padding-horizontal: var(--size-100);
-        --padding-vertical: calc(var(--size-100) / 4);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-50);
 
 
         &--copy &-copy {
@@ -245,8 +245,8 @@ $icons: (
 
         &-bar {
             @extend %surface-raise;
-            --gap-horizontal: calc(var(--size-100) / 4);
-            --gap-vertical: calc(var(--size-100) / 4);
+            --gap-horizontal: var(--size-50);
+            --gap-vertical: var(--size-50);
             --padding-horizontal: calc(var(--size-300) / 4);
             --padding-vertical: calc(var(--size-300) / 4);
         }
@@ -274,7 +274,7 @@ $icons: (
         }
 
         &-count {
-            --padding-horizontal: calc(var(--size-100) / 4);
+            --padding-horizontal: var(--size-50);
         }
 
         &-icon.icon {
@@ -294,7 +294,7 @@ $icons: (
             --padding-horizontal: calc(var(--size-300) / 4 + var(--border-width));
             --padding-vertical: 0px;
             --size: var(--find-button-size);
-            --width: calc(var(--size-900) * 2);
+            --width: calc(52px * 2);
 
 
             &[aria-invalid='true'] {
@@ -361,7 +361,7 @@ $icons: (
         --border-width: 1px;
         --inset-start: calc(var(--row-padding-horizontal) + var(--twistie-size) + var(--size-400) + var(--item-gap-horizontal) * 2);
         --padding-horizontal: calc(var(--size-300) / 2);
-        --padding-vertical: calc(var(--size-100) / 4);
+        --padding-vertical: var(--size-50);
     }
 
     // A folder's rows fade in a beat behind the opening, and the guides fade in and out on hover. Rows being moved, not
@@ -435,9 +435,9 @@ $icons: (
         --background-hover: inherit;
         --bottom: 4px;
         --color-default: var(--toggle-color);
-        --end: var(--size-100);
+        --end: var(--size-200);
         --height: 32px;
-        --padding-horizontal: var(--size-100);
+        --padding-horizontal: var(--size-200);
         --padding-vertical: 0px;
     }
 

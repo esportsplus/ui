@@ -36,8 +36,8 @@
     --border-cap-radius: calc(var(--border-width) / 2);
     --border-color: currentColor;
     // How far the fills keep clear of the border's side, and the one across from it.
-    --border-inset-horizontal: calc(var(--size-100) / 2);
-    --border-inset-vertical: calc(var(--size-100) / 2);
+    --border-inset-horizontal: var(--size-100);
+    --border-inset-vertical: var(--size-100);
     // In from the item's edge; negative pushes the border out, e.g. over a rail.
     --border-offset: 0px;
     --border-width: var(--border-width-500);

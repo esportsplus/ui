@@ -8,8 +8,8 @@
     // Sized by the surrounding text; set 'font-size' on the counter or a parent to scale it.
     --font-size: 1em;
     --font-weight: var(--font-weight-400);
-    --gap-horizontal: calc(var(--size-100) / 4);
-    --gap-vertical: calc(var(--size-100) / 4);
+    --gap-horizontal: var(--size-50);
+    --gap-vertical: var(--size-50);
     --roll-duration: 2s;
     --transform-timing-function: ease;
     --transition-duration: var(--roll-duration);

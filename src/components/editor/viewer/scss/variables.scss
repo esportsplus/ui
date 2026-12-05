@@ -13,8 +13,8 @@
     --border-width: var(--border-width-400);
     // Around the code, held by the lines, their gutters and code, and the placeholder: the root resets '--padding-*' on
     // every element, so the parts read it from here.
-    --code-padding-horizontal: var(--size-200);
-    --code-padding-vertical: var(--size-200);
+    --code-padding-horizontal: var(--size-300);
+    --code-padding-vertical: var(--size-300);
     --color: var(--color-text-500);
     --comment-color: var(--color-text-300);
     --fold-width: var(--size-400);
@@ -25,7 +25,7 @@
     --hover-color: var(--color);
     --keyword-color: light-dark(var(--color-purple-400), oklch(from var(--color-purple-400) 0.75 0.15 h));
     --label-font-size: var(--font-size-200);
-    --line-height: var(--size-600);
+    --line-height: var(--size-500);
     --line-width: max-content;
     // CSS color literals.
     --literal-color: var(--number-color);
@@ -71,7 +71,7 @@
     // Chained through '.icon' so it wins over the icon's own size regardless of stylesheet order.
     &-fold-icon.icon {
         --rotate: 90deg;
-        --size: var(--size-100);
+        --size: var(--size-200);
         --transition-duration: 130ms;
         --transition-timing-function: linear(0, 0.0491, 0.1571, 0.2846, 0.4106, 0.5248, 0.6231, 0.7049, 0.7714, 0.8243, 0.866, 0.8984, 0.9234, 0.9425, 0.957, 0.9679, 0.9762, 0.9824, 0.987, 0.9904, 0.9929, 0.9948, 0.9962, 0.9972, 1);
 
@@ -90,19 +90,19 @@
         @extend %surface-lower;
         --gap-horizontal: var(--size-200);
         --gap-vertical: var(--size-200);
-        --padding-horizontal: var(--size-100);
+        --padding-horizontal: var(--size-200);
         --padding-start: var(--size-300);
-        --padding-vertical: var(--size-100);
+        --padding-vertical: var(--size-200);
     }
 
     &-number {
-        --padding-horizontal: var(--size-100);
+        --padding-horizontal: var(--size-200);
     }
 
     &-placeholder {
         @extend %color-state, %color-text;
         --line-height: 1.2;
-        --padding-horizontal: var(--size-100);
+        --padding-horizontal: var(--size-200);
         --padding-vertical: 0px;
         --spacer: 1ch;
     }

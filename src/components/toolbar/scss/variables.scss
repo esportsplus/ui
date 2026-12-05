@@ -21,8 +21,8 @@
     // A launch's hop, which its running light also times its landing by.
     --hop-duration: 0.7s;
     // Bar space around the buttons. Its own name: the global per-element reset would swallow '--padding-*'.
-    --inset-horizontal: calc(var(--size-100) / 2);
-    --inset-vertical: calc(var(--size-100) / 2);
+    --inset-horizontal: var(--size-100);
+    --inset-vertical: var(--size-100);
     // The bar's own size and rounding moving between its own box and the drawer's.
     --morph-duration: 0.24s;
     --morph-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -47,7 +47,7 @@
     &--w &-divider {
         --height: var(--border-width-400);
         --margin-horizontal: 0px;
-        --margin-vertical: calc(var(--size-100) / 2);
+        --margin-vertical: var(--size-100);
         --width: var(--size-500);
     }
 
@@ -91,9 +91,9 @@
         --background-hover: var(--surface-primary-default);
         --border-radius: var(--border-radius-400);
         --gap-horizontal: 0px;
-        --gap-vertical: calc(var(--size-100) / 2);
-        --padding-horizontal: var(--size-100);
-        --padding-vertical: var(--size-200);
+        --gap-vertical: var(--size-100);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-300);
 
 
         &-label {
@@ -173,8 +173,8 @@
         &--group {
             --background-default: color-mix(in oklab, var(--color-text-500) 6%, transparent);
             --background-hover: color-mix(in oklab, var(--color-text-500) 10%, transparent);
-            --padding-horizontal: calc(var(--size-100) / 2);
-            --padding-vertical: calc(var(--size-100) / 2);
+            --padding-horizontal: var(--size-100);
+            --padding-vertical: var(--size-100);
         }
 
         // Covers the button, over the surface it shows until the image loads; the image is its own edge, and keeps
@@ -204,7 +204,7 @@
     &-divider {
         --background: var(--surface-border-default);
         --height: var(--size-500);
-        --margin-horizontal: calc(var(--size-100) / 2);
+        --margin-horizontal: var(--size-100);
         --margin-vertical: 0px;
         --width: var(--border-width-400);
     }
@@ -275,7 +275,7 @@
             --padding-horizontal: var(--size-400);
 
             &-hint {
-                --gap-horizontal: var(--size-100);
+                --gap-horizontal: var(--size-200);
                 --gap-vertical: 0px;
             }
         }
@@ -284,8 +284,8 @@
             --color: var(--color-text-400);
             --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-500);
-            --padding-horizontal: var(--size-100);
-            --padding-vertical: var(--size-200);
+            --padding-horizontal: var(--size-200);
+            --padding-vertical: var(--size-300);
         }
 
         // On the card's own surface, 44px tall, as the command palette's search is. 'inherit' passes the drawer's
@@ -304,7 +304,7 @@
         // Keycaps a level above the frame they rest on.
         &-keys {
             @extend %surface-raise;
-            --gap-horizontal: calc(var(--size-100) / 2);
+            --gap-horizontal: var(--size-100);
             --gap-vertical: 0px;
         }
 
@@ -358,8 +358,8 @@
 
 
         &-apps {
-            --gap-horizontal: var(--size-100);
-            --gap-vertical: var(--size-100);
+            --gap-horizontal: var(--size-200);
+            --gap-vertical: var(--size-200);
         }
 
         &-card {
@@ -367,9 +367,9 @@
             --border-radius: var(--border-radius-400);
             --box-shadow: var(--surface-shadow-default);
             --gap-horizontal: 0px;
-            --gap-vertical: var(--size-100);
+            --gap-vertical: var(--size-200);
             --padding-horizontal: var(--edge);
-            --padding-vertical: var(--size-200);
+            --padding-vertical: var(--size-300);
 
             &--nested {
                 @extend %surface-raise;
@@ -402,8 +402,8 @@
             --background: var(--surface-background-default);
             --border-radius: var(--border-radius-400);
             --box-shadow: var(--surface-shadow-default);
-            --inset-horizontal: calc(var(--size-100) / 2);
-            --inset-vertical: calc(var(--size-100) / 2);
+            --inset-horizontal: var(--size-100);
+            --inset-vertical: var(--size-100);
             --scrim: oklch(from #{surface.shadow-color(0.9)} 0 0 0 / alpha);
 
             &-item {
@@ -442,8 +442,8 @@
     }
 
     &-items {
-        --gap-horizontal: calc(var(--size-100) / 4);
-        --gap-vertical: calc(var(--size-100) / 4);
+        --gap-horizontal: var(--size-50);
+        --gap-vertical: var(--size-50);
     }
 
     // Anchors to the bar's edge.
@@ -451,7 +451,7 @@
         --border-radius: var(--border-radius-300);
         --box-shadow-default: none;
         --font-weight: var(--font-weight-500);
-        --spacer: var(--size-100);
+        --spacer: var(--size-200);
 
 
         .frame {
@@ -459,7 +459,7 @@
         }
 
         .tooltip-shared-layer {
-            --padding-horizontal: var(--size-200);
+            --padding-horizontal: var(--size-300);
             --padding-vertical: calc(var(--padding-horizontal) / 2);
         }
     }
@@ -486,8 +486,8 @@
 
     &-rail {
         --max-height: var(--toolbar-rail-max-height);
-        --padding-horizontal: var(--size-100);
-        --padding-vertical: var(--size-200);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-300);
 
 
         // At rest every letter is the same; the pointed one peaks and its two neighbours either side step back down, as

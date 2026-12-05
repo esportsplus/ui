@@ -13,7 +13,7 @@
     --font-size: var(--font-size-400);
     // The trigger's least height, an input's: its padding either side of an icon. Its text and border grow it past
     // that as they grow an input.
-    --height: calc((var(--size-100) * 2) + var(--size-400));
+    --height: calc((var(--size-200) * 2) + var(--size-400));
     --width: min(260px, 100%);
     --z-index: 0;
 
@@ -38,11 +38,11 @@
     // regardless of stylesheet order.
     &--compact {
         --font-size: var(--font-size-400);
-        --height: calc((6px * 2) + var(--size-100));
+        --height: calc((6px * 2) + var(--size-200));
 
 
         & > .select-menu-trigger {
-            --padding-start: var(--size-200);
+            --padding-start: var(--size-300);
             --padding-vertical: 6px;
         }
     }
@@ -68,8 +68,8 @@
             --background-default: var(--surface-background-default);
             --border-radius: var(--border-radius-300);
             --border-width: var(--border-width-400);
-            --gap-horizontal: calc(var(--size-100) / 4);
-            --gap-vertical: calc(var(--size-100) / 4);
+            --gap-horizontal: var(--size-50);
+            --gap-vertical: var(--size-50);
             --landing-timing-function: var(--spring);
             // The row and its options stay sharp through the morph.
             --morph-blur: 0px;
@@ -142,7 +142,7 @@
             --gap-horizontal: var(--size-200);
             --gap-vertical: 0px;
             --height: var(--row-height);
-            --padding-horizontal: var(--size-100);
+            --padding-horizontal: var(--size-200);
             --padding-vertical: 0px;
 
 
@@ -163,7 +163,7 @@
             --color: var(--color-text-500);
             // How far it reaches past its placed box on every side, to cover whatever the trigger draws outside its own.
             --cover: 0px;
-            --max-width: calc(90vw - (var(--size-700) * 2));
+            --max-width: calc(90vw - (var(--size-600) * 2));
             // Read by JS to place the panel, and by its scroller, which it sizes.
             --rows: 8;
             --scale: 0.96;
@@ -210,9 +210,9 @@
             --border-radius: var(--border-radius-400);
             --gap-horizontal: var(--size-200);
             --gap-vertical: 0px;
-            --padding-end: var(--size-100);
+            --padding-end: var(--size-200);
             --padding-start: var(--size-300);
-            --padding-vertical: var(--size-100);
+            --padding-vertical: var(--size-200);
         }
     }
 

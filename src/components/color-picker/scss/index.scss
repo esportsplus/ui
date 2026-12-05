@@ -236,7 +236,7 @@
         &::after {
             border-radius: 50%;
             content: '';
-            inset: calc(var(--size-100) / -2);
+            inset: calc(var(--size-100) * -1);
             position: absolute;
         }
 

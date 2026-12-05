@@ -14,8 +14,8 @@
     --day-gap-min: calc(var(--size-300) / 4);
     --day-width: round(down, (100cqw - (var(--days) - 1) * var(--day-gap-min)) / var(--days), 1px);
     --font-size: var(--font-size-400);
-    --gap-horizontal: var(--size-600);
-    --gap-vertical: var(--size-600);
+    --gap-horizontal: var(--size-500);
+    --gap-vertical: var(--size-500);
     --width: min(440px, 100%);
 
 
@@ -64,7 +64,7 @@
 
     &-bars {
         --border-radius: 0px;
-        --height: var(--size-600);
+        --height: var(--size-500);
 
         // A highlighted row dims every bar but the selected one.
         @include tokens.state(active) {
@@ -76,7 +76,7 @@
 
     &-service {
         --gap-horizontal: 0px;
-        --gap-vertical: var(--size-100);
+        --gap-vertical: var(--size-200);
         // Exactly the bars and gaps, so the header and axis line up with them.
         --width: calc(var(--days) * var(--day-width) + (var(--days) - 1) * var(--day-gap));
 
@@ -102,7 +102,7 @@
             --dot-size: 6px;
             --enter-duration: 0.2s;
             --enter-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-            --offset: calc(var(--size-100) / 2);
+            --offset: var(--size-100);
 
 
             @media (prefers-reduced-motion: reduce) {

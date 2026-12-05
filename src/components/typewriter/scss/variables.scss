@@ -7,7 +7,7 @@
         --caret-color: currentColor;
         --caret-duration: 1.06s;
         --caret-height: 1.1em;
-        --caret-offset: calc(var(--size-100) / 4);
+        --caret-offset: var(--size-50);
         --caret-radius: 999px;
         --caret-timing-function: linear;
         --caret-width: 2px;

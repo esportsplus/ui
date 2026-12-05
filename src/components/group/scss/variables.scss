@@ -6,7 +6,7 @@
 
 
     &--grid {
-        --gap-vertical: var(--size-100);
+        --gap-vertical: var(--size-200);
     }
 
     // One width for every row's control, so a column of rows lines its controls up whatever their labels say. Prefixed,
@@ -24,8 +24,8 @@
     &--surface {
         --background: var(--surface-background-default);
         --border-radius: var(--border-radius-600);
-        --padding-horizontal: calc(var(--size-100) / 4);
-        --padding-vertical: calc(var(--size-100) / 4);
+        --padding-horizontal: var(--size-50);
+        --padding-vertical: var(--size-50);
 
         :where([data-theme='dark']) & {
             @include surface.step(-3);
@@ -37,7 +37,7 @@
 
         & > .button {
             --border-radius: var(--border-radius-400);
-            --padding-vertical: var(--size-100);
+            --padding-vertical: var(--size-200);
         }
     }
 
@@ -57,7 +57,7 @@
 
     &-footer {
         --gap-horizontal: 0px;
-        --gap-vertical: calc(var(--size-100) / 2);
+        --gap-vertical: var(--size-100);
     }
 
     &-item--prefix {
@@ -69,7 +69,7 @@
         --color: var(--color-text-400);
         --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-400);
-        --gap-horizontal: calc(var(--size-100) / 2);
+        --gap-horizontal: var(--size-100);
         --line-height: 1;
 
         &--small {
@@ -92,7 +92,7 @@
     }
 
     &-progress {
-        --margin-top: calc(var(--size-100) / 2);
+        --margin-top: var(--size-100);
     }
 
     // Written inline once measured: each side's widest item and the gap above and below its tallest. Qualified by the

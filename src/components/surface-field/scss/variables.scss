@@ -41,7 +41,7 @@
 
         &-content {
             --gap-horizontal: 0px;
-            --gap-vertical: var(--size-100);
+            --gap-vertical: var(--size-200);
         }
 
         &-corner,
@@ -54,7 +54,7 @@
 
         &-corner {
             --border-radius: var(--border-radius-100);
-            --size: var(--size-100);
+            --size: var(--size-200);
 
             @each $side, $left, $top, $cursor in (ne, 100%, 0%, nesw-resize), (nw, 0%, 0%, nwse-resize), (se, 100%, 100%, nwse-resize), (sw, 0%, 100%, nesw-resize) {
                 &[data-side='#{$side}'] {
@@ -67,8 +67,8 @@
 
         // Strips along each side, between the corners, that resize it one way.
         &-edge {
-            --corner: var(--size-100);
-            --hit: var(--size-100);
+            --corner: var(--size-200);
+            --hit: var(--size-200);
 
             @each $side, $cursor, $height, $inset, $width in
                 (e, ew-resize, auto, var(--corner) calc(var(--hit) / -2) var(--corner) auto, var(--hit)),
@@ -90,7 +90,7 @@
             --border-radius: calc(var(--border-radius-700) + var(--offset));
             --border-width: var(--border-width-400);
             --display: none;
-            --offset: calc(var(--size-100) / 2);
+            --offset: var(--size-100);
         }
 
         &-lift {
@@ -101,7 +101,7 @@
         &-port {
             --border-radius: 50%;
             --cursor: default;
-            --size: var(--size-200);
+            --size: var(--size-300);
             --z-index: 1;
 
             &--in {
@@ -117,7 +117,7 @@
         &-rotate {
             --border-radius: 50%;
             --cursor: grab;
-            --size: var(--size-200);
+            --size: var(--size-300);
             --stem: var(--size-400);
         }
 

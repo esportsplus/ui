@@ -165,8 +165,8 @@
     }
 
     &-launcher {
-        --padding-horizontal: var(--size-600);
-        --padding-vertical: var(--size-600);
+        --padding-horizontal: var(--size-500);
+        --padding-vertical: var(--size-500);
 
         // Chained through '.button' so these win regardless of stylesheet order.
         &-add.button {

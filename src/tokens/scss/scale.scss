@@ -1,17 +1,9 @@
 // LiftKit golden-ratio scale engine (github.com/Chainlift/liftkit)
-// One factor drives the type and size scales.
+// One factor drives the type scale.
 @use 'sass:math';
 
 $factor: 1.618;
 
-
-// Whole, even pixels: an odd length can't be halved onto the pixel grid, so whatever centres in it lands on a
-// half pixel and blurs.
-@function px($n, $base: 16) {
-    $value: math.round($n * $base);
-
-    @return ($value - $value % 2) * 1px;
-}
 
 @function rem($n) {
     @return math.div(math.round($n * 1000), 1000) * 1rem;

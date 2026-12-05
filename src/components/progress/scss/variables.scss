@@ -1,8 +1,8 @@
 .progress {
     --color: var(--color-text-500);
     --font-size: var(--font-size-400);
-    --gap-horizontal: var(--size-100);
-    --gap-vertical: var(--size-100);
+    --gap-horizontal: var(--size-200);
+    --gap-vertical: var(--size-200);
 
 
     // Cut into equal segments by '--gap-horizontal'; '--segment' is one segment's length.
@@ -101,8 +101,8 @@
         }
 
         &--large &-done {
-            --gap-horizontal: var(--size-100);
-            --gap-vertical: var(--size-100);
+            --gap-horizontal: var(--size-200);
+            --gap-vertical: var(--size-200);
         }
 
         // Chained through '.icon' so it wins over the icon's own size and color regardless of stylesheet order. It

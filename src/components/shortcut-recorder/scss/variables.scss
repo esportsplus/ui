@@ -4,8 +4,8 @@
 .shortcut-recorder {
     &.input {
         --color: var(--color-text-500);
-        --gap-horizontal: calc(var(--size-100) / 2);
-        --gap-vertical: calc(var(--size-100) / 2);
+        --gap-horizontal: var(--size-100);
+        --gap-vertical: var(--size-100);
         --min-width: 96px;
         --padding-horizontal: calc(var(--size-300) / 2);
         --padding-vertical: calc(var(--size-300) / 2);

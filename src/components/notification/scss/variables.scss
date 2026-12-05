@@ -2,7 +2,7 @@
     --background: var(--color-red-400);
     --border-radius: 999px;
     --color: var(--color-white-400);
-    --font-size: var(--font-size-400);
+    --font-size: var(--font-size-300);
     --font-weight: var(--font-weight-500);
     --font-weight-tracking: 0em;
     --letter-spacing: 0em;
@@ -22,7 +22,7 @@
     &--dot {
         --padding-horizontal: 0px;
         --padding-vertical: 0px;
-        --size: var(--size-100);
+        --size: var(--size-200);
     }
 
 
@@ -33,7 +33,7 @@
         --color-default: var(--color-text-400);
         --padding-horizontal: 0px;
         --padding-vertical: 0px;
-        --size: var(--size-800);
+        --size: 42px;
 
         // Each ring swaps the keyframe name, restarting the swing.
         @each $ring in 1, 2 {

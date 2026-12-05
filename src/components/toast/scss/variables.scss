@@ -116,7 +116,7 @@ $close-button-size: var(--size-500);
     // Each collapsed layer back is this much darker than the one in front of it.
     --stack-brightness: 0.99;
     // Between expanded toasts; inherited by each toast, which places itself with it.
-    --stack-gap-vertical: var(--size-100);
+    --stack-gap-vertical: var(--size-200);
     --stack-height: 0px;
     --stack-peek: var(--size-200);
     --stack-scale: 0.94;

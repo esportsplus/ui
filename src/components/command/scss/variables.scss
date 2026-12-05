@@ -72,7 +72,7 @@
     &-empty {
         --color: var(--color-text-300);
         --padding-horizontal: var(--size-400);
-        --padding-vertical: var(--size-700);
+        --padding-vertical: var(--size-600);
     }
 
     &-footer {
@@ -82,11 +82,11 @@
         --gap-horizontal: var(--size-400);
         --gap-vertical: 0px;
         --padding-horizontal: var(--size-300);
-        --padding-vertical: var(--size-200);
+        --padding-vertical: var(--size-300);
 
 
         &-hint {
-            --gap-horizontal: var(--size-100);
+            --gap-horizontal: var(--size-200);
             --gap-vertical: 0px;
         }
     }
@@ -102,14 +102,14 @@
     }
 
     &-keys {
-        --gap-horizontal: calc(var(--size-100) / 2);
+        --gap-horizontal: var(--size-100);
         --gap-vertical: 0px;
     }
 
     // The sides take 2px more to clear the highlight off the edges.
     &-list {
-        --padding-horizontal: calc(var(--size-100) / 2 + 2px);
-        --padding-vertical: var(--size-200);
+        --padding-horizontal: calc(var(--size-100) + 2px);
+        --padding-vertical: var(--size-300);
     }
 
     // Takes '--active' alongside its option.
@@ -120,8 +120,8 @@
     }
 
     &-search {
-        --margin-horizontal: var(--size-100);
-        --margin-vertical: var(--size-100);
+        --margin-horizontal: var(--size-200);
+        --margin-vertical: var(--size-200);
     }
 
     // The highlight paints the tab backgrounds, so the buttons only carry colour.
@@ -130,14 +130,14 @@
     }
 
     &-tabs {
-        --margin-horizontal: var(--size-100);
+        --margin-horizontal: var(--size-200);
         --margin-vertical: var(--size-200);
     }
 
     &-view {
         --max-height: min(320px, 50vh);
         // The list's vertical padding, so an item scrolled into view rests where the first one starts.
-        --scroll-padding-vertical: var(--size-100);
+        --scroll-padding-vertical: var(--size-200);
     }
 
     &-views {
