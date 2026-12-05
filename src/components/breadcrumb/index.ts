@@ -164,7 +164,7 @@ const breadcrumb = ({ items, label = 'Breadcrumb', onnavigate, separator: kind =
                 `)}
                 <li class='breadcrumb-ruler-segment'>
                     ${separator(kind)}
-                    <span class='breadcrumb-space'></span>
+                    ${icon({ 'aria-hidden': 'true' }, dots)}
                 </li>
             </ol>
 
@@ -213,7 +213,7 @@ const breadcrumb = ({ items, label = 'Breadcrumb', onnavigate, separator: kind =
                                         [tooltip.menu.trigger]: {
                                             'aria-controls': `${id}-menu`,
                                             'aria-label': () => `Show ${s.hidden} hidden ${s.hidden === 1 ? 'folder' : 'folders'}`,
-                                            class: 'breadcrumb-trigger'
+                                            class: () => ['breadcrumb-trigger', s.active && '--active']
                                         },
                                         [tooltip.menu.panel]: {
                                             ...attributes[BREADCRUMB_MENU],

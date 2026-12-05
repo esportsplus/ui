@@ -5,10 +5,6 @@
     --font-size: var(--font-size-400);
 
 
-    &--compact {
-        --font-size: var(--font-size-300);
-    }
-
     // Zeroes every fold timing, so nothing transitions until the first fit has painted.
     &--instant &-segment {
         --enter-duration: 0s;
@@ -16,6 +12,20 @@
         --slide-duration: 0s;
     }
 
+
+    &-link,
+    &-list,
+    &-trigger {
+        --height: var(--size-400);
+    }
+
+    &-link,
+    &-trigger {
+        @extend %color-state, %color-text;
+        --border-radius: var(--border-radius-300);
+        --transition-duration: 0.15s;
+        --transition-timing-function: ease-out;
+    }
 
     // Chained through '.icon' so it wins over the icon's own color regardless of stylesheet order.
     &-icon.icon {
@@ -36,17 +46,8 @@
     }
 
     &-link {
-        @extend %color-state, %color-text;
-        --border-radius: var(--border-radius-300);
-        --height: var(--size-400);
-        --transition-duration: 0.15s;
-        --transition-timing-function: ease-out;
         --underline-color: oklch(from var(--color-primary-500) l c h / 0.4);
         --underline-offset: var(--size-100);
-    }
-
-    &-list {
-        --height: var(--size-400);
     }
 
     // Arriving segments fade in slower than leaving ones fade out, so the gap a leaving one opens is already
@@ -78,19 +79,5 @@
     // Chained through '.icon' so it wins over the icon's own color regardless of stylesheet order.
     &-separator.icon {
         --color: oklch(from var(--color-primary-300) l c h / 0.5);
-    }
-
-    &-space {
-        --width: var(--size-400);
-    }
-
-    &-trigger {
-        --background-hover: var(--surface-background-hover);
-        --border-radius: var(--border-radius-300);
-        --color: var(--color-text-400);
-        --height: calc(var(--size-400) - 4px);
-        --transition-duration: 0.15s;
-        --transition-timing-function: ease-out;
-        --width: var(--size-400);
     }
 }
