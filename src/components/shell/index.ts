@@ -672,7 +672,26 @@ const shell = component(
         function split(current: Split) {
             let axis = current.direction === 'row' ? 'x' as const : 'y' as const,
                 box = reactive({ length: 0 }),
+                host: HTMLElement | null = null,
                 unobserve: VoidFunction | undefined;
+
+            // The share the panes either side of a separator can't be dragged below: the larger of their minimum
+            // widths as a share of the split, which CSS holds them to as well.
+            function floor(index: number, length: number) {
+                let minimum = MIN_FRACTION;
+
+                if (axis !== 'x' || host === null || length <= 0) {
+                    return minimum;
+                }
+
+                let panes = host.querySelectorAll<HTMLElement>(':scope > .shell-pane');
+
+                for (let i = index, n = Math.min(index + 2, panes.length); i < n; i++) {
+                    minimum = Math.max(minimum, (parseFloat(getComputedStyle(panes[i]).minWidth) || 0) / length);
+                }
+
+                return minimum;
+            }
 
             // As shown: a zoom shows a split with only some of its children, sharing the space between them.
             function sizes() {
@@ -690,13 +709,18 @@ const shell = component(
             return html`
                 <div
                     class='shell-split shell-split--${current.direction}'
+                    style='--panes: ${current.children.length};'
                     ${{
                         onconnect: (element: HTMLElement) => {
+                            host = element;
                             unobserve = observe(element, ([entry]) => {
                                 box.length = axis === 'x' ? entry.contentRect.width : entry.contentRect.height;
                             });
                         },
-                        ondisconnect: () => unobserve?.()
+                        ondisconnect: () => {
+                            host = null;
+                            unobserve?.();
+                        }
                     }}
                 >
                     ${current.children.map((child, index) => html`
@@ -709,12 +733,13 @@ const shell = component(
                                     let maximized = state.layout.maximized;
 
                                     if (maximized === null || !contains(current, maximized)) {
-                                        return `--flex: 0 0 ${(sizes()[index] ?? 0) * 100}%;`;
+                                        // Shrinkable, so the others give way to a pane held at its minimum width.
+                                        return `--flex: 0 1 ${(sizes()[index] ?? 0) * 100}%;`;
                                     }
 
                                     return contains(current.children[index], maximized)
-                                        ? `--flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px);`
-                                        : `--flex: 0 0 ${COLLAPSED}px;`;
+                                        ? `--flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px); --min-width: 0px;`
+                                        : `--flex: 0 0 ${COLLAPSED}px; --min-width: 0px;`;
                                 }
                             }}
                         >
@@ -722,9 +747,10 @@ const shell = component(
                         </div>
                         ${index < current.children.length - 1 && separator(axis, () => {
                             let from = sizes(),
-                                length = box.length;
+                                length = box.length,
+                                minimum = floor(index, length);
 
-                            return (delta) => state.resize(current.id, resized(from, index, delta, length, MIN_FRACTION), current.children.map((child) => child.id));
+                            return (delta) => state.resize(current.id, resized(from, index, delta, length, minimum), current.children.map((child) => child.id));
                         })}
                     `)}
                 </div>

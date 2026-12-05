@@ -184,6 +184,10 @@
         }
     }
 
+    &-pane {
+        --min-width: 0px;
+    }
+
     &-sidebar {
         --background: var(--surface-background-default);
         --z-index: 31;

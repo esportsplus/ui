@@ -408,6 +408,11 @@
         overflow: hidden;
     }
 
+    // Held to '--min-width' side by side, or an even share when the split is too narrow for every pane to have it.
+    &-split--row > &-pane {
+        min-width: min(var(--min-width), 100% / var(--panes));
+    }
+
     &-parking {
         display: none;
     }
