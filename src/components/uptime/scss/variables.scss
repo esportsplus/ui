@@ -13,7 +13,7 @@
     --day-gap: round(down, (100cqw - var(--days) * var(--day-width)) / (var(--days) - 1), 1px);
     --day-gap-min: calc(var(--size-300) / 4);
     --day-width: round(down, (100cqw - (var(--days) - 1) * var(--day-gap-min)) / var(--days), 1px);
-    --font-size: var(--font-size-300);
+    --font-size: var(--font-size-400);
     --gap-horizontal: var(--size-600);
     --gap-vertical: var(--size-600);
     --width: min(440px, 100%);

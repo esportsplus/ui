@@ -17,7 +17,7 @@
     --cursor: text;
     --disabled-opacity: 0.5;
     --fold-width: var(--size-400);
-    --font-size: var(--font-size-300);
+    --font-size: var(--font-size-400);
     --gutter-width: 0px;
     // Heading font scales and the line height of the two largest; the layout's arithmetic uses the same values.
     --h1-scale: 1.7;
@@ -120,7 +120,7 @@
     &-chip {
         --background: oklch(from var(--color-primary-300) l c h / 0.15);
         --border-radius: var(--border-radius-200);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --margin-horizontal: var(--size-100);
         --padding-horizontal: 0.25em;
         --padding-vertical: 0px;
@@ -166,7 +166,7 @@
     }
 
     &-info {
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
     }
 
     // The strike draws after the check.
@@ -294,7 +294,7 @@
     &-toolbar-url.input {
         --background-default: transparent;
         --color-default: var(--color-text-500);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --height: 36px;
         --padding-horizontal: var(--size-100);
         --padding-vertical: 0px;

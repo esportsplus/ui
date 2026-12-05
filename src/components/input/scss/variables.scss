@@ -56,7 +56,7 @@
     }
 
     &--compact {
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-200);
         --padding-vertical: 6px;
         --size: var(--size-100);
@@ -161,7 +161,7 @@
         // An icon fills the square on its own.
         &-label {
             @extend %color-state, %color-text;
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
             --height: var(--size-600);
             --min-width: var(--size-600);
             --padding-horizontal: calc(var(--size-100) / 2);
@@ -225,7 +225,7 @@
     // A typed tag becomes a chip without its letters shifting: the chip's text and the field share one inset.
     &-tag {
         --color: var(--color-text-500);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --text-inset-horizontal: var(--size-200);
         --width: min(440px, 100%);
 

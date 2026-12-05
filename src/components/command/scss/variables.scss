@@ -28,7 +28,7 @@
 
     &-count {
         --color: var(--color-text-300);
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
     }
 
     // The card lets the glass through too.
@@ -77,7 +77,7 @@
 
     &-footer {
         --color: var(--color-text-400);
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         --font-weight: var(--font-weight-300);
         --gap-horizontal: var(--size-400);
         --gap-vertical: 0px;

@@ -114,7 +114,7 @@ $icons: (
     --find-note-color: var(--color-text-300);
     --find-note-font-size: var(--font-size-200);
     --find-radius: var(--border-radius-300);
-    --font-size: var(--font-size-300);
+    --font-size: var(--font-size-400);
     // Rows the find bar matches; the current one is outlined.
     --found-background: color-mix(in srgb, var(--found-color) 14%, transparent);
     --found-border-color: color-mix(in srgb, var(--found-color) 70%, transparent);
@@ -396,7 +396,7 @@ $icons: (
         }
 
         &--root {
-            --font-size: var(--font-size-200);
+            --font-size: var(--font-size-300);
             --font-weight: var(--font-weight-600);
         }
 
@@ -444,7 +444,7 @@ $icons: (
     &-tooltip {
         &-meta {
             --color: color-mix(in srgb, currentColor 70%, transparent);
-            --font-size: var(--font-size-200);
+            --font-size: var(--font-size-300);
         }
 
 

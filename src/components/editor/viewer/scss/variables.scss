@@ -18,7 +18,7 @@
     --color: var(--color-text-500);
     --comment-color: var(--color-text-300);
     --fold-width: var(--size-400);
-    --font-size: var(--font-size-300);
+    --font-size: var(--font-size-400);
     --function-color: light-dark(var(--color-purple-300), oklch(from var(--color-purple-300) 0.8 0.13 h));
     --gutter-color: var(--color-text-300);
     // Resolved here, since the fold toggle's and placeholder's color states redefine --color on them.

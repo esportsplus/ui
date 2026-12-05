@@ -97,7 +97,7 @@
 
 
         &-label {
-            --font-size: var(--font-size-200);
+            --font-size: var(--font-size-300);
             --font-weight: var(--font-weight-400);
         }
     }
@@ -268,7 +268,7 @@
 
         &-footer {
             --color: var(--color-text-300);
-            --font-size: var(--font-size-200);
+            --font-size: var(--font-size-300);
             --gap-horizontal: var(--size-400);
             --gap-vertical: 0px;
             --height: 44px;
@@ -282,7 +282,7 @@
 
         &-heading {
             --color: var(--color-text-400);
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-500);
             --padding-horizontal: var(--size-100);
             --padding-vertical: var(--size-200);
@@ -327,7 +327,7 @@
             --border-radius: var(--border-radius-600);
             --box-shadow-default: none;
             --color: var(--color-text-500);
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
             --min-height: auto;
             --min-width: 100%;
             --scale: 1;
@@ -413,7 +413,7 @@
                 --background-pressed: var(--surface-primary-pressed);
                 --border-radius: var(--border-radius-400);
                 --color: var(--color-text-500);
-                --font-size: var(--font-size-300);
+                --font-size: var(--font-size-400);
                 --font-weight: var(--font-weight-400);
                 --height: 32px;
                 --transition-duration: 130ms;
@@ -429,7 +429,7 @@
     // Spaced as the editor's formatting buttons are; the shared label keeps open across the gaps.
     &-item-label {
         --color: var(--color-text-400);
-        --font-size: var(--font-size-100);
+        --font-size: var(--font-size-200);
         --font-weight: var(--font-weight-500);
         --max-width: calc(var(--button-size) + var(--size-300));
     }
@@ -494,7 +494,7 @@
         // the chat minimap's lines do. A letter with nothing under it fades, and still swells as it is passed.
         &-letter {
             --color: var(--color-text-300);
-            --font-size: var(--font-size-100);
+            --font-size: var(--font-size-200);
             --font-weight: var(--font-weight-500);
             --height: var(--toolbar-rail-letter-height);
             --opacity: 1;

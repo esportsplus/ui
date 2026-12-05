@@ -19,7 +19,7 @@
     --disabled-opacity: 0.45;
     --divider: var(--border-width-400) solid var(--border-color);
     --error-color: var(--color-red-400);
-    --font-size: var(--font-size-200);
+    --font-size: var(--font-size-300);
     --height: 100%;
     --menu-layer: 3;
     --min-height: 160px;
@@ -73,7 +73,7 @@
     }
 
     &-breadcrumb.breadcrumb {
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
     }
 
     // Chained through '.icon' so these win over the icon's own size regardless of stylesheet order.
@@ -194,7 +194,7 @@
         }
 
         &-recorder.shortcut-recorder {
-            --font-size: var(--font-size-200);
+            --font-size: var(--font-size-300);
             --height: var(--size-600);
         }
 
@@ -252,7 +252,7 @@
         --background-default: transparent;
         --border-radius: var(--border-radius-300);
         --color-default: var(--color);
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         --padding-horizontal: var(--spacing);
         --padding-vertical: 0px;
         --size: var(--control-size);

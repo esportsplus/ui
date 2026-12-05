@@ -30,7 +30,7 @@
     --diagnostic-warning-color: var(--color-yellow-500);
     --disabled-opacity: 0.5;
     --fold-width: var(--size-400);
-    --font-size: var(--font-size-300);
+    --font-size: var(--font-size-400);
     --function-color: light-dark(var(--color-purple-300), oklch(from var(--color-purple-300) 0.8 0.13 h));
     --gutter-active-color: var(--color);
     --gutter-added-color: var(--color-green-400);
@@ -161,7 +161,7 @@
     &-find,
     &-goto {
         @extend %surface-lower;
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         --gap-horizontal: var(--size-100);
         --gap-vertical: var(--size-100);
         --padding-horizontal: var(--size-100);
@@ -174,7 +174,7 @@
         --background-hover: var(--active-line-background);
         --border-radius: var(--border-radius-200);
         --color-default: var(--color);
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         --height: var(--size-700);
         --line-height: 1;
         --padding-horizontal: var(--size-100);
@@ -196,7 +196,7 @@
         --border-width-active: var(--border-width-400);
         --border-width-default: var(--border-width-400);
         --color-default: var(--color);
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         --padding-horizontal: var(--size-100);
         --padding-vertical: 0px;
         --size: var(--size-700);
@@ -298,7 +298,7 @@
 
         &-bar {
             @extend %surface-lower;
-            --font-size: var(--font-size-200);
+            --font-size: var(--font-size-300);
             --gap-horizontal: var(--size-100);
             --gap-vertical: var(--size-100);
             --padding-horizontal: var(--size-100);
@@ -341,7 +341,7 @@
 
     &-problems {
         @extend %surface-lower;
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         --gap-horizontal: var(--size-100);
         --gap-vertical: var(--size-100);
         --max-height: var(--spacer-400);

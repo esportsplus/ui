@@ -37,7 +37,7 @@
 
         & > .button {
             --border-radius: var(--border-radius-400);
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
             --padding-vertical: var(--size-100);
         }
     }
@@ -46,7 +46,7 @@
     &-description,
     &-error {
         --color: var(--color-text-300);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-400);
         --line-height: var(--size-400);
         --padding-top: 1px;
@@ -74,12 +74,12 @@
         --line-height: 1;
 
         &--small {
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
         }
 
         &-counter {
             --color: var(--color-text-300);
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-400);
         }
 

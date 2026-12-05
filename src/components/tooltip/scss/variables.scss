@@ -13,7 +13,7 @@
         --close-duration: 0.128s;
         --close-timing-function: cubic-bezier(0.2, 0, 0, 1);
         --color: var(--color-text-500);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --offset: var(--size-100);
         --open-duration: 0.16s;
         --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
@@ -170,7 +170,7 @@
     &-hint-content {
         --background-default: var(--surface-background-default);
         --color: var(--color-text-500);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-500);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-200);
@@ -245,7 +245,7 @@
 
         &-hint {
             --color: var(--color-text-300);
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
         }
 
         // Items take the hover and pressed steps of the panel they sit in.
@@ -337,14 +337,14 @@
 
         // Sized with the menu it opens; zero specificity, so a trigger's own size still wins.
         :where(&-trigger) {
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
         }
     }
 
     &-message {
         --background-default: var(--color-primary-400);
         --color: var(--surface-background-default);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-400);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-300);
@@ -359,7 +359,7 @@
         --close-duration: 0.128s;
         --close-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
         --color: var(--surface-background-default);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-400);
         --glide-duration: 0.4s;
         --glide-timing-function: cubic-bezier(0.22, 1.12, 0.36, 1);

@@ -42,7 +42,7 @@
 
     &-caption {
         --color: var(--color-text-300);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
     }
 
     &-card {
@@ -127,7 +127,7 @@
 
         &-subtitle {
             --color: var(--color-text-300);
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
         }
 
         &-title {
@@ -156,7 +156,7 @@
         --border-color-default: var(--surface-border-default);
         --border-radius: var(--border-radius-400);
         --border-width: var(--border-width-400);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-500);
         --padding-vertical: 0px;
         --size: 32px;
