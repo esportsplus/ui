@@ -4,7 +4,7 @@
 .token {
     &-colors {
         --gap-horizontal: 0px;
-        --gap-vertical: var(--size-600);
+        --gap-vertical: var(--size-500);
         display: flex;
         flex-direction: column;
         gap: var(--gap-vertical) var(--gap-horizontal);
@@ -50,7 +50,7 @@
                 background: var(--color-black-500);
                 color: var(--color-white-300);
                 display: flex;
-                flex: 0 0 var(--size-600);
+                flex: 0 0 var(--size-500);
                 flex-direction: column;
             }
         }
@@ -85,8 +85,8 @@
             overflow: hidden;
 
             &--theme .token-colors-swatch {
-                min-height: var(--size-800);
-                padding: var(--size-600) var(--size-100);
+                min-height: 42px;
+                padding: var(--size-500) var(--size-200);
             }
         }
 
@@ -101,7 +101,7 @@
             justify-content: center;
             min-height: var(--spacer-600);
             min-width: 0;
-            padding: var(--size-800) var(--size-100);
+            padding: var(--spacer-200) var(--size-200);
             position: relative;
 
             &:focus-visible {
@@ -123,7 +123,7 @@
         &-value {
             align-items: center;
             display: flex;
-            gap: var(--size-100);
+            gap: var(--size-200);
             justify-content: center;
             max-width: 100%;
             opacity: var(--value-opacity);

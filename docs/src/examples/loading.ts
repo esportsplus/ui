@@ -9,7 +9,7 @@ export default {
             title: 'default'
         },
         {
-            render: () => loading({ style: '--size: var(--size-600); --border-width: var(--border-width-500);' }),
+            render: () => loading({ style: '--size: var(--size-500); --border-width: var(--border-width-500);' }),
             title: 'small'
         },
         {

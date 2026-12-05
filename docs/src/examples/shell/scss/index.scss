@@ -15,12 +15,12 @@
         list-style: none;
         margin: 0;
         overflow-y: auto;
-        padding: var(--size-200) var(--size-400);
+        padding: var(--size-300) var(--size-400);
 
         li {
             border-bottom: 1px solid var(--surface-border-default);
             font-size: var(--font-size-400);
-            padding-block: var(--size-200);
+            padding-block: var(--size-300);
         }
     }
 
@@ -29,14 +29,14 @@
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: var(--size-100);
-        padding: calc(var(--size-100) * 2 + 28px) var(--size-300) var(--size-300);
+        gap: var(--size-200);
+        padding: calc(var(--size-200) * 2 + 28px) var(--size-300) var(--size-300);
 
         &-link {
             border-radius: var(--border-radius-300);
             color: var(--color-text-400);
             font-size: var(--font-size-400);
-            padding: var(--size-100) var(--size-300);
+            padding: var(--size-200) var(--size-300);
 
             &:hover {
                 background: var(--surface-background-hover);

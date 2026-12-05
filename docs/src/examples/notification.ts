@@ -46,7 +46,7 @@ export default {
                 <div style='align-items: center; display: flex; gap: var(--size-400);'>
                     ${notification({ count: 2, style: '--size: var(--size-400);' })}
                     ${notification({ count: 2 })}
-                    ${notification({ count: 2, style: '--size: var(--size-600);' })}
+                    ${notification({ count: 2, style: '--size: var(--size-500);' })}
                 </div>
             `,
             title: 'sizes'
@@ -79,9 +79,9 @@ export default {
         {
             render: () => html`
                 <div style='align-items: center; display: flex; gap: var(--size-400);'>
-                    ${notification({ bell: true, count: 2, style: '--size: var(--size-700);' })}
+                    ${notification({ bell: true, count: 2, style: '--size: var(--size-600);' })}
                     ${notification({ bell: true, count: 2 })}
-                    ${notification({ bell: true, count: 2, style: '--size: var(--size-900);' })}
+                    ${notification({ bell: true, count: 2, style: '--size: 52px;' })}
                 </div>
             `,
             title: 'bell, sizes'

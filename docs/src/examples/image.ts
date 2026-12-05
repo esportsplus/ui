@@ -35,16 +35,16 @@ export default {
             render: () => html`
                 <div style='display: flex; flex-direction: column; gap: var(--size-500); padding: var(--size-500); border-radius: var(--border-radius-400); background: repeating-linear-gradient(45deg, var(--color-yellow-400) 0 8px, var(--color-blue-400) 8px 16px);'>
                     <div style='display: flex;'>
-                        <div class='image image--stack' style='--size: var(--size-800); --border-radius: 100%; --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
-                        <div class='image image--stack' style='--size: var(--size-800); --border-radius: 100%; --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
-                        <div class='image image--stack' style='--size: var(--size-800); --border-radius: 100%; --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
-                        <div class='image image--stack' style='--size: var(--size-800); --border-radius: 100%; --background: var(--color-primary-300); color: var(--color-surface); display: grid; font-size: var(--font-size-300); place-items: center;'>+3</div>
+                        <div class='image image--stack' style='--size: 42px; --border-radius: 100%; --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
+                        <div class='image image--stack' style='--size: 42px; --border-radius: 100%; --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
+                        <div class='image image--stack' style='--size: 42px; --border-radius: 100%; --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
+                        <div class='image image--stack' style='--size: 42px; --border-radius: 100%; --background: var(--color-primary-300); color: var(--color-surface); display: grid; font-size: var(--font-size-300); place-items: center;'>+3</div>
                     </div>
                     <div style='display: flex;'>
-                        <div class='image image--stack' style='--size: var(--size-800); --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
-                        <div class='image image--stack' style='--size: var(--size-800); --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
-                        <div class='image image--stack' style='--size: var(--size-800); --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
-                        <div class='image image--stack' style='--size: var(--size-800); --background: var(--color-primary-300); color: var(--color-surface); display: grid; font-size: var(--font-size-300); place-items: center;'>+3</div>
+                        <div class='image image--stack' style='--size: 42px; --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
+                        <div class='image image--stack' style='--size: 42px; --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
+                        <div class='image image--stack' style='--size: 42px; --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
+                        <div class='image image--stack' style='--size: 42px; --background: var(--color-primary-300); color: var(--color-surface); display: grid; font-size: var(--font-size-300); place-items: center;'>+3</div>
                     </div>
                 </div>
             `,
@@ -53,13 +53,13 @@ export default {
         {
             render: () => html`
                 <div style='display: flex; flex-wrap: wrap; gap: var(--size-500); align-items: center; padding: var(--size-500); border-radius: var(--border-radius-400); background: repeating-linear-gradient(45deg, var(--color-yellow-400) 0 8px, var(--color-blue-400) 8px 16px);'>
-                    <div class='image image--status' style='--size: var(--size-800); --border-radius: 100%; --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
-                    <div class='image image--status' style='--size: var(--size-900); --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
-                    <div class='image image--status' style='--size: var(--size-800); --border-radius: 100%; --status-color: var(--color-red-400); --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
+                    <div class='image image--status' style='--size: 42px; --border-radius: 100%; --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
+                    <div class='image image--status' style='--size: 52px; --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
+                    <div class='image image--status' style='--size: 42px; --border-radius: 100%; --status-color: var(--color-red-400); --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
                     <div style='display: flex;'>
-                        <div class='image image--stack image--status' style='--size: var(--size-800); --border-radius: 100%; --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
-                        <div class='image image--stack image--status' style='--size: var(--size-800); --border-radius: 100%; --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
-                        <div class='image image--stack image--status' style='--size: var(--size-800); --border-radius: 100%; --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
+                        <div class='image image--stack image--status' style='--size: 42px; --border-radius: 100%; --background: linear-gradient(135deg, var(--color-red-400), var(--color-purple-400));'></div>
+                        <div class='image image--stack image--status' style='--size: 42px; --border-radius: 100%; --background: linear-gradient(135deg, var(--color-purple-300), var(--color-black-500));'></div>
+                        <div class='image image--stack image--status' style='--size: 42px; --border-radius: 100%; --background: linear-gradient(135deg, var(--color-green-400), var(--color-blue-400));'></div>
                     </div>
                 </div>
             `,

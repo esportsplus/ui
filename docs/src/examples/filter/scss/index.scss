@@ -45,7 +45,7 @@
         &--row {
             align-items: center;
             flex-direction: row;
-            padding-block: var(--size-200);
+            padding-block: var(--size-300);
         }
     }
 
@@ -97,7 +97,7 @@
         font-size: var(--font-size-400);
         font-weight: var(--font-weight-500);
         gap: var(--size-200);
-        height: var(--size-700);
+        height: var(--size-600);
         padding: 0 var(--size-300);
         transition: background-color 0.16s, border-color 0.16s, color 0.16s;
 
@@ -117,6 +117,6 @@
     &-triggers {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--size-100);
+        gap: var(--size-200);
     }
 }

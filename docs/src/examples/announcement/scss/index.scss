@@ -130,7 +130,7 @@
         &::before {
             border-radius: 999px;
             content: '';
-            inset: calc(var(--size-100) / -2);
+            inset: calc(var(--size-100) * -1);
             position: absolute;
         }
 
@@ -146,7 +146,7 @@
     &-heading {
         color: var(--color-text-500);
         font-weight: var(--font-weight-600);
-        margin-bottom: calc(var(--size-100) / 2);
+        margin-bottom: var(--size-100);
     }
 
     &-link {
@@ -162,7 +162,7 @@
 
         &:focus-visible {
             outline: 2px solid var(--bar-color);
-            outline-offset: calc(var(--size-100) / 4);
+            outline-offset: var(--size-50);
         }
 
         &:hover {
@@ -189,12 +189,12 @@
         @extend %surface-lower;
         background: var(--surface-background-default);
         border-radius: var(--border-radius-600);
-        padding: var(--size-200) 12px;
+        padding: var(--size-300) 12px;
     }
 
     &-stats {
         display: grid;
-        gap: var(--size-100);
+        gap: var(--size-200);
         grid-template-columns: repeat(3, 1fr);
         margin-top: var(--size-400);
     }

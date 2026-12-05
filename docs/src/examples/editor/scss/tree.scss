@@ -14,7 +14,7 @@
     height: 300px;
     max-width: 100%;
     overflow: hidden;
-    padding: var(--size-100);
+    padding: var(--size-200);
     width: 384px;
 
     // The icons on a dark surface, as a host with a dark color scheme shows them.
@@ -27,14 +27,14 @@
         --border-width: var(--border-width-400);
         --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-300);
-        --padding-vertical: var(--size-100);
+        --padding-vertical: var(--size-200);
         border: var(--border-width) solid var(--border-color);
     }
 
     &-actions {
         @extend %group;
-        --gap-horizontal: var(--size-100);
-        --gap-vertical: var(--size-100);
+        --gap-horizontal: var(--size-200);
+        --gap-vertical: var(--size-200);
         align-items: center;
     }
 
@@ -49,13 +49,13 @@
         align-items: center;
         display: flex;
         font-size: var(--font-size-400);
-        gap: var(--size-100);
+        gap: var(--size-200);
     }
 
     &-figure {
         display: flex;
         flex-direction: column;
-        gap: var(--size-100);
+        gap: var(--size-200);
         margin: 0;
 
         .file-tree-demo {
@@ -90,7 +90,7 @@
     // Classed as a tree so its samples take the tree's tones and badge styles.
     &-legend {
         display: grid;
-        gap: var(--size-400) var(--size-600);
+        gap: var(--size-400) var(--size-500);
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         width: 100%;
 
@@ -107,7 +107,7 @@
 
         &-group {
             --gap-horizontal: 0px;
-            --gap-vertical: var(--size-100);
+            --gap-vertical: var(--size-200);
             display: flex;
             flex-direction: column;
             gap: var(--gap-vertical) var(--gap-horizontal);
@@ -116,7 +116,7 @@
         &-list {
             align-items: center;
             display: grid;
-            gap: var(--size-100) var(--size-200);
+            gap: var(--size-200) var(--size-200);
             grid-template-columns: max-content 1fr;
             margin: 0;
         }
@@ -148,8 +148,8 @@
         --border-color-default: var(--surface-border-default);
         --border-width: var(--border-width-400);
         --font-size: var(--font-size-400);
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-200);
+        --padding-horizontal: var(--size-300);
+        --padding-vertical: var(--size-300);
         flex: none;
         max-width: 100%;
         width: 384px;

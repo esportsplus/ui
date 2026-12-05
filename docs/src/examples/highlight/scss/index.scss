@@ -36,7 +36,7 @@
 
         &:focus-visible {
             outline: 2px solid var(--color-primary-500);
-            outline-offset: calc(var(--size-100) / -2);
+            outline-offset: calc(var(--size-100) * -1);
         }
 
         &:hover,
@@ -47,13 +47,13 @@
 
     &-tabs {
         @extend %group;
-        --gap-horizontal: calc(var(--size-100) / 4);
-        --gap-vertical: calc(var(--size-100) / 4);
-        padding-inline: calc(var(--size-100) / 4);
+        --gap-horizontal: var(--size-50);
+        --gap-vertical: var(--size-50);
+        padding-inline: var(--size-50);
 
         &--vertical {
             flex-direction: column;
-            padding-block: calc(var(--size-100) / 4);
+            padding-block: var(--size-50);
             padding-inline: 0;
             width: 200px;
         }

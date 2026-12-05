@@ -148,11 +148,11 @@ function preview(kind: Exclude<Group['kind'], 'color'>, { value }: Token): Rende
     }
 
     if (kind === 'border-radius') {
-        return html`<div style='background: var(--color-blue-400); border-radius: ${value}; height: var(--size-700); width: var(--size-700);'></div>`;
+        return html`<div style='background: var(--color-blue-400); border-radius: ${value}; height: var(--size-600); width: var(--size-600);'></div>`;
     }
 
     if (kind === 'border-width') {
-        return html`<div style='border: ${value} solid var(--color-blue-400); border-radius: var(--border-radius-300); height: var(--size-600); width: var(--size-600);'></div>`;
+        return html`<div style='border: ${value} solid var(--color-blue-400); border-radius: var(--border-radius-300); height: var(--size-500); width: var(--size-500);'></div>`;
     }
 
     return html`<span style='font-size: ${value};'>Aa</span>`;

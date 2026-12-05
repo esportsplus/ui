@@ -34,7 +34,7 @@
 
         &-bio {
             display: block;
-            margin-top: var(--size-100);
+            margin-top: var(--size-200);
             text-wrap: pretty;
         }
 
@@ -45,7 +45,7 @@
             --color: var(--color-text-500);
             --open-duration: 0.15s;
             --scale: 0.96;
-            --spacer: var(--size-100);
+            --spacer: var(--size-200);
 
             .tooltip-shared-layer {
                 --padding-horizontal: 0px;
@@ -166,7 +166,7 @@
             text-decoration: underline;
             text-decoration-color: color-mix(in srgb, var(--color-primary-500) 25%, transparent);
             text-decoration-thickness: 1px;
-            text-underline-offset: calc(var(--size-100) / 2);
+            text-underline-offset: var(--size-100);
             transition: text-decoration-color 0.15s ease-out;
             white-space: nowrap;
 
@@ -202,7 +202,7 @@
             border-radius: var(--border-radius-400);
             display: flex;
             flex-direction: column;
-            padding: var(--size-200);
+            padding: var(--size-300);
         }
 
         &-row {
@@ -216,13 +216,13 @@
             cursor: default;
             font: inherit;
             outline: none;
-            padding: var(--size-200) var(--size-300);
+            padding: var(--size-300) var(--size-300);
             text-align: start;
 
             &:focus-visible {
                 --background: var(--background-hover);
                 outline: 2px solid currentColor;
-                outline-offset: calc(var(--size-100) / -4);
+                outline-offset: calc(var(--size-50) * -1);
             }
         }
 
@@ -241,7 +241,7 @@
         align-items: flex-start;
         display: flex;
         font-size: var(--font-size-400);
-        gap: var(--size-100);
+        gap: var(--size-200);
         height: 360px;
 
         &-description {
@@ -261,15 +261,15 @@
             color: var(--color-text-500);
             display: flex;
             flex-direction: column;
-            gap: calc(var(--size-100) / 4);
+            gap: var(--size-50);
             outline: none;
-            padding: var(--size-100) 12px;
+            padding: var(--size-200) 12px;
             text-decoration: none;
             transition: background-color 0.15s ease-out;
 
             &:focus-visible {
                 outline: 2px solid var(--color-primary-500);
-                outline-offset: calc(var(--size-100) / -4);
+                outline-offset: calc(var(--size-50) * -1);
             }
 
             &:hover,
@@ -280,7 +280,7 @@
 
         &-panel {
             display: grid;
-            gap: calc(var(--size-100) / 2);
+            gap: var(--size-100);
             grid-template-columns: repeat(2, minmax(0, 1fr));
             max-width: calc(100vw - 40px);
             width: 32rem;
@@ -291,7 +291,7 @@
             --border-radius: var(--border-radius-600);
             --color: var(--color-text-500);
             --scale: 0.96;
-            --spacer: var(--size-100);
+            --spacer: var(--size-200);
 
             .tooltip-shared-layer {
                 --padding-horizontal: calc(var(--size-300) / 2);

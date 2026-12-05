@@ -52,7 +52,7 @@ export default {
         },
         {
             render: () => html`
-                <div class='highlight-demo-column' style='--gap-vertical: var(--size-100); width: 240px;'>
+                <div class='highlight-demo-column' style='--gap-vertical: var(--size-200); width: 240px;'>
                     ${highlight()}
                     ${labels.map((label) => html`
                         <div

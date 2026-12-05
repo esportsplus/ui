@@ -107,7 +107,7 @@ function demo(variant: string, description: string, style = '') {
             {
                 class: `card ${variant}`,
                 state,
-                style: `--padding-horizontal: var(--size-600); --padding-vertical: var(--size-600); ${style}`
+                style: `--padding-horizontal: var(--size-500); --padding-vertical: var(--size-500); ${style}`
             },
             () => html`
                 <h3 style='margin: 0 0 var(--size-400);'>Overlay title</h3>
@@ -134,7 +134,7 @@ function stacked(modal: boolean) {
                 class: 'card overlay--s',
                 modal,
                 state: states[i],
-                style: `--padding-horizontal: var(--size-600); --padding-vertical: var(--size-600);`
+                style: `--padding-horizontal: var(--size-500); --padding-vertical: var(--size-500);`
             },
             () => html`
                 <h3 style='margin: var(--size-300) 0 var(--size-400);'>${title}</h3>
@@ -163,7 +163,7 @@ function stacked(modal: boolean) {
 
     return html`
         <div style='${STAGE} height: 480px; max-width: 360px;'>
-            <div class='overlay-page card' style='inset: 0; padding: var(--size-600); position: absolute;'>
+            <div class='overlay-page card' style='inset: 0; padding: var(--size-500); position: absolute;'>
                 <div class='preview-text' style='color: var(--color-text-300);'>Drafts</div>
                 <h3 style='margin: var(--size-200) 0 var(--size-400);'>Launch notes</h3>
                 <div class='preview-text'>Three fixes, one new component, and a faster index. Ship Thursday after review.</div>

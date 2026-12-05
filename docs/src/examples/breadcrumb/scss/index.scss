@@ -75,6 +75,6 @@
         color: var(--color-text-300);
         font-size: var(--font-size-400);
         margin: 0;
-        padding-inline: calc(var(--size-100) / 2);
+        padding-inline: var(--size-100);
     }
 }

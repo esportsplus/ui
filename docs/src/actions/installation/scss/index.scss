@@ -2,20 +2,20 @@
 
 
 .installation {
-    --gap-vertical: var(--size-700);
+    --gap-vertical: var(--size-600);
     font-weight: var(--font-weight-300);
 
     &-packages {
-        margin: calc(var(--size-100) * -1) 0;
+        margin: calc(var(--size-200) * -1) 0;
     }
 
     // The number centres on the title's first line box, so both read the same line height.
     &-step {
         --gap-vertical: var(--size-500);
         --installation-step-line: calc(var(--font-size-500) * 1.4);
-        --installation-step-offset: calc((var(--installation-step-line) - var(--size-600)) / 2);
-        padding-left: var(--size-900);
-        scroll-margin-top: var(--size-600);
+        --installation-step-offset: calc((var(--installation-step-line) - var(--size-500)) / 2);
+        padding-left: var(--spacer-200);
+        scroll-margin-top: var(--size-500);
 
         & .section {
             &-subtitle {
@@ -43,23 +43,23 @@
             display: grid;
             font-size: var(--font-size-300);
             font-weight: var(--font-weight-500);
-            height: var(--size-600);
+            height: var(--size-500);
             left: 0;
             line-height: 1;
             place-items: center;
             position: absolute;
             top: var(--installation-step-offset);
-            width: var(--size-600);
+            width: var(--size-500);
         }
 
         // Threads each step's number down to the next one, through the gap between steps.
         &:has(+ .installation-step)::before {
             background: var(--surface-border-default);
-            bottom: calc(var(--size-700) * -1 + var(--size-200));
+            bottom: calc(var(--size-600) * -1 + var(--size-200));
             content: '';
-            left: calc(var(--size-600) / 2 - var(--border-width-400) / 2);
+            left: calc(var(--size-500) / 2 - var(--border-width-400) / 2);
             position: absolute;
-            top: calc(var(--installation-step-offset) + var(--size-600) + var(--size-200));
+            top: calc(var(--installation-step-offset) + var(--size-500) + var(--size-200));
             width: var(--border-width-400);
         }
     }
@@ -79,7 +79,7 @@
 
     @media (max-width: 720px) {
         &-step {
-            padding-left: var(--size-800);
+            padding-left: var(--spacer-200);
         }
     }
 }

@@ -43,11 +43,11 @@
         // so these win over the card's own regardless of stylesheet order.
         &-card.card {
             --border-radius: var(--border-radius-600);
-            --padding-horizontal: var(--size-600);
+            --padding-horizontal: var(--size-500);
             --padding-vertical: var(--size-500);
             display: flex;
             flex-direction: column;
-            gap: var(--size-100);
+            gap: var(--size-200);
             max-width: 360px;
         }
 
@@ -78,7 +78,7 @@
                 background: var(--surface-background-default);
                 border-radius: var(--border-radius-200);
                 font-size: 0.9em;
-                padding: 1px calc(var(--size-100) / 2);
+                padding: 1px var(--size-100);
             }
 
             &-text {
@@ -105,7 +105,7 @@
             display: flex;
             flex-direction: column;
             font-size: var(--font-size-400);
-            gap: calc(var(--size-100) / 4);
+            gap: var(--size-50);
             justify-content: space-between;
 
             &-hint {
@@ -125,8 +125,8 @@
         // over the surface's own regardless of stylesheet order.
         &-orb.card {
             --border-radius: 50%;
-            --padding-horizontal: var(--size-600);
-            --padding-vertical: var(--size-600);
+            --padding-horizontal: var(--size-500);
+            --padding-vertical: var(--size-500);
 
             .surface-field-surface-content {
                 align-items: center;
@@ -163,19 +163,19 @@
         // As wide as the panel's content, so the panel's scroll box never clips it.
         &-picker {
             --width: 208px;
-            padding: var(--size-200);
+            padding: var(--size-300);
         }
 
         // Chained through '.card' so these win over the surface's own regardless of stylesheet order.
         &-pill.card {
             --border-radius: 36px;
-            --padding-horizontal: var(--size-600);
+            --padding-horizontal: var(--size-500);
         }
 
         &-preset {
             align-items: center;
             display: flex;
-            gap: var(--size-100);
+            gap: var(--size-200);
         }
 
         &-reset {
@@ -190,13 +190,13 @@
             --border-radius: var(--border-radius-400);
             --font-size: var(--font-size-400);
             --padding-horizontal: 12px;
-            --padding-vertical: var(--size-100);
+            --padding-vertical: var(--size-200);
         }
 
         &-row {
             display: flex;
             flex-direction: column;
-            gap: var(--size-100);
+            gap: var(--size-200);
 
             &--inline {
                 align-items: center;
@@ -238,7 +238,7 @@
 
             &:focus-visible {
                 outline: 2px solid var(--surface-border-pressed);
-                outline-offset: calc(var(--size-100) / 4);
+                outline-offset: var(--size-50);
             }
         }
 
@@ -288,8 +288,8 @@
             &.button {
                 --background-hover: var(--surface-background-hover);
                 --background-pressed: var(--background-hover);
-                --padding-horizontal: var(--size-100);
-                --padding-vertical: var(--size-100);
+                --padding-horizontal: var(--size-200);
+                --padding-vertical: var(--size-200);
             }
 
             &-icon.icon {
@@ -304,8 +304,8 @@
 
         &-controls {
             @extend %group;
-            --gap-horizontal: calc(var(--size-100) / 4);
-            --gap-vertical: calc(var(--size-100) / 4);
+            --gap-horizontal: var(--size-50);
+            --gap-vertical: var(--size-50);
             bottom: var(--size-400);
             left: 50%;
             translate: -50% 0;
@@ -314,8 +314,8 @@
             // Chained through '.card' so these win over the card's own regardless of stylesheet order.
             &.card {
                 --border-radius: var(--border-radius-600);
-                --padding-horizontal: calc(var(--size-100) / 2);
-                --padding-vertical: calc(var(--size-100) / 2);
+                --padding-horizontal: var(--size-100);
+                --padding-vertical: var(--size-100);
                 position: absolute;
             }
         }
@@ -398,12 +398,12 @@
             // Chained through '.card' so these win over the surface's own regardless of stylesheet order.
             &.card {
                 --padding-horizontal: var(--size-300);
-                --padding-vertical: var(--size-200);
+                --padding-vertical: var(--size-300);
             }
 
             .surface-field-surface {
                 &-content {
-                    --gap-vertical: calc(var(--size-100) / 4);
+                    --gap-vertical: var(--size-50);
                 }
 
                 &-title {

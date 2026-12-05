@@ -5,10 +5,10 @@
     &-content {
         @extend %surface-raise;
         display: grid;
-        gap: 0 var(--size-700);
+        gap: 0 var(--size-600);
         grid-template-columns: minmax(0, 1fr) 220px;
         min-width: 0;
-        padding-inline: var(--size-600);
+        padding-inline: var(--size-500);
 
         &:not(:has(> .page-nav .nav-tree-link)) {
             grid-template-columns: minmax(0, 1fr);

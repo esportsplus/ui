@@ -249,7 +249,7 @@ export default {
                             onclick: () => state[side] = !state[side],
                             open: () => state[side],
                             side,
-                            style: '--border-radius: 999px; --padding-horizontal: 0; --padding-vertical: 0; height: var(--size-600); width: var(--size-600);'
+                            style: '--border-radius: 999px; --padding-horizontal: 0; --padding-vertical: 0; height: var(--size-500); width: var(--size-500);'
                         }))}
                     </div>
                 `;

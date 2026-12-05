@@ -41,6 +41,7 @@
 
     &-index {
         --color: var(--color-text-300);
+        --font-size: var(--font-size-300);
         --gap-horizontal: var(--size-300);
     }
 
@@ -57,7 +58,7 @@
         --gap-vertical: var(--size-400);
         --min-height: 160px;
         --padding-horizontal: var(--size-500);
-        --padding-vertical: var(--size-600);
+        --padding-vertical: var(--size-500);
 
 
         // Reserve space while an offscreen example waits to mount.
@@ -74,13 +75,13 @@
 
     &-view {
         // Pulls the buttons down onto the card below, out of the page's gap.
-        --overlap: calc(var(--size-100) - var(--size-800));
+        --overlap: calc(var(--size-200) - var(--spacer-200));
 
 
         // Clears the buttons above it, so scrolling to the example still shows them. Qualified so it beats the card's
         // own scroll margin.
         + .preview.card {
-            --scroll-margin-vertical: calc(var(--size-500) + var(--size-800) + var(--size-100));
+            --scroll-margin-vertical: calc(var(--size-500) + var(--spacer-200) + var(--size-200));
         }
     }
 
