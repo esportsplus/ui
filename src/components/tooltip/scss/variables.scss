@@ -75,11 +75,6 @@
     }
 
 
-    &-arrow {
-        --margin-horizontal: -1px;
-        --rotate: 0deg;
-    }
-
     // Floating layers, a level above whatever opened them.
     &-content,
     &-message {
@@ -133,6 +128,11 @@
             --offset: calc(var(--spacer) * 3);
             --scale: 0.96;
         }
+    }
+
+    &-arrow {
+        --margin-horizontal: -1px;
+        --rotate: 0deg;
     }
 
     // Shared by expanding content and the expanding menu panel. Closing waits half the shape's travel: it crossfades
@@ -210,25 +210,6 @@
             }
         }
 
-        // A section: its heading in small muted capitals, its chevron pointing down at the rows it would unfold and up
-        // while they show, and a rule between it and the section before. Qualified past the chevron's own rotation.
-        &-section {
-            --section-border-color: var(--surface-border-default);
-            --section-heading-color: var(--color-text-300);
-            --section-heading-font-size: var(--font-size-200);
-            --section-heading-font-weight: var(--font-weight-500);
-            --section-heading-letter-spacing: 0.04em;
-
-
-            &-heading > .tooltip-menu-chevron.icon {
-                --rotate: 90deg;
-            }
-
-            &.--open > .tooltip-menu-entry > .tooltip-menu-section-heading > .tooltip-menu-chevron.icon {
-                --rotate: -90deg;
-            }
-        }
-
         &-divider {
             --divider-color: var(--surface-border-default);
         }
@@ -258,15 +239,15 @@
             --transition-duration: 130ms;
             --transition-timing-function: linear(0, 0.0491, 0.1571, 0.2846, 0.4106, 0.5248, 0.6231, 0.7049, 0.7714, 0.8243, 0.866, 0.8984, 0.9234, 0.9425, 0.957, 0.9679, 0.9762, 0.9824, 0.987, 0.9904, 0.9929, 0.9948, 0.9962, 0.9972, 1);
 
-            // Visible focus only, as the highlight takes it: opening by click focuses the first item without marking it.
-            &:focus-visible {
-                --background: var(--background-hover);
-            }
-
             &:disabled,
             &[aria-disabled='true'] {
                 --background-hover: var(--background-default);
                 --background-pressed: var(--background-default);
+            }
+
+            // Visible focus only, as the highlight takes it: opening by click focuses the first item without marking it.
+            &:focus-visible {
+                --background: var(--background-hover);
             }
         }
 
@@ -279,6 +260,9 @@
             @extend %background-state, %box-shadow-state, %surface-raise;
             --background-default: var(--surface-background-default);
             --box-shadow-default: var(--surface-shadow-default);
+            // The tallest the panel grows before its rows scroll, however much room it has; set it lower to cap a long
+            // menu, e.g. 'calc(var(--item-height) * 8.5)'. The rows set their own, so a panel's never reaches them.
+            --height: 100dvh;
             --inset-horizontal: var(--size-100);
             --inset-vertical: var(--size-100);
             --item-background-hover: var(--surface-primary-default);
@@ -286,9 +270,6 @@
             --item-border-radius: var(--border-radius-400);
             // Resolved here, as the checkbox steps its own surface: a checked box takes the panel's fill.
             --item-check-background: var(--background-default);
-            // The tallest the panel grows before its rows scroll, however much room it has; set it lower to cap a long
-            // menu, e.g. 'calc(var(--item-height) * 8.5)'. The rows set their own, so a panel's never reaches them.
-            --height: 100dvh;
             --item-height: 36px;
             // Written by 'tooltip.menu': how far a sub-panel rises above its row, and the height a panel scrolls past,
             // each to stay on screen; a viewport until written, so 'min()' with '--height' always resolves.
@@ -319,15 +300,34 @@
             --scrollbar-gutter: auto;
 
 
-            > .highlight {
-                --background-default: var(--item-background-hover);
-                --background-pressed: var(--item-background-pressed);
-            }
-
             // With 'highlight', its layer takes the items' hover and pressed fills, so the items keep none of their own.
             &:has(> .highlight) > .tooltip-menu-entry > .tooltip-menu-item {
                 --background-hover: var(--background-default);
                 --background-pressed: var(--background-default);
+            }
+
+            > .highlight {
+                --background-default: var(--item-background-hover);
+                --background-pressed: var(--item-background-pressed);
+            }
+        }
+
+        // A section: its heading in small muted capitals, its chevron pointing down at the rows it would unfold and up
+        // while they show, and a rule between it and the section before. Qualified past the chevron's own rotation.
+        &-section {
+            --section-border-color: var(--surface-border-default);
+            --section-heading-color: var(--color-text-300);
+            --section-heading-font-size: var(--font-size-200);
+            --section-heading-font-weight: var(--font-weight-500);
+            --section-heading-letter-spacing: 0.04em;
+
+
+            &-heading > .tooltip-menu-chevron.icon {
+                --rotate: 90deg;
+            }
+
+            &.--open > .tooltip-menu-entry > .tooltip-menu-section-heading > .tooltip-menu-chevron.icon {
+                --rotate: -90deg;
             }
         }
 

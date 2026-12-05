@@ -1,35 +1,6 @@
 @use 'css-utilities/reset';
 @use 'variables';
 
-:root {
-    color-scheme: light dark;
-}
-
-// Set on <html> by 'theme()' to pin the page; any element can carry it to pin its subtree.
-[data-theme='dark'] {
-    color-scheme: dark;
-}
-
-[data-theme='light'] {
-    color-scheme: light;
-}
-
-// A mode picked on an element grows over the old one out of that element's shape, which 'theme()' sets on <html> for
-// the length of the transition as '--theme-reveal-from' and, scaled to cover the viewport, '--theme-reveal-to'; other
-// view transitions keep their own animations.
-:root[data-theme-reveal] {
-    &::view-transition-new(root) {
-        animation: theme-reveal var(--theme-reveal-duration) var(--theme-reveal-easing) both;
-        mix-blend-mode: normal;
-    }
-
-    &::view-transition-old(root) {
-        animation: none;
-        mix-blend-mode: normal;
-    }
-}
-
-
 .theme {
     &-cards,
     &-swatches {
@@ -113,6 +84,35 @@
             justify-items: center;
         }
     }
+}
+
+:root {
+    color-scheme: light dark;
+}
+
+// A mode picked on an element grows over the old one out of that element's shape, which 'theme()' sets on <html> for
+// the length of the transition as '--theme-reveal-from' and, scaled to cover the viewport, '--theme-reveal-to'; other
+// view transitions keep their own animations.
+:root[data-theme-reveal] {
+    &::view-transition-new(root) {
+        animation: theme-reveal var(--theme-reveal-duration) var(--theme-reveal-easing) both;
+        mix-blend-mode: normal;
+    }
+
+    &::view-transition-old(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+}
+
+// Set on <html> by 'theme()' to pin the page; any element can carry it to pin its subtree.
+[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+
+[data-theme='light'] {
+    color-scheme: light;
 }
 
 

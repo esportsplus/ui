@@ -3,6 +3,23 @@
 @use 'css-utilities/surface';
 
 .chat-minimap {
+    &-item,
+    &-nav {
+        &:focus-visible {
+            --border-radius: var(--border-radius-200);
+        }
+    }
+
+    // The content swap as the card and labels glide between triggers. Each layer is a 'frame--swap', which declares
+    // these on itself, so they're set on the layers here, where a minimap can retime them.
+    &-label,
+    &-preview {
+        .tooltip-shared-layer {
+            --transition-duration: 0s;
+            --transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    }
+
     &-card {
         --gap-horizontal: var(--size-50);
         --gap-vertical: var(--size-50);
@@ -15,13 +32,6 @@
         --color: var(--color-text-300);
         --font-size: var(--font-size-400);
         --lines: 2;
-    }
-
-    &-item,
-    &-nav {
-        &:focus-visible {
-            --border-radius: var(--border-radius-200);
-        }
     }
 
     // At rest every line shares one length; the hovered one peaks and its two neighbours either side step back down.
@@ -84,16 +94,6 @@
         }
     }
 
-    // The content swap as the card and labels glide between triggers. Each layer is a 'frame--swap', which declares
-    // these on itself, so they're set on the layers here, where a minimap can retime them.
-    &-label,
-    &-preview {
-        .tooltip-shared-layer {
-            --transition-duration: 0s;
-            --transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-        }
-    }
-
     &-label.tooltip-shared {
         --border-radius: var(--border-radius-500);
         --spacer: 4px;
@@ -146,13 +146,13 @@
         }
 
 
-        &:focus-visible {
-            --color: var(--color-hover);
-        }
-
         &:focus-visible,
         &:hover {
             --opacity: 1;
+        }
+
+        &:focus-visible {
+            --color: var(--color-hover);
         }
     }
 

@@ -188,18 +188,18 @@
             transition: opacity var(--transition-duration) var(--transition-timing-function);
 
 
+            @include tokens.state(active) {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+
             &--down {
                 bottom: 0;
             }
 
             &--up {
                 top: 0;
-            }
-
-
-            @include tokens.state(active) {
-                opacity: 1;
-                pointer-events: auto;
             }
         }
 

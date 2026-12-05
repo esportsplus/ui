@@ -6,6 +6,11 @@
     --transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
 
+    @include tokens.state(active) {
+        --transition-duration: 240ms;
+    }
+
+
     &--more {
         --height: 100vh;
         --lines: 4;
@@ -16,10 +21,5 @@
         @include tokens.state(active) {
             --scrollbar-overflow: auto;
         }
-    }
-
-
-    @include tokens.state(active) {
-        --transition-duration: 240ms;
     }
 }

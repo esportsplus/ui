@@ -109,6 +109,13 @@
         width: var(--size);
 
 
+        &-check,
+        &-pencil {
+            @extend %icon-stroke;
+            grid-area: 1 / 1;
+            stroke-width: var(--stroke-width);
+        }
+
         // Fades out once the save is old news; its stroke is only rewound after the fade, so it never undraws in sight.
         &-check {
             @extend %icon-stroke-draw;
@@ -121,13 +128,6 @@
             @media (prefers-reduced-motion: reduce) {
                 transition: none;
             }
-        }
-
-        &-check,
-        &-pencil {
-            @extend %icon-stroke;
-            grid-area: 1 / 1;
-            stroke-width: var(--stroke-width);
         }
 
         // The pencil rests in place but faded, showing only on hover or keyboard focus.

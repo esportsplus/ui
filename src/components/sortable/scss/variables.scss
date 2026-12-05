@@ -67,6 +67,17 @@ $animations: (
     }
 
 
+    // Every state too: the item stays ':active' for the whole drag, and a component's state rules can outrank this one
+    & > &-item--held {
+        --background: transparent;
+        --background-active: transparent;
+        --background-default: transparent;
+        --background-hover: transparent;
+        --background-pressed: transparent;
+        --border-color: var(--surface-border-pressed);
+        --border-width: var(--border-width-400);
+    }
+
     // Shrinks onto the item as it drops, then blurs and fades out over it for the last quarter; the fade eases plainly,
     // since the drop's overshoot would clamp it at 0.
     &-drag {
@@ -91,17 +102,6 @@ $animations: (
             --fling-duration: 0s;
             --throw-scale: 1;
         }
-    }
-
-    // Every state too: the item stays ':active' for the whole drag, and a component's state rules can outrank this one
-    & > &-item--held {
-        --background: transparent;
-        --background-active: transparent;
-        --background-default: transparent;
-        --background-hover: transparent;
-        --background-pressed: transparent;
-        --border-color: var(--surface-border-pressed);
-        --border-width: var(--border-width-400);
     }
 
     &-overlay {

@@ -27,11 +27,32 @@
             --transition-duration: 0s;
         }
 
+        @include tokens.state(active) {
+            --cursor: grabbing;
+            --scale: 1.01;
+
+            @media (prefers-reduced-motion: reduce) {
+                --scale: 1;
+            }
+
+            .surface-field-surface-lift {
+                --opacity: 1;
+            }
+        }
+
 
         &--selected &-frame {
             --display: block;
         }
 
+
+        &-corner,
+        &-port,
+        &-rotate {
+            --background: var(--surface-background-default);
+            --border-color: var(--color-primary-300);
+            --border-width: var(--border-width-400);
+        }
 
         &-body {
             --color: var(--color-text-300);
@@ -42,14 +63,6 @@
         &-content {
             --gap-horizontal: 0px;
             --gap-vertical: var(--size-200);
-        }
-
-        &-corner,
-        &-port,
-        &-rotate {
-            --background: var(--surface-background-default);
-            --border-color: var(--color-primary-300);
-            --border-width: var(--border-width-400);
         }
 
         &-corner {
@@ -129,19 +142,6 @@
         &.card {
             --border-radius: var(--border-radius-700);
             --width: var(--geometry-width);
-        }
-
-        @include tokens.state(active) {
-            --cursor: grabbing;
-            --scale: 1.01;
-
-            @media (prefers-reduced-motion: reduce) {
-                --scale: 1;
-            }
-
-            .surface-field-surface-lift {
-                --opacity: 1;
-            }
         }
     }
 }

@@ -228,15 +228,15 @@ $placed: ();
             }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
         @include tokens.state(inactive) {
             opacity: 1;
             pointer-events: auto;
             scale: 1;
             translate: none;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
         }
     }
 
@@ -284,16 +284,16 @@ $placed: ();
         width: var(--length);
 
 
+        .overlay--e > & {
+            left: var(--offset);
+        }
+
         .overlay--e > &,
         .overlay--w > & {
             height: var(--length);
             top: 50%;
             translate: 0 -50%;
             width: var(--thickness);
-        }
-
-        .overlay--e > & {
-            left: var(--offset);
         }
 
         .overlay--n > &,

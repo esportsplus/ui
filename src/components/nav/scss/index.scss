@@ -54,14 +54,14 @@
             color var(--transition-duration) var(--transition-timing-function);
         user-select: none;
 
-        // Hidden by a filter; its own display would otherwise outrank the attribute's.
-        &[hidden] {
-            display: none;
-        }
-
         &:focus-visible {
             outline: var(--focus-width) solid var(--focus-color);
             outline-offset: calc(var(--focus-width) * -1);
+        }
+
+        // Hidden by a filter; its own display would otherwise outrank the attribute's.
+        &[hidden] {
+            display: none;
         }
     }
 

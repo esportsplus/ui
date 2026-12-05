@@ -170,14 +170,14 @@
             transition: text-decoration-color 0.15s ease-out;
             white-space: nowrap;
 
-            &:focus-visible {
-                outline: var(--border-width-500) solid var(--color-primary-500);
-                outline-offset: var(--border-width-500);
-            }
-
             &:hover,
             &[aria-expanded='true'] {
                 text-decoration-color: var(--color-primary-500);
+            }
+
+            &:focus-visible {
+                outline: var(--border-width-500) solid var(--color-primary-500);
+                outline-offset: var(--border-width-500);
             }
         }
     }
@@ -267,14 +267,14 @@
             text-decoration: none;
             transition: background-color 0.15s ease-out;
 
-            &:focus-visible {
-                outline: 2px solid var(--color-primary-500);
-                outline-offset: calc(var(--size-50) * -1);
-            }
-
             &:hover,
             &:focus-visible {
                 background: var(--demo-hover);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--color-primary-500);
+                outline-offset: calc(var(--size-50) * -1);
             }
         }
 

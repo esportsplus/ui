@@ -60,12 +60,12 @@
             }
         }
 
-        &--empty {
-            background-size: var(--empty-size) var(--empty-size);
-        }
-
         & + & {
             border-inline-start: var(--border-width) solid var(--border-color);
+        }
+
+        &--empty {
+            background-size: var(--empty-size) var(--empty-size);
         }
     }
 

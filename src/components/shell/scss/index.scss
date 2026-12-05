@@ -72,6 +72,20 @@
     }
 
 
+    &-dock-target,
+    &-edge {
+        pointer-events: none;
+        position: absolute;
+        z-index: var(--z-index);
+    }
+
+    // A surface's long-lived host and the slot it moves into add no box, so its content lays out in the group's body.
+    &-host,
+    &-slot,
+    &-subtree {
+        display: contents;
+    }
+
     &-action {
         flex: none;
         height: var(--size);
@@ -123,13 +137,6 @@
             position: absolute;
             z-index: var(--z-index);
         }
-    }
-
-    &-dock-target,
-    &-edge {
-        pointer-events: none;
-        position: absolute;
-        z-index: var(--z-index);
     }
 
     // Strips along the layout's edges while a tab is dragged, so dropping it there docks it on that side: the bottom's
@@ -268,15 +275,6 @@
         user-select: none;
         z-index: var(--z-index);
 
-        &::after {
-            background: var(--background);
-            content: '';
-            pointer-events: none;
-            position: absolute;
-            transition: background var(--transition-duration) var(--transition-timing-function);
-        }
-
-
         &--x {
             cursor: col-resize;
             height: 100%;
@@ -290,6 +288,7 @@
                 width: var(--line-width);
             }
         }
+
 
         &--x &-pill {
             height: var(--length);
@@ -333,6 +332,14 @@
             transition-timing-function: var(--transition-timing-function);
         }
 
+        &::after {
+            background: var(--background);
+            content: '';
+            pointer-events: none;
+            position: absolute;
+            transition: background var(--transition-duration) var(--transition-timing-function);
+        }
+
 
         &[hidden] {
             display: none;
@@ -345,13 +352,6 @@
         flex-shrink: 0;
         gap: var(--gap-vertical) var(--gap-horizontal);
         padding-inline: var(--padding-horizontal);
-    }
-
-    // A surface's long-lived host and the slot it moves into add no box, so its content lays out in the group's body.
-    &-host,
-    &-slot,
-    &-subtree {
-        display: contents;
     }
 
     &-launcher {
@@ -406,11 +406,6 @@
         min-height: 0;
         min-width: 0;
         overflow: hidden;
-    }
-
-    // Held to '--min-width' side by side, or an even share when the split is too narrow for every pane to have it.
-    &-split--row > &-pane {
-        min-width: min(var(--min-width), 100% / var(--panes));
     }
 
     &-parking {
@@ -482,18 +477,16 @@
         }
     }
 
+    // Held to '--min-width' side by side, or an even share when the split is too narrow for every pane to have it.
+    &-split--row > &-pane {
+        min-width: min(var(--min-width), 100% / var(--panes));
+    }
+
     &-tab {
         flex: none;
         gap: var(--gap-vertical) var(--gap-horizontal);
         max-width: var(--max-width);
         user-select: none;
-
-        // Tabs and their close buttons are buttons, whose own 'padding-inline' and 'width' sit in the same layer at the
-        // same weight and are emitted again by every component that pulls the button in, so a later copy would win.
-        // Chained through '.button' so these win regardless of stylesheet order.
-        &.button {
-            padding-inline-end: calc(var(--padding-horizontal) / 2);
-        }
 
         &--icon.button {
             aspect-ratio: 1;
@@ -518,6 +511,13 @@
             flex: 1;
             min-width: 0;
             padding-block: var(--padding-vertical);
+        }
+
+        // Tabs and their close buttons are buttons, whose own 'padding-inline' and 'width' sit in the same layer at the
+        // same weight and are emitted again by every component that pulls the button in, so a later copy would win.
+        // Chained through '.button' so these win regardless of stylesheet order.
+        &.button {
+            padding-inline-end: calc(var(--padding-horizontal) / 2);
         }
     }
 

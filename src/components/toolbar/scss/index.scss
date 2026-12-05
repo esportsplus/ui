@@ -15,10 +15,8 @@
     position: relative;
 
 
-    &--e,
-    &--w {
-        flex-direction: column;
-        max-height: 100%;
+    &--e &-light {
+        left: calc(50% - var(--button-size) / 2 + var(--offset));
     }
 
     // The running light sits between the glyph and the screen edge. Placed from the button, which heads its slot and
@@ -28,8 +26,20 @@
         top: calc((var(--button-size) - var(--size)) / 2);
     }
 
-    &--e &-light {
-        left: calc(50% - var(--button-size) / 2 + var(--offset));
+    &--e > &-arrow,
+    &--w > &-arrow {
+        height: var(--width);
+        width: var(--height);
+    }
+
+    &--e,
+    &--w {
+        flex-direction: column;
+        max-height: 100%;
+    }
+
+    &--n &-light {
+        top: calc(var(--button-size) - var(--offset) - var(--size));
     }
 
     &--n &-light,
@@ -38,22 +48,12 @@
         margin-inline: auto;
     }
 
-    &--n &-light {
-        top: calc(var(--button-size) - var(--offset) - var(--size));
-    }
-
     &--s &-light {
         top: var(--offset);
     }
 
     &--w &-light {
         right: calc(50% - var(--button-size) / 2 + var(--offset));
-    }
-
-    &--e > &-arrow,
-    &--w > &-arrow {
-        height: var(--width);
-        width: var(--height);
     }
 
     // Per screen edge, the drawer is pinned on that edge, centred along the bar, and grows away from it.
@@ -164,6 +164,15 @@
         width: var(--fit-width);
     }
 
+
+    // Out of the drawer's search, or off the bar's page: shown again only while the page is measured. Kept after every
+    // rule that displays these, which would outrank it at equal specificity if they came later.
+    &-app--hidden,
+    &-custom--hidden,
+    &-divider--hidden,
+    &-item--hidden {
+        display: none;
+    }
 
     &-app {
         align-items: center;
@@ -299,6 +308,14 @@
         }
 
 
+        // The search and the apps sit in an inset card; the footer's legends rest on the frame around it. Both leave
+        // at once, ahead of the shape closing over them.
+        &-body,
+        &-footer {
+            opacity: 0;
+            transition: opacity var(--fade-duration) var(--fade-timing-function);
+        }
+
         &-apps {
             align-content: start;
             display: grid;
@@ -308,14 +325,6 @@
             min-height: var(--column-width);
             padding-block: var(--padding-vertical);
             padding-inline: var(--padding-horizontal);
-        }
-
-        // The search and the apps sit in an inset card; the footer's legends rest on the frame around it. Both leave
-        // at once, ahead of the shape closing over them.
-        &-body,
-        &-footer {
-            opacity: 0;
-            transition: opacity var(--fade-duration) var(--fade-timing-function);
         }
 
         // Grows into any height the drawer is held to beyond its contents, beside an upright bar taller than them,
@@ -424,12 +433,6 @@
         order: var(--toolbar-order, 0);
     }
 
-    // A button lifted out of the drawer becomes the one it is in the bar: its label fades and it eases to the bar's
-    // button size, centred in the box it was picked up from, which lands on its slot in the bar.
-    &-drawer-apps > .sortable-drag > &-app {
-        justify-content: center;
-    }
-
     &-drawer-apps > .sortable-drag &-app-label {
         bottom: 0;
         inset-inline: 0;
@@ -453,6 +456,12 @@
         }
     }
 
+    // A button lifted out of the drawer becomes the one it is in the bar: its label fades and it eases to the bar's
+    // button size, centred in the box it was picked up from, which lands on its slot in the bar.
+    &-drawer-apps > .sortable-drag > &-app {
+        justify-content: center;
+    }
+
     // A group's panel, off the bar over the group's slot, growing out from the bar as it shows. It stays in the page
     // while closed, so it lets the pointer through until it shows.
     &-group {
@@ -466,6 +475,13 @@
         transition-property: opacity, scale;
         transition-timing-function: var(--transition-timing-function);
         z-index: 1;
+
+
+        @include tokens.state(active) {
+            opacity: 1;
+            pointer-events: auto;
+            scale: 1;
+        }
 
 
         &-apps {
@@ -554,15 +570,6 @@
             position: relative;
 
 
-            // The scrim over the rows, as over a menu panel with a sub-panel open; the rows still take the pointer.
-            &::after {
-                @extend %layer;
-                background: var(--scrim);
-                content: '';
-                z-index: 1;
-            }
-
-
             // A row's name starts where the shown card's name does.
             &-item {
                 @extend %reset-button;
@@ -580,17 +587,19 @@
                 transition: background var(--transition-duration) var(--transition-timing-function);
             }
 
+
             &-name {
                 @extend %text-truncate;
                 min-width: 0;
             }
-        }
 
-
-        @include tokens.state(active) {
-            opacity: 1;
-            pointer-events: auto;
-            scale: 1;
+            // The scrim over the rows, as over a menu panel with a sub-panel open; the rows still take the pointer.
+            &::after {
+                @extend %layer;
+                background: var(--scrim);
+                content: '';
+                z-index: 1;
+            }
         }
     }
 
@@ -694,15 +703,6 @@
         min-height: 0;
         min-width: 0;
         transition: opacity var(--fade-duration) var(--fade-timing-function) var(--fade-delay);
-    }
-
-    // Out of the drawer's search, or off the bar's page: shown again only while the page is measured. Kept after every
-    // rule that displays these, which would outrank it at equal specificity if they came later.
-    &-app--hidden,
-    &-custom--hidden,
-    &-divider--hidden,
-    &-item--hidden {
-        display: none;
     }
 
 

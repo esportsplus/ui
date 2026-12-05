@@ -31,6 +31,16 @@
         overflow: hidden;
         width: 100%;
 
+        &-reset,
+        &-select {
+            @extend %surface-lower;
+            --background-default: var(--surface-background-default);
+            --border-radius: var(--border-radius-400);
+            --font-size: var(--font-size-400);
+            --padding-horizontal: 12px;
+            --padding-vertical: var(--size-200);
+        }
+
         &-backdrop {
             border-radius: var(--border-radius-700);
             box-shadow: 0 0 0 1px var(--surface-border-default);
@@ -183,16 +193,6 @@
             flex-shrink: 0;
         }
 
-        &-reset,
-        &-select {
-            @extend %surface-lower;
-            --background-default: var(--surface-background-default);
-            --border-radius: var(--border-radius-400);
-            --font-size: var(--font-size-400);
-            --padding-horizontal: 12px;
-            --padding-vertical: var(--size-200);
-        }
-
         &-row {
             display: flex;
             flex-direction: column;
@@ -283,17 +283,27 @@
         position: absolute;
         touch-action: none;
 
+        // Marks on the minimap, placed from their world box ('--mark-*') within the world area it shows ('--map-*').
+        &-lens,
+        &-minimap-node {
+            height: calc(var(--mark-height) / var(--map-height) * 100%);
+            left: calc((var(--mark-x) - var(--map-x)) / var(--map-width) * 100%);
+            position: absolute;
+            top: calc((var(--mark-y) - var(--map-y)) / var(--map-height) * 100%);
+            width: calc(var(--mark-width) / var(--map-width) * 100%);
+        }
+
         // Transparent at rest, tinted under the hand.
         &-control {
+            &-icon.icon {
+                --size: var(--size-400);
+            }
+
             &.button {
                 --background-hover: var(--surface-background-hover);
                 --background-pressed: var(--background-hover);
                 --padding-horizontal: var(--size-200);
                 --padding-vertical: var(--size-200);
-            }
-
-            &-icon.icon {
-                --size: var(--size-400);
             }
 
             &:focus-visible {
@@ -338,16 +348,6 @@
             }
         }
 
-        // Marks on the minimap, placed from their world box ('--mark-*') within the world area it shows ('--map-*').
-        &-lens,
-        &-minimap-node {
-            height: calc(var(--mark-height) / var(--map-height) * 100%);
-            left: calc((var(--mark-x) - var(--map-x)) / var(--map-width) * 100%);
-            position: absolute;
-            top: calc((var(--mark-y) - var(--map-y)) / var(--map-height) * 100%);
-            width: calc(var(--mark-width) / var(--map-width) * 100%);
-        }
-
         // The part of the world the viewport shows, tinted so it reads over the nodes.
         &-lens {
             background: color-mix(in oklab, var(--color-primary-300) 8%, transparent);
@@ -366,6 +366,17 @@
             user-select: none;
             z-index: 2;
 
+            // Solid marks rather than tiny cards: a surface fill would vanish against the minimap's own surface.
+            &-node {
+                background: color-mix(in oklab, var(--color-text-300) 45%, transparent);
+                border-radius: var(--border-radius-100);
+                rotate: var(--mark-rotation);
+            }
+
+            &.--active {
+                cursor: grabbing;
+            }
+
             // Chained through '.card' so these win over the card's own regardless of stylesheet order.
             &.card {
                 --border-radius: var(--border-radius-500);
@@ -373,17 +384,6 @@
                 --padding-vertical: 0px;
                 --width: 150px;
                 position: absolute;
-            }
-
-            &.--active {
-                cursor: grabbing;
-            }
-
-            // Solid marks rather than tiny cards: a surface fill would vanish against the minimap's own surface.
-            &-node {
-                background: color-mix(in oklab, var(--color-text-300) 45%, transparent);
-                border-radius: var(--border-radius-100);
-                rotate: var(--mark-rotation);
             }
         }
 

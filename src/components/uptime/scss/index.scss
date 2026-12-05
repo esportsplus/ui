@@ -53,6 +53,11 @@
         width: var(--width);
 
 
+        &-day,
+        &-percentage {
+            font-variant-numeric: tabular-nums;
+        }
+
         &-axis {
             align-items: center;
             color: var(--color-muted);
@@ -68,11 +73,6 @@
             gap: var(--gap-vertical) var(--gap-horizontal);
             justify-content: flex-end;
             min-width: 0;
-        }
-
-        &-day,
-        &-percentage {
-            font-variant-numeric: tabular-nums;
         }
 
         &-day {

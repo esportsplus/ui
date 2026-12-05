@@ -36,6 +36,15 @@
     }
 
 
+    // Only the elements holding glyphs are painted, so a translucent '--fill' never stacks over itself.
+    // The text fill goes transparent rather than 'color', which keeps 'currentColor' usable in '--fill'.
+    &-character--symbol,
+    &-digit {
+        -webkit-text-fill-color: transparent;
+        background: var(--fill);
+        background-clip: text;
+    }
+
     &-character {
         display: grid;
         font-size: var(--font-size);
@@ -60,15 +69,6 @@
                 transition: none;
             }
         }
-    }
-
-    // Only the elements holding glyphs are painted, so a translucent '--fill' never stacks over itself.
-    // The text fill goes transparent rather than 'color', which keeps 'currentColor' usable in '--fill'.
-    &-character--symbol,
-    &-digit {
-        -webkit-text-fill-color: transparent;
-        background: var(--fill);
-        background-clip: text;
     }
 
     &-digit {

@@ -27,17 +27,17 @@
         --padding-horizontal: var(--size-50);
         --padding-vertical: var(--size-50);
 
+        & > .button {
+            --border-radius: var(--border-radius-400);
+            --padding-vertical: var(--size-200);
+        }
+
         :where([data-theme='dark']) & {
             @include surface.step(-3);
         }
 
         :where([data-theme='light']) & {
             @include surface.step(-2);
-        }
-
-        & > .button {
-            --border-radius: var(--border-radius-400);
-            --padding-vertical: var(--size-200);
         }
     }
 

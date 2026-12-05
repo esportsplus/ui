@@ -26,6 +26,15 @@
     }
 
 
+    &--radio {
+        &::before {
+            @extend %absolute-full;
+            border-radius: calc(var(--border-radius) - (var(--height) / 2));
+            height: var(--height);
+            margin: auto;
+        }
+    }
+
     &--radio,
     &--switch {
         &::before {
@@ -43,15 +52,6 @@
             @media (prefers-reduced-motion: reduce) {
                 transition: none;
             }
-        }
-    }
-
-    &--radio {
-        &::before {
-            @extend %absolute-full;
-            border-radius: calc(var(--border-radius) - (var(--height) / 2));
-            height: var(--height);
-            margin: auto;
         }
     }
 
@@ -109,6 +109,10 @@
         outline-offset: var(--focus-offset);
     }
 
+    .checkbox-check {
+        left: var(--left);
+    }
+
     // The group header's dash draws with the same variables and timing as the checkmark it replaces. Qualified by the
     // root so both win over the reused icon styles regardless of stylesheet order.
     .checkbox-check,
@@ -128,10 +132,6 @@
         @media (prefers-reduced-motion: reduce) {
             transition: none;
         }
-    }
-
-    .checkbox-check {
-        left: var(--left);
     }
 }
 

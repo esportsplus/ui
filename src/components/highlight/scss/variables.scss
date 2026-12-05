@@ -28,6 +28,13 @@
     syntax: '<length>';
 }
 
+// The rail a 'highlight--rail' layer rides, along the edge its side modifier names; the layer's 'border' names the
+// same. Its own names, since the layer inherits them alongside its border's.
+.--highlight-rail {
+    --rail-color: var(--surface-border-default);
+    --rail-width: var(--border-width-400);
+}
+
 .highlight {
     @extend %background-state;
     // Applied over every fill, opaque surface tokens included, so whatever the layers overlap still shows through.
@@ -64,6 +71,17 @@
         --glide: 0s;
         --glide-tail: 0s;
         --scale-default: 1;
+    }
+
+    @include tokens.state(active) {
+        --glide: var(--glide-duration-active);
+        --glide-tail: var(--glide-tail-duration-active);
+
+
+        @media (prefers-reduced-motion: reduce) {
+            --glide: 0s;
+            --glide-tail: 0s;
+        }
     }
 
 
@@ -107,6 +125,10 @@
         @extend %background-surface;
 
 
+        &-primary {
+            @extend %background-surface-primary;
+        }
+
         :where([data-theme='dark']) & {
             @include surface.step(0);
 
@@ -115,6 +137,7 @@
             }
         }
 
+
         :where([data-theme='light']) & {
             @include surface.step(-2);
 
@@ -122,29 +145,5 @@
                 @include surface.step(2);
             }
         }
-
-
-        &-primary {
-            @extend %background-surface-primary;
-        }
     }
-
-
-    @include tokens.state(active) {
-        --glide: var(--glide-duration-active);
-        --glide-tail: var(--glide-tail-duration-active);
-
-
-        @media (prefers-reduced-motion: reduce) {
-            --glide: 0s;
-            --glide-tail: 0s;
-        }
-    }
-}
-
-// The rail a 'highlight--rail' layer rides, along the edge its side modifier names; the layer's 'border' names the
-// same. Its own names, since the layer inherits them alongside its border's.
-.--highlight-rail {
-    --rail-color: var(--surface-border-default);
-    --rail-width: var(--border-width-400);
 }

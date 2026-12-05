@@ -28,32 +28,6 @@
     --width: var(--height);
 
 
-    :where([data-theme='dark']) &,
-    :where([data-theme='light']) & {
-        --background: var(--background-default);
-        --background-active: var(--color-primary-500);
-        --background-default: transparent;
-        --indicator-color-default: var(--color-surface);
-    }
-
-    :where([data-theme='dark']) & {
-        @include surface.step(8);
-    }
-
-    :where([data-theme='light']) & {
-        @include surface.step(-3);
-        --background-hover: var(--color-white-400);
-        --background-pressed: var(--color-white-400);
-    }
-
-
-    &--radio,
-    &--switch {
-        &::before {
-            --box-shadow: 0 2px 4px #{surface.shadow-color(2)};
-        }
-    }
-
     &--radio {
         --border-radius: 100%;
         --scale-default: 0;
@@ -64,6 +38,13 @@
         &::before {
             --height: var(--size-200);
             --width: var(--height);
+        }
+    }
+
+    &--radio,
+    &--switch {
+        &::before {
+            --box-shadow: 0 2px 4px #{surface.shadow-color(2)};
         }
     }
 
@@ -85,16 +66,16 @@
             --width: var(--height);
         }
 
+        &:has(input:checked) {
+            --progress: 1;
+        }
+
+
         :where([data-theme='dark']) &,
         :where([data-theme='light']) & {
             --background-default: var(--surface-primary-default);
             --background-hover: var(--surface-primary-hover);
             --background-pressed: var(--surface-primary-pressed);
-        }
-
-
-        &:has(input:checked) {
-            --progress: 1;
         }
     }
 
@@ -118,7 +99,6 @@
         }
     }
 
-
     &:has(input:checked) .checkbox-check.icon {
         --offset: 0;
     }
@@ -131,13 +111,24 @@
         --scale: var(--scale-active);
     }
 
+
     // The group header's dash, drawn while some but not all of its options are checked.
     &:has(input:indeterminate) .checkbox-group-dash.icon {
         --offset: 0;
     }
 
+
     // Pressed after hover, so a press, which is always hovered too, wins.
     &:not(:has(input:checked, input:indeterminate)) {
+        &:active,
+        label:active & {
+            --background: var(--background-pressed);
+            --border-color: var(--border-color-pressed);
+            --box-shadow: var(--box-shadow-pressed);
+            --indicator-color: var(--indicator-color-pressed);
+            --scale: var(--scale-pressed);
+        }
+
         &:hover,
         label:hover & {
             --background: var(--background-hover);
@@ -147,15 +138,10 @@
             --indicator-color: var(--indicator-color-hover);
             --scale: var(--scale-hover);
         }
+    }
 
-        &:active,
-        label:active & {
-            --background: var(--background-pressed);
-            --border-color: var(--border-color-pressed);
-            --box-shadow: var(--box-shadow-pressed);
-            --indicator-color: var(--indicator-color-pressed);
-            --scale: var(--scale-pressed);
-        }
+    .checkbox-check.icon {
+        --left: 1px;
     }
 
     // Chained through '.icon' so they win over the icon's own size regardless of stylesheet order.
@@ -170,8 +156,22 @@
         --transition-timing-function: ease;
     }
 
-    .checkbox-check.icon {
-        --left: 1px;
+    :where([data-theme='dark']) & {
+        @include surface.step(8);
+    }
+
+    :where([data-theme='dark']) &,
+    :where([data-theme='light']) & {
+        --background: var(--background-default);
+        --background-active: var(--color-primary-500);
+        --background-default: transparent;
+        --indicator-color-default: var(--color-surface);
+    }
+
+    :where([data-theme='light']) & {
+        @include surface.step(-3);
+        --background-hover: var(--color-white-400);
+        --background-pressed: var(--color-white-400);
     }
 }
 

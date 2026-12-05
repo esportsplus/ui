@@ -26,14 +26,13 @@
             --shift: 0%;
         }
 
-
-        &-leaving {
-            --shift: -60%;
+        @include tokens.state(active) {
+            --shift: 0px;
         }
 
 
-        @include tokens.state(active) {
-            --shift: 0px;
+        &-leaving {
+            --shift: -60%;
         }
     }
 }

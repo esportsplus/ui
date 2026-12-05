@@ -104,15 +104,15 @@
             padding: var(--spacer-200) var(--size-200);
             position: relative;
 
-            &:focus-visible {
-                outline: var(--border-width-500) solid currentColor;
-                outline-offset: calc(var(--border-width-700) * -1);
-            }
-
             // Reveals the swatch's value.
             &:focus-visible,
             &:hover {
                 --value-opacity: 1;
+            }
+
+            &:focus-visible {
+                outline: var(--border-width-500) solid currentColor;
+                outline-offset: calc(var(--border-width-700) * -1);
             }
         }
 

@@ -31,13 +31,13 @@
         white-space: pre;
 
 
-        &-letter {
-            animation: typewriter-retype-letter var(--ink-duration) var(--ink-timing-function);
-        }
-
         &-line,
         &-sizer {
             grid-area: 1 / 1;
+        }
+
+        &-letter {
+            animation: typewriter-retype-letter var(--ink-duration) var(--ink-timing-function);
         }
 
         &-line {
@@ -69,6 +69,12 @@
             position: relative;
 
 
+            &--selecting::before {
+                scale: 1 1;
+                transition: scale var(--select-duration) var(--select-timing-function);
+            }
+
+
             &::before {
                 background: var(--selection-color);
                 border-radius: var(--selection-radius);
@@ -78,12 +84,6 @@
                 scale: 0 1;
                 transform-origin: right;
                 z-index: -1;
-            }
-
-
-            &--selecting::before {
-                scale: 1 1;
-                transition: scale var(--select-duration) var(--select-timing-function);
             }
         }
     }

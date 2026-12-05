@@ -1,6 +1,10 @@
 @use '/tokens';
 
 .announcement {
+    @include tokens.state(active) {
+        --transition-duration: 280ms;
+    }
+
     &,
     &-content.overlay {
         --transition-duration: 240ms;
@@ -19,15 +23,9 @@
             --open-duration: 0s;
         }
 
-
         @include tokens.state(active) {
             --blur: 0px;
             --fade-duration: 200ms;
         }
-    }
-
-
-    @include tokens.state(active) {
-        --transition-duration: 280ms;
     }
 }

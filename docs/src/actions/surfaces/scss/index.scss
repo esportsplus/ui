@@ -4,16 +4,16 @@
 
 
 .surfaces {
-    &-card {
-        @extend %surface-raise;
-        background: var(--surface-background-default);
-        box-shadow: var(--surface-shadow-default);
-    }
-
     &-card,
     &-dialog {
         border-radius: var(--border-radius-400);
         padding: var(--size-300);
+    }
+
+    &-card {
+        @extend %surface-raise;
+        background: var(--surface-background-default);
+        box-shadow: var(--surface-shadow-default);
     }
 
     &-depth {

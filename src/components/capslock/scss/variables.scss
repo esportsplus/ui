@@ -6,6 +6,17 @@
     --gap-horizontal: var(--size-200);
 
 
+    @include tokens.state(active) {
+        --transition-duration: 200ms;
+
+        // Lit hardware reads as "on" in any theme, like a real keyboard light.
+        .capslock-key-light {
+            --box-shadow: 0 0 4px 1px color-mix(in oklch, var(--color) 55%, transparent);
+            --color: var(--color-active);
+        }
+    }
+
+
     // Wider than a square cap so the light clears the icon.
     &-key {
         --padding-horizontal: var(--size-300);
@@ -26,17 +37,6 @@
             --top: 5px;
             --transition-duration: 300ms;
             --transition-timing-function: ease-out;
-        }
-    }
-
-
-    @include tokens.state(active) {
-        --transition-duration: 200ms;
-
-        // Lit hardware reads as "on" in any theme, like a real keyboard light.
-        .capslock-key-light {
-            --box-shadow: 0 0 4px 1px color-mix(in oklch, var(--color) 55%, transparent);
-            --color: var(--color-active);
         }
     }
 }

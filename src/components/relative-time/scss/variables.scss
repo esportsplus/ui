@@ -11,6 +11,11 @@
     --transition-timing-function: ease-out;
 
 
+    @include tokens.state(active hover) {
+        --font-weight: var(--font-weight-500);
+    }
+
+
     // Long enough to read as motion, short enough that a seconds counter never has two rolls overlapping; the exit
     // travels less than the entrance did, so it doesn't hold the eye. Under reduced motion, a plain crossfade.
     &-digit,
@@ -54,9 +59,5 @@
     // Brightens on focus as on hover, so the text reads as something with more to say.
     &:focus-visible {
         --color: var(--color-hover);
-    }
-
-    @include tokens.state(active hover) {
-        --font-weight: var(--font-weight-500);
     }
 }

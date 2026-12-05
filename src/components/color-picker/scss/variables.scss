@@ -46,25 +46,6 @@
         }
     }
 
-    &--compact &-pad {
-        --height: 184px;
-    }
-
-    &--compact &-recent {
-        --padding-vertical: var(--size-200);
-    }
-
-    &--compact &-thumb {
-        --size: 12px;
-    }
-
-
-    &-body,
-    &-channels {
-        --gap-horizontal: 12px;
-        --gap-vertical: 12px;
-    }
-
     // Qualified by the root so it wins over the reused range styles regardless of stylesheet order. A physical knob
     // stays white in both modes.
     & &-channel {
@@ -105,6 +86,25 @@
         --inset-vertical: var(--size-100);
         --right: var(--size-100);
         --size: calc(36px - var(--inset-vertical) * 2);
+    }
+
+    &--compact &-pad {
+        --height: 184px;
+    }
+
+
+    &--compact &-recent {
+        --padding-vertical: var(--size-200);
+    }
+
+    &--compact &-thumb {
+        --size: 12px;
+    }
+
+    &-body,
+    &-channels {
+        --gap-horizontal: 12px;
+        --gap-vertical: 12px;
     }
 
     &-fields {

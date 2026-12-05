@@ -29,6 +29,30 @@
     white-space: nowrap;
 
 
+    // Joined to the action before it: the shared edge squares off and the two overlap by a border's width, so their
+    // borders read as one divider.
+    &--action + &--action,
+    &--action + &--trigger {
+        border-end-start-radius: 0;
+        border-start-start-radius: 0;
+        margin-inline-start: calc(var(--border-width) * -1);
+    }
+
+    // Whichever is pointed at or focused draws over the edge it shares, so its border and outline show whole.
+    &--action,
+    &--trigger {
+        &:focus-visible,
+        &:hover {
+            z-index: 1;
+        }
+
+        &:focus-visible {
+            outline: var(--focus-width) solid var(--focus-color);
+            outline-offset: var(--focus-offset);
+        }
+    }
+
+
     &::after {
         @extend %layer-box-shadow;
     }
@@ -39,30 +63,6 @@
         transition:
             color var(--transition-duration) var(--transition-timing-function),
             opacity var(--transition-duration) var(--transition-timing-function);
-    }
-
-
-    // Whichever is pointed at or focused draws over the edge it shares, so its border and outline show whole.
-    &--action,
-    &--trigger {
-        &:focus-visible {
-            outline: var(--focus-width) solid var(--focus-color);
-            outline-offset: var(--focus-offset);
-        }
-
-        &:focus-visible,
-        &:hover {
-            z-index: 1;
-        }
-    }
-
-    // Joined to the action before it: the shared edge squares off and the two overlap by a border's width, so their
-    // borders read as one divider.
-    &--action + &--action,
-    &--action + &--trigger {
-        border-end-start-radius: 0;
-        border-start-start-radius: 0;
-        margin-inline-start: calc(var(--border-width) * -1);
     }
 
     &--action:has(+ #{&}--action, + #{&}--trigger) {
@@ -86,13 +86,6 @@
         }
     }
 
-    &--kbd,
-    &--tactile {
-        @include tokens.state(active pressed) {
-            translate: 0 1px;
-        }
-    }
-
     &--kbd {
         @extend %text-crop;
         font-family: inherit;
@@ -101,6 +94,13 @@
             @include tokens.state(active pressed) {
                 translate: none;
             }
+        }
+    }
+
+    &--kbd,
+    &--tactile {
+        @include tokens.state(active pressed) {
+            translate: 0 1px;
         }
     }
 
@@ -183,6 +183,12 @@
         }
 
 
+        // Drawn in strokes, with fills set per path, where the icon would fill the whole SVG.
+        .icon {
+            fill: none;
+            overflow: hidden;
+        }
+
         // A round-capped stroke stays rounded at every width; the shift pins its outer edge against the frame as it
         // thins from 3 units to 1, whole units that keep the closed line on the pixel grid at the default icon size.
         // Caps add the width to the 5-unit line, so the stretch restores what thinning takes to hold it 8 units tall.
@@ -195,12 +201,6 @@
             transition-property: scale, stroke-width, translate;
             transition-timing-function: var(--transition-timing-function);
             translate: calc((var(--open) - 1) * 1px);
-        }
-
-        // Drawn in strokes, with fills set per path, where the icon would fill the whole SVG.
-        .icon {
-            fill: none;
-            overflow: hidden;
         }
     }
 

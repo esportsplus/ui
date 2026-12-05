@@ -58,11 +58,6 @@
     }
 
 
-    &--e,
-    &--w {
-        --max-width: 320px;
-    }
-
     // Motion modifiers follow placement so they win when paired with an edge.
     &--alert {
         --backdrop: rgb(0 0 0 / 10%);
@@ -70,6 +65,11 @@
         --opacity: 0;
         --scale: 0.95;
         --translate: 0px;
+    }
+
+    &--e,
+    &--w {
+        --max-width: 320px;
     }
 
     &--fade {

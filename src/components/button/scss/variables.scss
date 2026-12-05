@@ -34,12 +34,6 @@
         }
     }
 
-    &--kbd,
-    &--tactile {
-        --box-shadow-active: none;
-        --box-shadow-pressed: none;
-    }
-
     // A hairline ring plus an inset bottom edge gives the keycap its depth; pressing drops the cap by that edge.
     &--kbd {
         @extend %background-surface;
@@ -59,6 +53,12 @@
         @include tokens.state(active pressed) {
             --transition-duration: 0s;
         }
+    }
+
+    &--kbd,
+    &--tactile {
+        --box-shadow-active: none;
+        --box-shadow-pressed: none;
     }
 
     &--morph {
@@ -261,13 +261,13 @@
 }
 
 
+// Actions and their trigger sit flush, sharing an edge.
+.group:has(> .button--action, > .button--trigger) {
+    --gap-horizontal: 0px;
+}
+
 // Segment buttons sit joined in whatever group holds them, rather than at the group's own spacing.
 .group:has(> .button--group) {
     --gap-horizontal: var(--size-50);
     --gap-vertical: var(--size-50);
-}
-
-// Actions and their trigger sit flush, sharing an edge.
-.group:has(> .button--action, > .button--trigger) {
-    --gap-horizontal: 0px;
 }

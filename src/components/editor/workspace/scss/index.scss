@@ -24,6 +24,28 @@
     width: 100%;
 
 
+    &-confirm,
+    &-keybindings {
+        &-button {
+            &:focus-visible {
+                outline: var(--focus-width) solid var(--focus-color);
+                outline-offset: var(--border-width-400);
+            }
+        }
+
+        &-title {
+            font-size: var(--font-size-400);
+            margin: 0;
+        }
+
+
+        // Background and shadow come from the card's surface.
+        &.card {
+            color: var(--color);
+            font-size: var(--font-size-300);
+        }
+    }
+
     &-actions {
         align-items: center;
         display: flex;
@@ -45,28 +67,6 @@
     &-breadcrumb.breadcrumb {
         flex: 1;
         min-width: 0;
-    }
-
-    &-confirm,
-    &-keybindings {
-        &-button {
-            &:focus-visible {
-                outline: var(--focus-width) solid var(--focus-color);
-                outline-offset: var(--border-width-400);
-            }
-        }
-
-        &-title {
-            font-size: var(--font-size-400);
-            margin: 0;
-        }
-
-
-        // Background and shadow come from the card's surface.
-        &.card {
-            color: var(--color);
-            font-size: var(--font-size-300);
-        }
     }
 
     &-confirm {

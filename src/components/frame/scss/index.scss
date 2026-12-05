@@ -5,6 +5,11 @@
 // active frame's, usually set once on the parent. Without a modifier frames switch instantly; the modifiers move them,
 // stacked in one grid cell so the tallest sets the height, and the parent clips whatever sits outside it.
 .frame {
+    // Each frame sits its distance from the active one away, so the frames move together like one track.
+    &--scroll {
+        translate: 0 calc(var(--distance) * (100% + var(--gap-vertical)));
+    }
+
     &--scroll,
     &--slide {
         transition: translate var(--transition-duration) var(--transition-timing-function);
@@ -29,11 +34,6 @@
         @include tokens.state(inactive) {
             pointer-events: none;
         }
-    }
-
-    // Each frame sits its distance from the active one away, so the frames move together like one track.
-    &--scroll {
-        translate: 0 calc(var(--distance) * (100% + var(--gap-vertical)));
     }
 
     &--slide {
@@ -71,10 +71,6 @@
     }
 
 
-    &:not(&--scroll, &--slide, &--swap):not(.--active) {
-        display: none;
-    }
-
     // A '--scrollbar' thumb would ride along with its frame, so it clears while the frame moves: always on inactive
     // frames, and on the incoming frame while the caller marks it 'frame--moving'. Only the thumb clears, so the gutter
     // holds and nothing reflows as it returns.
@@ -91,6 +87,10 @@
                 scrollbar-color: transparent transparent;
             }
         }
+    }
+
+    &:not(&--scroll, &--slide, &--swap):not(.--active) {
+        display: none;
     }
 }
 

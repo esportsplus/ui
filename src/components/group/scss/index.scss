@@ -140,6 +140,10 @@
             z-index: 1;
         }
 
+        & > .group-item--overlay ~ :not(.group-item--overlay) {
+            padding-inline-start: calc(var(--padding-vertical, 0px) + var(--start-inset) + var(--start-width) - var(--border-width, 0px));
+        }
+
         // An icon is decoration, so a press on it lands on the control under it; other items keep their own.
         & > .group-item--overlay.icon {
             pointer-events: none;
@@ -147,10 +151,6 @@
 
         & > .group-item--overlay:has(~ :not(.group-item--overlay)) {
             inset-inline-start: var(--start-inset);
-        }
-
-        & > .group-item--overlay ~ :not(.group-item--overlay) {
-            padding-inline-start: calc(var(--padding-vertical, 0px) + var(--start-inset) + var(--start-width) - var(--border-width, 0px));
         }
 
         & > :not(.group-item--overlay) ~ .group-item--overlay {

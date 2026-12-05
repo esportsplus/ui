@@ -9,12 +9,6 @@
     rotate: var(--rotate);
     width: var(--width);
 
-    // At zero specificity, so a stroked icon's 'fill: none' wins regardless of stylesheet order.
-    :where(&) {
-        fill: currentColor;
-    }
-
-
     // Eases between turns of '--rotate', so a chevron can follow its control's state.
     &--rotate {
         transition: rotate var(--transition-duration) var(--transition-timing-function);
@@ -23,5 +17,11 @@
         @media (prefers-reduced-motion: reduce) {
             transition: none;
         }
+    }
+
+
+    // At zero specificity, so a stroked icon's 'fill: none' wins regardless of stylesheet order.
+    :where(&) {
+        fill: currentColor;
     }
 }

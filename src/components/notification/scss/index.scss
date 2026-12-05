@@ -23,6 +23,11 @@
     transition: scale var(--transition-duration) var(--transition-timing-function);
 
 
+    @include tokens.state(active) {
+        scale: 1;
+    }
+
+
     &--dot {
         min-width: 0;
         width: var(--size);
@@ -120,10 +125,5 @@
             height: 0;
             visibility: hidden;
         }
-    }
-
-
-    @include tokens.state(active) {
-        scale: 1;
     }
 }

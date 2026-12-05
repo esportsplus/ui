@@ -43,6 +43,31 @@
     }
 
 
+    &-confirm-button,
+    &-keybindings-button {
+        --background-default: var(--surface-background-default);
+        --background-hover: var(--control-active-background);
+        --border-radius: var(--border-radius-300);
+        --color-default: var(--color);
+
+
+        &--primary {
+            --background-default: var(--accent);
+            --background-hover: var(--color-accent-500);
+            --color-default: var(--accent-color);
+        }
+    }
+
+    &-merge-cancel,
+    &-retry {
+        --background-default: transparent;
+        --background-hover: var(--control-active-background);
+        --border-radius: var(--border-radius-300);
+        --color-default: var(--color);
+        --padding-horizontal: var(--size-300);
+        --padding-vertical: var(--spacing-tight);
+    }
+
     &-actions {
         --gap-horizontal: var(--spacing-tight);
         --gap-vertical: var(--spacing-tight);
@@ -112,21 +137,6 @@
         }
     }
 
-    &-confirm-button,
-    &-keybindings-button {
-        --background-default: var(--surface-background-default);
-        --background-hover: var(--control-active-background);
-        --border-radius: var(--border-radius-300);
-        --color-default: var(--color);
-
-
-        &--primary {
-            --background-default: var(--accent);
-            --background-hover: var(--color-accent-500);
-            --color-default: var(--accent-color);
-        }
-    }
-
     &-control {
         @extend %color-text;
         --background-active: var(--control-active-background);
@@ -172,16 +182,16 @@
         --row-height: 42px;
 
 
-        &-button {
-            --padding-horizontal: var(--size-300);
-            --padding-vertical: var(--spacing-tight);
-        }
-
         &-conflict,
         &-header,
         &-keys {
             --gap-horizontal: var(--spacing);
             --gap-vertical: var(--spacing);
+        }
+
+        &-button {
+            --padding-horizontal: var(--size-300);
+            --padding-vertical: var(--spacing-tight);
         }
 
         &-empty {
@@ -227,16 +237,6 @@
     &-merge-bar {
         --gap-horizontal: var(--spacing);
         --gap-vertical: var(--spacing);
-        --padding-horizontal: var(--size-300);
-        --padding-vertical: var(--spacing-tight);
-    }
-
-    &-merge-cancel,
-    &-retry {
-        --background-default: transparent;
-        --background-hover: var(--control-active-background);
-        --border-radius: var(--border-radius-300);
-        --color-default: var(--color);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--spacing-tight);
     }

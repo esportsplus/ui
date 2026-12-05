@@ -17,6 +17,20 @@
         transition-property: opacity;
     }
 
+    @include tokens.state(active) {
+        filter: none;
+        opacity: 1;
+    }
+
+    @include tokens.state(inactive) {
+        height: 0;
+    }
+
+
+    &-live,
+    &-text {
+        @extend %flex-vertical;
+    }
 
     // A legend, not a control, so it takes no hover or press.
     &-key {
@@ -39,22 +53,7 @@
         }
     }
 
-    &-live,
-    &-text {
-        @extend %flex-vertical;
-    }
-
     &-live {
         @extend %hidden-visually;
-    }
-
-
-    @include tokens.state(active) {
-        filter: none;
-        opacity: 1;
-    }
-
-    @include tokens.state(inactive) {
-        height: 0;
     }
 }

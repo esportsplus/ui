@@ -6,6 +6,11 @@
 @use 'css-utilities/font/geist';
 @use 'css-utilities/surface';
 
+// A compact field's overlay icon shrinks with it. Qualified past the group's own overlay icon size.
+.group:has(> .group-item--overlay):has(> .input--compact) > .group-item--overlay.icon {
+    --size: var(--size-400);
+}
+
 .input {
     @extend %background-state, %border-state, %box-shadow-surface, %box-shadow-state, %color-state;
     --font-size: var(--font-size-400);
@@ -13,16 +18,6 @@
     --padding-vertical: var(--size-200);
     --size: var(--size-400);
 
-
-    // Wraps and scrolls as a textarea does, resized by hand only in height, since its width is the layout's. Out of
-    // alphabetical order and first on purpose: '--autoresize' and '--measure' only ever refine it, so they have to come
-    // after it to replace its overflow, resize and white space.
-    &--textarea {
-        --padding-vertical: var(--size-300);
-        --resize: vertical;
-        --scrollbar-overflow: auto;
-        --white-space: pre-wrap;
-    }
 
     // Its height is the text's, so it can't be dragged.
     &--autoresize {
@@ -96,6 +91,16 @@
         }
     }
 
+    // Wraps and scrolls as a textarea does, resized by hand only in height, since its width is the layout's. Out of
+    // alphabetical order and first on purpose: '--autoresize' and '--measure' only ever refine it, so they have to come
+    // after it to replace its overflow, resize and white space.
+    &--textarea {
+        --padding-vertical: var(--size-300);
+        --resize: vertical;
+        --scrollbar-overflow: auto;
+        --white-space: pre-wrap;
+    }
+
     // Read by the field, and by a group floating items over it, which sinks in its place; held still under reduced motion.
     @at-root #{&}--tactile,
         .group:has(> .group-item--overlay):has(> #{&}--tactile) {
@@ -157,6 +162,17 @@
             --text-align: right;
         }
 
+        @include tokens.state(active) {
+            &:has(> .input-scrub-field.input--border) .input-scrub-needle {
+                --opacity: 1;
+            }
+
+            .input-scrub-tape {
+                --opacity: var(--opacity-active);
+                --transition-duration: 150ms;
+            }
+        }
+
         // A square for one letter, growing with longer text so a word keeps the space a single letter has on each side.
         // An icon fills the square on its own.
         &-label {
@@ -208,17 +224,6 @@
         // The letter or icon scrubs too, so it lights the tape as the tape's own hover does.
         &:has(> #{&}-label:hover) > #{&}-tape {
             --opacity: var(--opacity-hover);
-        }
-
-        @include tokens.state(active) {
-            &:has(> .input-scrub-field.input--border) .input-scrub-needle {
-                --opacity: 1;
-            }
-
-            .input-scrub-tape {
-                --opacity: var(--opacity-active);
-                --transition-duration: 150ms;
-            }
         }
     }
 
@@ -278,27 +283,6 @@
                 --shake-opacity: 0.4;
             }
 
-            // A card, until an armed chip fills with ink and drops its shadow.
-            &-body {
-                --border-radius: var(--border-radius-300);
-            }
-
-            // Its hit area grows to 32px without growing the icon; its colors are the button's, or its variant's.
-            // Chained through '.button' so it wins over the button's own spacing regardless of stylesheet order.
-            &-button.button {
-                --border-radius: var(--border-radius-300);
-                --padding-horizontal: 0px;
-                --padding-vertical: 0px;
-                --reach: calc(var(--size-100) * -1);
-                --size: 24px;
-            }
-
-            // Chained through '.icon' so it wins over the icon's own size and color regardless of stylesheet order.
-            &-icon.icon {
-                --color: currentColor;
-                --size: 14px;
-            }
-
             // An armed chip inverts, and its remove button follows it onto the dark surface, whatever its variant.
             @include tokens.state(active) {
                 --color: var(--color-surface);
@@ -319,6 +303,27 @@
                     --color-hover: var(--color-surface);
                     --color-pressed: var(--color-surface);
                 }
+            }
+
+            // A card, until an armed chip fills with ink and drops its shadow.
+            &-body {
+                --border-radius: var(--border-radius-300);
+            }
+
+            // Its hit area grows to 32px without growing the icon; its colors are the button's, or its variant's.
+            // Chained through '.button' so it wins over the button's own spacing regardless of stylesheet order.
+            &-button.button {
+                --border-radius: var(--border-radius-300);
+                --padding-horizontal: 0px;
+                --padding-vertical: 0px;
+                --reach: calc(var(--size-100) * -1);
+                --size: 24px;
+            }
+
+            // Chained through '.icon' so it wins over the icon's own size and color regardless of stylesheet order.
+            &-icon.icon {
+                --color: currentColor;
+                --size: 14px;
             }
         }
 
@@ -363,9 +368,4 @@
         --color-default: var(--color-red-400);
         --outline-width: max(0px, calc(var(--border-width-500) - var(--border-width)));
     }
-}
-
-// A compact field's overlay icon shrinks with it. Qualified past the group's own overlay icon size.
-.group:has(> .group-item--overlay):has(> .input--compact) > .group-item--overlay.icon {
-    --size: var(--size-400);
 }

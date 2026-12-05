@@ -10,6 +10,34 @@
     z-index: 0;
 
 
+    @include tokens.state(active) {
+        // Cone from the pointer to the tooltip, computed by 'tooltip.onhover'; other tooltips never set the variables,
+        // so the pseudo-element stays empty. clip-path also clips hit-testing, so only the cone keeps it open. Lowest
+        // layer so it never intercepts clicks meant for the tooltip, including morph (-2).
+        &::before {
+            background: var(--safe-color);
+            clip-path: var(--safe-area);
+            content: '';
+            height: var(--safe-height);
+            left: var(--safe-left);
+            position: absolute;
+            top: var(--safe-top);
+            width: var(--safe-width);
+            z-index: -3;
+        }
+
+        // Flips the arrow only while its own tooltip is active.
+        :not(.tooltip) .tooltip-arrow,
+        > .tooltip-arrow {
+            scale: -1 1;
+        }
+    }
+
+    @include tokens.state(active hover) {
+        z-index: 9;
+    }
+
+
     &--context,
     &--menu {
         cursor: inherit;
@@ -61,14 +89,14 @@
                 clip-path: inset(calc(var(--expand-bleed) * -1) round calc(var(--border-radius) + var(--expand-bleed)));
                 opacity: 1;
 
-                &::before {
-                    border-radius: var(--border-radius);
-                    inset: 0;
-                }
-
                 // The reveal is finished; child panels can now extend beyond the root.
                 &.tooltip-menu-panel--settled {
                     clip-path: none;
+                }
+
+                &::before {
+                    border-radius: var(--border-radius);
+                    inset: 0;
                 }
 
                 > .tooltip-menu-scroller > :not(.highlight) {
@@ -110,11 +138,6 @@
     }
 
 
-    &-arrow {
-        margin-inline: var(--margin-horizontal);
-        rotate: var(--rotate);
-    }
-
     &-content,
     &-message {
         background: var(--background);
@@ -138,13 +161,6 @@
         $not-active: '#{tokens.state(inactive, ".tooltip")} > &, #{tokens.state(inactive, ".tooltip")} :not(.tooltip) > &';
 
 
-        // A warm handoff between delayed tooltips ('delay') swaps straight in. Single-class specificity and ahead of
-        // the '--morph' variant, so it keeps its own motion.
-        &:where(.tooltip.tooltip--instant > *, .tooltip.tooltip--instant :not(.tooltip) > *) {
-            transition: none;
-        }
-
-
         // Covers the trigger and grows out of it toward the corner with room: 'morph()' seeds the trigger's box as the
         // clip, which springs out to the content's own box as it fades in, and closes back onto the trigger.
         &--expand {
@@ -158,6 +174,7 @@
                 clip-path: inset(calc(var(--expand-bleed) * -1) round calc(var(--border-radius) + var(--expand-bleed)));
             }
         }
+
 
         // Grows out of the trigger: 'morph()' seeds the trigger's box as clip-path insets, then the clip springs out
         // to the tooltip's own box. Content never moves; the shape reveals it.
@@ -215,7 +232,6 @@
             }
         }
 
-
         // Placed by 'tooltip.onclick' and 'tooltip.onhover' as it opens: beside the trigger on the side with room, or
         // over it with '--expand', sized as measured and capped to the room it has. It travels out from the trigger
         // and scales from it. Content they don't open places itself.
@@ -236,6 +252,7 @@
             }
         }
 
+
         // Scrolls past the room it was capped to. A morph keeps its overflow visible for the shape to reach back to the
         // trigger.
         &.--placed:not(.tooltip-content--morph, .tooltip-message--morph) {
@@ -253,12 +270,10 @@
             display: none !important;
         }
 
-        // Lifted content's cone from the pointer, see '.tooltip::before': its backdrop spans the viewport, clipped to the
-        // cone 'tooltip.onhover' writes, and empty until it does. Hovering it counts as hovering the content, which sits
-        // inside the trigger, so the pointer crosses to the tooltip without closing it.
-        &[popover]::backdrop {
-            background: var(--safe-color);
-            clip-path: var(--safe-area, inset(50%));
+        // A warm handoff between delayed tooltips ('delay') swaps straight in. Single-class specificity and ahead of
+        // the '--morph' variant, so it keeps its own motion.
+        &:where(.tooltip.tooltip--instant > *, .tooltip.tooltip--instant :not(.tooltip) > *) {
+            transition: none;
         }
 
         // Lifted into the top layer, out of reach of any clipping or transformed ancestor: placed from its trigger's
@@ -274,6 +289,14 @@
             top: calc(var(--anchor-y, 0px) + var(--place-y));
         }
 
+        // Lifted content's cone from the pointer, see '.tooltip::before': its backdrop spans the viewport, clipped to the
+        // cone 'tooltip.onhover' writes, and empty until it does. Hovering it counts as hovering the content, which sits
+        // inside the trigger, so the pointer crosses to the tooltip without closing it.
+        &[popover]::backdrop {
+            background: var(--safe-color);
+            clip-path: var(--safe-area, inset(50%));
+        }
+
         #{$active} {
             opacity: 1;
             scale: 1;
@@ -286,6 +309,11 @@
         }
     }
 
+    &-arrow {
+        margin-inline: var(--margin-horizontal);
+        rotate: var(--rotate);
+    }
+
     // The dotted underline says the label explains itself.
     &-hint {
         color: var(--color-default);
@@ -294,11 +322,6 @@
         text-decoration: underline var(--underline-style);
         text-underline-offset: var(--underline-offset);
         transition: color var(--transition-duration) var(--transition-timing-function);
-
-        &:focus-visible {
-            border-radius: var(--focus-radius);
-            outline: var(--focus-width) solid var(--focus-color);
-        }
 
         &:focus-visible,
         &:hover {
@@ -312,11 +335,42 @@
             padding: var(--padding-vertical) var(--padding-horizontal);
             text-decoration: none;
         }
+
+        &:focus-visible {
+            border-radius: var(--focus-radius);
+            outline: var(--focus-width) solid var(--focus-color);
+        }
     }
 
 
 
     &-menu {
+        &-header,
+        &-item {
+            align-items: center;
+            border-radius: var(--border-radius);
+            display: flex;
+            gap: var(--gap-vertical) var(--gap-horizontal);
+            min-height: var(--height);
+            padding-inline: var(--padding-horizontal);
+        }
+
+        &-label,
+        &-title {
+            @extend %text-truncate;
+            flex: 1;
+            min-width: 0;
+        }
+
+        // Trimmed to the capitals so centring lines them up with the row's icon whatever the font's line box; the
+        // padding gives the line's height back evenly, keeping the row's height and room for the truncation's clip.
+        &-label,
+        &-title-bold,
+        &-title-regular {
+            padding-block: calc((1lh - 1cap) / 2);
+            text-box: trim-both cap alphabetic;
+        }
+
         // The path is a quarter of the box wide on either side of its centre, which it turns about, so the box's
         // empty sides are taken back out of the row.
         &-chevron.icon {
@@ -332,16 +386,6 @@
         // An item's 'hidden' takes its whole row out; the item's own 'display' would outrank the attribute.
         &-entry:has(> [hidden]) {
             display: none;
-        }
-
-        &-header,
-        &-item {
-            align-items: center;
-            border-radius: var(--border-radius);
-            display: flex;
-            gap: var(--gap-vertical) var(--gap-horizontal);
-            min-height: var(--height);
-            padding-inline: var(--padding-horizontal);
         }
 
         // Clear of the panel's edges as the rows are, the scroller's padding insetting those.
@@ -361,6 +405,12 @@
             flex-shrink: 0;
         }
 
+        // An inline menu's root panel, laid out where the menu sits rather than placed beside a trigger. Its submenus
+        // still cover it from the row that opened them.
+        &-inline.tooltip > .tooltip-menu-panel {
+            position: relative;
+        }
+
         &-item {
             appearance: none;
             background: var(--background);
@@ -375,48 +425,17 @@
             width: 100%;
 
 
-            // Doubled so it outranks a class paired onto the item, such as '.link'.
-            &.tooltip-menu-item--danger {
-                color: var(--color-danger);
-            }
-
-
             &:disabled,
             &[aria-disabled='true'] {
                 color: var(--color-disabled);
                 cursor: not-allowed;
             }
-        }
 
-        &-label,
-        &-title {
-            @extend %text-truncate;
-            flex: 1;
-            min-width: 0;
-        }
 
-        // Trimmed to the capitals so centring lines them up with the row's icon whatever the font's line box; the
-        // padding gives the line's height back evenly, keeping the row's height and room for the truncation's clip.
-        &-label,
-        &-title-bold,
-        &-title-regular {
-            padding-block: calc((1lh - 1cap) / 2);
-            text-box: trim-both cap alphabetic;
-        }
-
-        // A text item: a block of prose among the rows, wrapping rather than cut to one line, padded as far above and
-        // below as at its sides, with its first line's capitals and last line's baseline trimmed so the padding alone
-        // spaces it.
-        &-text {
-            overflow-wrap: anywhere;
-            padding: var(--padding-horizontal);
-            text-box: trim-both cap alphabetic;
-        }
-
-        // An inline menu's root panel, laid out where the menu sits rather than placed beside a trigger. Its submenus
-        // still cover it from the row that opened them.
-        &-inline.tooltip > .tooltip-menu-panel {
-            position: relative;
+            // Doubled so it outranks a class paired onto the item, such as '.link'.
+            &.tooltip-menu-item--danger {
+                color: var(--color-danger);
+            }
         }
 
         // The root panel's popover, so an open menu stands above every stacking context around it. Laid over the
@@ -448,6 +467,12 @@
             width: var(--width);
 
 
+            &--covered::after {
+                cursor: pointer;
+                opacity: 1;
+                pointer-events: auto;
+            }
+
             // Scrim over parent panels while a child is open; it also takes clicks meant to pop back here.
             &::after {
                 @extend %layer;
@@ -457,6 +482,7 @@
                 transition: opacity var(--open-duration) var(--open-timing-function);
                 z-index: 1;
             }
+
 
             // Sub-panels cover their parent, above its scrim, from the row that opened them ('tooltip.menu' writes
             // '--lift' when it has to rise to stay on screen). They start clipped to that row, so the row reads as the
@@ -497,13 +523,6 @@
                         clip-path: none;
                     }
                 }
-            }
-
-
-            &--covered::after {
-                cursor: pointer;
-                opacity: 1;
-                pointer-events: auto;
             }
         }
 
@@ -564,6 +583,15 @@
             }
         }
 
+        // A text item: a block of prose among the rows, wrapping rather than cut to one line, padded as far above and
+        // below as at its sides, with its first line's capitals and last line's baseline trimmed so the padding alone
+        // spaces it.
+        &-text {
+            overflow-wrap: anywhere;
+            padding: var(--padding-horizontal);
+            text-box: trim-both cap alphabetic;
+        }
+
         // Regular and bold copies of the title are stacked; crossfading them morphs the weight without reflowing the
         // label.
         &-title {
@@ -588,11 +616,6 @@
             }
         }
 
-        // A context menu's trigger is the region it opens over, which keeps its own cursor.
-        &-trigger:is(button) {
-            cursor: pointer;
-        }
-
         // Held for its menu on touch screens, where a long-press would otherwise select text or raise the system's own
         // callout under the finger.
         &-trigger--context {
@@ -602,6 +625,11 @@
                 -webkit-user-select: none;
                 user-select: none;
             }
+        }
+
+        // A context menu's trigger is the region it opens over, which keeps its own cursor.
+        &-trigger:is(button) {
+            cursor: pointer;
         }
     }
 
@@ -726,33 +754,6 @@
         content: '';
         display: block;
         z-index: -1;
-    }
-
-    @include tokens.state(active) {
-        // Cone from the pointer to the tooltip, computed by 'tooltip.onhover'; other tooltips never set the variables,
-        // so the pseudo-element stays empty. clip-path also clips hit-testing, so only the cone keeps it open. Lowest
-        // layer so it never intercepts clicks meant for the tooltip, including morph (-2).
-        &::before {
-            background: var(--safe-color);
-            clip-path: var(--safe-area);
-            content: '';
-            height: var(--safe-height);
-            left: var(--safe-left);
-            position: absolute;
-            top: var(--safe-top);
-            width: var(--safe-width);
-            z-index: -3;
-        }
-
-        // Flips the arrow only while its own tooltip is active.
-        :not(.tooltip) .tooltip-arrow,
-        > .tooltip-arrow {
-            scale: -1 1;
-        }
-    }
-
-    @include tokens.state(active hover) {
-        z-index: 9;
     }
 }
 

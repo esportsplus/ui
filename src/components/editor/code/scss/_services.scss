@@ -5,6 +5,19 @@
 // Language services. The completion list and hover card are popovers in the top layer, clear of the editor's
 // clipping, placed against anchors that scroll with the text; squiggles are marks on the rendered rows.
 .code-editor {
+    &-completions,
+    &-hover {
+        @extend %reset-popover;
+        background: var(--surface-background-default);
+        border: var(--border-width) solid var(--border-color);
+        border-radius: var(--border-radius);
+        box-shadow: var(--surface-shadow-default);
+        box-sizing: border-box;
+        color: var(--color);
+        font-family: var(--font-family);
+        font-size: var(--font-size);
+    }
+
     &-anchor {
         pointer-events: none;
         position: absolute;
@@ -41,19 +54,6 @@
             flex: none;
             max-width: 100%;
         }
-    }
-
-    &-completions,
-    &-hover {
-        @extend %reset-popover;
-        background: var(--surface-background-default);
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--border-radius);
-        box-shadow: var(--surface-shadow-default);
-        box-sizing: border-box;
-        color: var(--color);
-        font-family: var(--font-family);
-        font-size: var(--font-size);
     }
 
     &-completions {

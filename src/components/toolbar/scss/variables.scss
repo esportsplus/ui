@@ -215,8 +215,8 @@
         // measured, this until then, or without a search. '--toolbar-rail-max-height' is shared with the apps beside it.
         &--alphabetical {
             --toolbar-drawer-inset: var(--size-300);
-            --toolbar-rail-max-height: min(calc(27 * var(--toolbar-rail-letter-height)), 60vh);
             --toolbar-rail-letter-height: 16px;
+            --toolbar-rail-max-height: min(calc(27 * var(--toolbar-rail-letter-height)), 60vh);
         }
 
         // How far a tile sits in from its column's edge, which the headings line up with.
@@ -230,15 +230,6 @@
         }
 
 
-        &-apps {
-            --column-width: 80px;
-            --gap-horizontal: var(--size-200);
-            --gap-vertical: var(--size-200);
-            --padding-horizontal: var(--size-300);
-            --padding-vertical: var(--size-300);
-            --tile-size: 48px;
-        }
-
         // Come in once the bar has opened enough to hold them.
         &-body,
         &-footer {
@@ -249,6 +240,15 @@
             @media (prefers-reduced-motion: reduce) {
                 --enter-delay: 0s;
             }
+        }
+
+        &-apps {
+            --column-width: 80px;
+            --gap-horizontal: var(--size-200);
+            --gap-vertical: var(--size-200);
+            --padding-horizontal: var(--size-300);
+            --padding-vertical: var(--size-300);
+            --tile-size: 48px;
         }
 
         // A level above the bar framing it, so it reads lighter in dark mode while the footer stays on the frame. Its
@@ -515,6 +515,12 @@
                 --opacity: 0.35;
             }
 
+            &.--active {
+                --color: var(--color-text-500);
+                --opacity: 1;
+                --scale: var(--scale-peak);
+            }
+
             &:has(+ .toolbar-rail-letter + .toolbar-rail-letter.--active),
             &.--active + .toolbar-rail-letter + & {
                 --color: var(--color-text-400);
@@ -525,12 +531,6 @@
             &.--active + & {
                 --color: var(--color-text-400);
                 --scale: var(--scale-near);
-            }
-
-            &.--active {
-                --color: var(--color-text-500);
-                --opacity: 1;
-                --scale: var(--scale-peak);
             }
 
             // The swell is motion, so it stays still; the colors still follow the pointer.

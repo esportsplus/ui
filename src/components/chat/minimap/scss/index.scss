@@ -23,6 +23,24 @@
     }
 
 
+    &-item,
+    &-nav {
+        @extend %reset-button;
+        align-items: center;
+        display: flex;
+        height: var(--height);
+        outline: none;
+        padding-inline: var(--padding-horizontal);
+        width: var(--width);
+
+
+        &:focus-visible {
+            border-radius: var(--border-radius);
+            outline: var(--focus-width) solid var(--focus-color);
+            outline-offset: var(--focus-offset);
+        }
+    }
+
     &-card {
         display: flex;
         flex-direction: column;
@@ -44,24 +62,6 @@
 
     &-hidden {
         @extend %hidden-visually;
-    }
-
-    &-item,
-    &-nav {
-        @extend %reset-button;
-        align-items: center;
-        display: flex;
-        height: var(--height);
-        outline: none;
-        padding-inline: var(--padding-horizontal);
-        width: var(--width);
-
-
-        &:focus-visible {
-            border-radius: var(--border-radius);
-            outline: var(--focus-width) solid var(--focus-color);
-            outline-offset: var(--focus-offset);
-        }
     }
 
     &-item {

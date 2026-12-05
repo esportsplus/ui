@@ -10,6 +10,11 @@
     --transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 
 
+    &--blue,
+    &-legend--blue {
+        --level-color: var(--color-blue-400);
+    }
+
     // The legend renders on its own too, so it carries what its swatches and labels read.
     &,
     &-legend {
@@ -23,11 +28,6 @@
         --level-3: color-mix(in oklab, var(--level-color) 70%, transparent);
         --level-4: var(--level-color);
         --level-color: var(--color-primary-500);
-    }
-
-    &--blue,
-    &-legend--blue {
-        --level-color: var(--color-blue-400);
     }
 
 

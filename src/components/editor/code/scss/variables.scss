@@ -122,6 +122,16 @@
     }
 
 
+    &-find,
+    &-goto {
+        @extend %surface-lower;
+        --font-size: var(--font-size-300);
+        --gap-horizontal: var(--size-200);
+        --gap-vertical: var(--size-200);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
+    }
+
     &-change {
         --wedge: 4px;
         --width: 3px;
@@ -156,16 +166,6 @@
 
     &-diagnostic {
         --offset: var(--size-50);
-    }
-
-    &-find,
-    &-goto {
-        @extend %surface-lower;
-        --font-size: var(--font-size-300);
-        --gap-horizontal: var(--size-200);
-        --gap-vertical: var(--size-200);
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-200);
     }
 
     &-find-button {

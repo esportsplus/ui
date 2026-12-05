@@ -10,15 +10,6 @@
     gap: var(--size-500);
     padding-top: 80px;
 
-    // Room beside the bar for the drawer to open into.
-    &--e,
-    &--w {
-        flex-direction: row;
-        height: 480px;
-        padding-top: 0;
-        width: 100%;
-    }
-
     // Held to the bottom, as a dock on a screen's bottom edge is, so it grows upward into the drawer.
     &--drawer {
         height: 540px;
@@ -29,6 +20,15 @@
         &.toolbar-demo--alphabetical {
             height: 660px;
         }
+    }
+
+    // Room beside the bar for the drawer to open into.
+    &--e,
+    &--w {
+        flex-direction: row;
+        height: 480px;
+        padding-top: 0;
+        width: 100%;
     }
 
     &--narrow {

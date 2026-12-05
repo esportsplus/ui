@@ -29,15 +29,15 @@
         position: static;
     }
 
+    &--float &-track {
+        border-radius: var(--border-radius);
+        overflow: hidden;
+    }
+
     &--float &-track,
     &--float &-zones {
         grid-area: 1 / 1;
         position: relative;
-    }
-
-    &--float &-track {
-        border-radius: var(--border-radius);
-        overflow: hidden;
     }
 
 

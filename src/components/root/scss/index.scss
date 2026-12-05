@@ -51,13 +51,6 @@ strong {
     font-weight: var(--font-weight);
 }
 
-body,
-html {
-    height: 100%;
-    overflow-x: hidden;
-    width: 100%;
-}
-
 body {
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
@@ -70,8 +63,11 @@ body {
     text-rendering: optimizeLegibility;
 }
 
+body,
 html {
-    font-size: 87.5%;
+    height: 100%;
+    overflow-x: hidden;
+    width: 100%;
 }
 
 h1,
@@ -87,6 +83,10 @@ h4 {
     position: relative;
     text-wrap: balance;
     width: 100%;
+}
+
+html {
+    font-size: 87.5%;
 }
 
 p {
@@ -114,16 +114,16 @@ section {
     width: var(--width);
 }
 
+sub {
+    bottom: var(--offset);
+}
+
 // Offset from the baseline rather than 'vertical-align', so the raised text never stretches its line box.
 sub,
 sup {
     font-size: var(--font-size);
     position: relative;
     vertical-align: baseline;
-}
-
-sub {
-    bottom: var(--offset);
 }
 
 sup {

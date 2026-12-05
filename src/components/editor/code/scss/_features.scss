@@ -13,15 +13,15 @@
         width: var(--width);
 
 
+        &--added {
+            background: var(--gutter-added-color);
+        }
+
         &--added,
         &--deleted,
         &--modified {
             cursor: pointer;
             pointer-events: auto;
-        }
-
-        &--added {
-            background: var(--gutter-added-color);
         }
 
         // A wedge on the boundary where lines went.
@@ -110,6 +110,11 @@
         right: calc(var(--minimap-offset) + var(--track-width, 0px));
 
 
+        @include tokens.state(active) {
+            display: flex;
+        }
+
+
         &-bar {
             align-items: center;
             background: var(--surface-background-default);
@@ -152,11 +157,6 @@
             flex: 1;
             min-width: 0;
         }
-
-
-        @include tokens.state(active) {
-            display: flex;
-        }
     }
 
     &-picker-anchor {
@@ -191,6 +191,11 @@
         z-index: 4;
 
 
+        @include tokens.state(active) {
+            display: flex;
+        }
+
+
         &-code {
             display: block;
             transition: none;
@@ -219,11 +224,6 @@
             flex: 1;
             min-width: 0;
             overflow: hidden;
-        }
-
-
-        @include tokens.state(active) {
-            display: flex;
         }
     }
 

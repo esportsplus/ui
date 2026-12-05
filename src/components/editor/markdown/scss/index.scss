@@ -390,24 +390,6 @@
         }
     }
 
-    // Placed over the selection through '--toolbar-x'/'--toolbar-y', in viewport coordinates, scaling out of it from
-    // '--toolbar-origin'. Visible overflow lets the block select's list hang outside the bar. Only the fade plays under
-    // reduced motion. Qualified so it wins over the reused tooltip styles regardless of stylesheet order.
-    &-toolbar.tooltip-content {
-        left: 0;
-        overflow: visible;
-        padding-block: var(--padding-vertical);
-        padding-inline: var(--padding-horizontal);
-        top: 0;
-        transform-origin: var(--toolbar-origin);
-        translate: var(--toolbar-x) var(--toolbar-y);
-
-
-        @media (prefers-reduced-motion: reduce) {
-            transition-property: opacity;
-        }
-    }
-
     // Shown afresh, it jumps to the selection rather than gliding from where it last was. Stays after the rule above,
     // whose reduced-motion 'transition-property' it has to override.
     &-toolbar--instant.tooltip-content {
@@ -456,6 +438,24 @@
         min-height: 0;
         outline: none;
         width: var(--width);
+    }
+
+    // Placed over the selection through '--toolbar-x'/'--toolbar-y', in viewport coordinates, scaling out of it from
+    // '--toolbar-origin'. Visible overflow lets the block select's list hang outside the bar. Only the fade plays under
+    // reduced motion. Qualified so it wins over the reused tooltip styles regardless of stylesheet order.
+    &-toolbar.tooltip-content {
+        left: 0;
+        overflow: visible;
+        padding-block: var(--padding-vertical);
+        padding-inline: var(--padding-horizontal);
+        top: 0;
+        transform-origin: var(--toolbar-origin);
+        translate: var(--toolbar-x) var(--toolbar-y);
+
+
+        @media (prefers-reduced-motion: reduce) {
+            transition-property: opacity;
+        }
     }
 
 

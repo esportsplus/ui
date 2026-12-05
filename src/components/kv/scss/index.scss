@@ -55,13 +55,13 @@
         outline: none;
         transition: color var(--transition-duration) var(--transition-timing-function);
 
-        &:focus-visible {
-            outline: var(--focus-width) solid var(--focus-color);
-        }
-
         &:focus-visible,
         &:hover {
             color: var(--color-hover);
+        }
+
+        &:focus-visible {
+            outline: var(--focus-width) solid var(--focus-color);
         }
     }
 

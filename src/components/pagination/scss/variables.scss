@@ -40,6 +40,20 @@
         }
     }
 
+    &-control,
+    &-page {
+        @extend %color-text;
+        --background-hover: var(--surface-background-hover);
+        --background-pressed: var(--surface-background-pressed);
+        --border-color-default: var(--surface-border-default);
+        --border-radius: var(--border-radius-400);
+        --border-width: var(--border-width-400);
+        --font-size: var(--font-size-400);
+        --font-weight: var(--font-weight-500);
+        --padding-vertical: 0px;
+        --size: 32px;
+    }
+
     &-caption {
         --color: var(--color-text-300);
         --font-size: var(--font-size-400);
@@ -91,6 +105,14 @@
             --box-shadow-width: var(--border-width-700);
         }
 
+        // Qualified by the card so it wins over the icon's own variables regardless of stylesheet order.
+        & &-arrow {
+            --offset: 0px;
+            --shift: 0px;
+            --size: var(--arrow-size);
+        }
+
+
         // Pressing sinks the card below where it rests, not just back to it. The shadow steps with the card's state;
         // keyboard focus lifts it as hover does. It holds still under reduced motion.
         &--tactile {
@@ -117,14 +139,6 @@
             }
         }
 
-
-        // Qualified by the card so it wins over the icon's own variables regardless of stylesheet order.
-        & &-arrow {
-            --offset: 0px;
-            --shift: 0px;
-            --size: var(--arrow-size);
-        }
-
         &-subtitle {
             --color: var(--color-text-300);
             --font-size: var(--font-size-400);
@@ -146,20 +160,6 @@
         &:hover &-arrow {
             --offset: calc(var(--shift) * var(--direction));
         }
-    }
-
-    &-control,
-    &-page {
-        @extend %color-text;
-        --background-hover: var(--surface-background-hover);
-        --background-pressed: var(--surface-background-pressed);
-        --border-color-default: var(--surface-border-default);
-        --border-radius: var(--border-radius-400);
-        --border-width: var(--border-width-400);
-        --font-size: var(--font-size-400);
-        --font-weight: var(--font-weight-500);
-        --padding-vertical: 0px;
-        --size: 32px;
     }
 
     // Buttons, so surfaces: their own level's background and shadow.

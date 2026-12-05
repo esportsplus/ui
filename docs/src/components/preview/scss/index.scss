@@ -7,6 +7,11 @@
     scroll-margin-top: var(--scroll-margin-vertical);
 
 
+    &-source[hidden],
+    &-stage[hidden] {
+        display: none;
+    }
+
     &-anchor {
         position: absolute;
         scroll-margin-top: var(--scroll-margin-vertical);
@@ -64,11 +69,6 @@
             padding-block: var(--padding-vertical);
             padding-inline: var(--padding-horizontal);
         }
-    }
-
-    &-source[hidden],
-    &-stage[hidden] {
-        display: none;
     }
 
     &-stage {

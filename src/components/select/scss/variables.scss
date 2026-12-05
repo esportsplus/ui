@@ -18,6 +18,11 @@
     --z-index: 0;
 
 
+    @include tokens.state(active hover) {
+        --z-index: 9;
+    }
+
+
     // Open is its active state, which thickens the edge inward, so the panel laid over it still covers it.
     &--border {
         --border-color-active: var(--border-color-default);
@@ -126,9 +131,9 @@
         // order. The check pops in once its option is chosen, and stays still under reduced motion.
         &-check.icon {
             --color: currentColor;
+            --stroke-width: 2.25;
             --swap-duration: 300ms;
             --swap-timing-function: linear(0, 0.058, 0.18, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.897, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
-            --stroke-width: 2.25;
         }
 
         &-chevron.icon {
@@ -214,11 +219,6 @@
             --padding-start: var(--size-300);
             --padding-vertical: var(--size-200);
         }
-    }
-
-
-    @include tokens.state(active hover) {
-        --z-index: 9;
     }
 
     // Disabled, it holds its resting look under the pointer and pressed.

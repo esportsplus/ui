@@ -11,6 +11,9 @@
         transition: none;
     }
 
+    @include tokens.state(active) {
+        grid-template-rows: 1fr;
+    }
 
     // Qualified to outrank the '.overlay' it pairs with.
     &-content.overlay {
@@ -30,10 +33,5 @@
         &.overlay--dragging {
             transition: none;
         }
-    }
-
-
-    @include tokens.state(active) {
-        grid-template-rows: 1fr;
     }
 }

@@ -36,11 +36,6 @@
     }
 
 
-    // A shell inside another lines its tabs up with the outer one's, and takes whatever inset the app gives that.
-    .shell & {
-        --inset: inherit;
-    }
-
     &--left-open {
         --left: var(--left-width);
     }
@@ -55,6 +50,26 @@
         --right-claim: clamp(var(--sidebar-min-width), var(--right-size, var(--space)), var(--sidebar-max-width));
     }
 
+    &-dock-target,
+    &-edge,
+    &-group--picked {
+        --background: var(--drop-background);
+        --ring-color: var(--drop-ring);
+        --ring-width: var(--border-width-500);
+    }
+
+
+    &-edge,
+    &-expand {
+        --z-index: 2;
+    }
+
+    &-action.button {
+        --background-active: var(--surface-background-active);
+        --background-hover: var(--surface-background-hover);
+        --background-pressed: var(--surface-background-pressed);
+        --size: 28px;
+    }
 
     // Both are buttons, whose own state variables sit at the same weight and are emitted again by every component that
     // pulls the button in, so a later copy would reset them. Chained through '.button' so these win regardless of
@@ -66,13 +81,6 @@
         --border-radius: var(--border-radius-300);
         --padding-horizontal: 0px;
         --padding-vertical: 0px;
-    }
-
-    &-action.button {
-        --background-active: var(--surface-background-active);
-        --background-hover: var(--surface-background-hover);
-        --background-pressed: var(--surface-background-pressed);
-        --size: 28px;
     }
 
     // Lit by the tab strip's highlight, as the tabs are, so it stays transparent itself; the strip's active layer stays
@@ -93,23 +101,10 @@
         --z-index: 3;
     }
 
-    &-dock-target,
-    &-edge,
-    &-group--picked {
-        --background: var(--drop-background);
-        --ring-color: var(--drop-ring);
-        --ring-width: var(--border-width-500);
-    }
-
     // Over the sidebars and their toggles.
     &-dock-target {
         --size: 48px;
         --z-index: 45;
-    }
-
-    &-edge,
-    &-expand {
-        --z-index: 2;
     }
 
     &-edge-grip {
@@ -142,11 +137,6 @@
         --z-index: 1;
     }
 
-    &-handle:is(:active, :hover) &-handle-pill {
-        --opacity: 1;
-        --scale: 1;
-    }
-
     &-handle-pill {
         --border-radius: var(--border-radius-200);
         --color: var(--surface-border-pressed);
@@ -154,6 +144,11 @@
         --opacity: 0;
         --scale: 0.8;
         --thickness: 3px;
+    }
+
+    &-handle:is(:active, :hover) &-handle-pill {
+        --opacity: 1;
+        --scale: 1;
     }
 
     &-header {
@@ -269,5 +264,10 @@
         --size: var(--toggle-size);
         --top: var(--inset);
         --z-index: 40;
+    }
+
+    // A shell inside another lines its tabs up with the outer one's, and takes whatever inset the app gives that.
+    .shell & {
+        --inset: inherit;
     }
 }

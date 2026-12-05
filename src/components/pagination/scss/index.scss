@@ -35,6 +35,12 @@
         }
     }
 
+    &-control,
+    &-page {
+        border: var(--border-width) solid var(--border-color);
+        height: var(--size);
+    }
+
     &-arrow {
         align-items: center;
         background: var(--background);
@@ -76,6 +82,24 @@
         outline: none;
         text-decoration: none;
 
+        // Qualified by the card so it wins over the icon's own position regardless of stylesheet order. Placed by where
+        // it sits in its card rather than which card it is, so a lone card keeps its arrow on its side.
+        & &-arrow {
+            position: absolute;
+            top: 50%;
+            transition:
+                color var(--transition-duration) var(--transition-timing-function),
+                translate var(--transition-duration) var(--transition-timing-function);
+            translate: var(--offset) -50%;
+
+
+            @each $child, $side in (first-child: left, last-child: right) {
+                &:#{$child} {
+                    #{$side}: var(--inset-horizontal);
+                }
+            }
+        }
+
         // Each card's text leans toward the middle, away from its arrow on the outer edge. Held in the second column
         // alone too, so a lone next card still sits on the right.
         &--next {
@@ -97,24 +121,6 @@
             transform: var(--transform);
         }
 
-        // Qualified by the card so it wins over the icon's own position regardless of stylesheet order. Placed by where
-        // it sits in its card rather than which card it is, so a lone card keeps its arrow on its side.
-        & &-arrow {
-            position: absolute;
-            top: 50%;
-            transition:
-                color var(--transition-duration) var(--transition-timing-function),
-                translate var(--transition-duration) var(--transition-timing-function);
-            translate: var(--offset) -50%;
-
-
-            @each $child, $side in (first-child: left, last-child: right) {
-                &:#{$child} {
-                    #{$side}: var(--inset-horizontal);
-                }
-            }
-        }
-
         &-subtitle,
         &-title {
             color: var(--color);
@@ -134,12 +140,6 @@
                 padding-#{$side}: calc(var(--inset-horizontal) + var(--arrow-size) + var(--gap-horizontal));
             }
         }
-    }
-
-    &-control,
-    &-page {
-        border: var(--border-width) solid var(--border-color);
-        height: var(--size);
     }
 
     &-control {

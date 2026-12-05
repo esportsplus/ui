@@ -71,11 +71,6 @@
             --translate: 0 0;
         }
 
-        &--done &-label,
-        &--done &-percent {
-            --filter: var(--blur-400);
-        }
-
         &--done &-label {
             --transition-duration: 200ms;
             --translate: 0 -4px;
@@ -83,6 +78,11 @@
             @media (prefers-reduced-motion: reduce) {
                 --translate: 0 0;
             }
+        }
+
+        &--done &-label,
+        &--done &-percent {
+            --filter: var(--blur-400);
         }
 
         &--done &-percent {
@@ -103,6 +103,13 @@
         &--large &-done {
             --gap-horizontal: var(--size-200);
             --gap-vertical: var(--size-200);
+        }
+
+        &-label,
+        &-percent,
+        &-strip {
+            --transition-duration: 300ms;
+            --transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
         }
 
         // Chained through '.icon' so it wins over the icon's own size and color regardless of stylesheet order. It
@@ -128,13 +135,6 @@
             @media (prefers-reduced-motion: reduce) {
                 --translate: 0 0;
             }
-        }
-
-        &-label,
-        &-percent,
-        &-strip {
-            --transition-duration: 300ms;
-            --transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
         }
 
         &-label {

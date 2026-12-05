@@ -416,6 +416,10 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
             }
         }
 
+        @include tokens.state(disabled) {
+            @extend %disabled;
+        }
+
 
         // The contents alone, so the guide and a selection behind the row keep their strength.
         &--cut > * {
@@ -425,18 +429,6 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
         // Set while moving, not copying.
         &--dragged {
             opacity: var(--dragged-opacity);
-        }
-
-        // The drop target and its open contents read as one box, from the folder's indent down to its last row.
-        &--drop::after {
-            background: var(--drop-background);
-            border: 0 solid var(--drop-border-color);
-            border-inline-width: var(--border-width-400);
-            content: '';
-            inset-block: 0;
-            inset-inline: calc((var(--drop-depth) - var(--depth)) * var(--indent)) 0;
-            pointer-events: none;
-            position: absolute;
         }
 
         &--drop-end::after,
@@ -451,6 +443,18 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
             border-block-start-width: var(--border-width-400);
             border-start-end-radius: var(--row-radius);
             border-start-start-radius: var(--row-radius);
+        }
+
+        // The drop target and its open contents read as one box, from the folder's indent down to its last row.
+        &--drop::after {
+            background: var(--drop-background);
+            border: 0 solid var(--drop-border-color);
+            border-inline-width: var(--border-width-400);
+            content: '';
+            inset-block: 0;
+            inset-inline: calc((var(--drop-depth) - var(--depth)) * var(--indent)) 0;
+            pointer-events: none;
+            position: absolute;
         }
 
         // Every match tinted, the one the find bar is on outlined as well; a selected match shows its selection.
@@ -567,11 +571,6 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
         // Selected rows besides the primary, which the highlight covers.
         &--selected {
             background: var(--background-selected);
-        }
-
-
-        @include tokens.state(disabled) {
-            @extend %disabled;
         }
 
         .file-tree-viewport:focus-visible &--focused {

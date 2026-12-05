@@ -50,6 +50,22 @@
         z-index: var(--geometry-z-index);
 
 
+        &-corner,
+        &-edge,
+        &-rotate {
+            cursor: var(--cursor);
+            pointer-events: auto;
+        }
+
+        &-corner,
+        &-port,
+        &-rotate {
+            background: var(--background);
+            border: var(--border-width) solid var(--border-color);
+            border-radius: var(--border-radius);
+            position: absolute;
+        }
+
         // Block margins only, so an inline edit keeps the inline pull that lines its text up.
         &-body {
             color: var(--color);
@@ -66,22 +82,6 @@
             gap: var(--gap-vertical) var(--gap-horizontal);
             height: 100%;
             overflow: hidden;
-        }
-
-        &-corner,
-        &-edge,
-        &-rotate {
-            cursor: var(--cursor);
-            pointer-events: auto;
-        }
-
-        &-corner,
-        &-port,
-        &-rotate {
-            background: var(--background);
-            border: var(--border-width) solid var(--border-color);
-            border-radius: var(--border-radius);
-            position: absolute;
         }
 
         &-corner {
