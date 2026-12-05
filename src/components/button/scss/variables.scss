@@ -48,7 +48,6 @@
         --box-shadow-default:
             0 0 0 var(--border-width-400) var(--border-color-default),
             inset 0 calc(var(--border-width-400) * -1) 0 var(--border-color-default);
-        --font-size: var(--font-size-400);
         --line-height: 1;
         --padding-horizontal: var(--size-100);
         --padding-vertical: var(--size-100);
@@ -64,7 +63,6 @@
 
     &--morph {
         --color-default: var(--color-surface);
-        --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-500);
         --height: 40px;
         --line-height: var(--size-500);
@@ -243,7 +241,6 @@
 
     // Its '--gap-horizontal' is the space it opens beside the icon: the default gap, as an icon and label always have.
     &-reveal {
-        --font-size: var(--font-size-400);
         --line-height: 1;
         --transition-duration: 0.24s;
 

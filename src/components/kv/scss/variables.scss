@@ -1,14 +1,14 @@
 @use '/tokens';
 
 .kv {
-    // Set here because the library resets '--gap-vertical' on every element, so it can't come down from a parent.
+    --font-size: var(--font-size-400);
     --gap-vertical: var(--size-200);
 
 
     &--row {
-        --font-size: var(--font-size-400);
         --gap-vertical: var(--size-100);
     }
+
 
     &-hint.icon {
         --color-default: var(--color-text-300);
