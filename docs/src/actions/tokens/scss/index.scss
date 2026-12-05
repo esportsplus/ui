@@ -40,7 +40,7 @@
             align-items: center;
             display: flex;
             flex: 1 1 0;
-            font-size: var(--font-size-200);
+            font-size: var(--font-size-300);
             justify-content: center;
             text-transform: capitalize;
             transform: rotate(180deg);
@@ -57,7 +57,7 @@
 
         &-number {
             color: var(--color-text-300);
-            font-size: var(--font-size-200);
+            font-size: var(--font-size-300);
         }
 
         &-pair {
@@ -97,7 +97,7 @@
             cursor: pointer;
             display: flex;
             flex: 1 1 0;
-            font-size: var(--font-size-200);
+            font-size: var(--font-size-300);
             justify-content: center;
             min-height: var(--spacer-500);
             min-width: 0;

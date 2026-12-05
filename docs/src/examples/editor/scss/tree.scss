@@ -25,7 +25,7 @@
     &-action {
         @extend %background-surface, %border-surface, %color-text, %surface-raise;
         --border-width: var(--border-width-400);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-100);
         border: var(--border-width) solid var(--border-color);
@@ -40,7 +40,7 @@
 
     &-caption {
         color: var(--color-text-300);
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         margin: 0;
     }
 
@@ -48,7 +48,7 @@
     &-field {
         align-items: center;
         display: flex;
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         gap: var(--size-100);
     }
 
@@ -66,7 +66,7 @@
 
     &-history {
         color: var(--color-text-300);
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         margin: 0;
         max-width: 100%;
         min-height: var(--size-500);
@@ -131,7 +131,7 @@
         }
 
         &-title {
-            font-size: var(--font-size-300);
+            font-size: var(--font-size-400);
             font-weight: var(--font-weight-500);
             margin: 0;
         }
@@ -147,7 +147,7 @@
         --background-default: var(--surface-background-default);
         --border-color-default: var(--surface-border-default);
         --border-width: var(--border-width-400);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-200);
         --padding-vertical: var(--size-200);
         flex: none;

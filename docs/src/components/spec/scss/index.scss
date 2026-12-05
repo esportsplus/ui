@@ -4,7 +4,7 @@
 
 .spec {
     &-name {
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         font-family: ui-monospace, monospace;
         font-size: var(--font-size);
     }
@@ -34,7 +34,7 @@
         }
 
         &-heading {
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
             color: var(--color-text-500);
             font-size: var(--font-size);
             font-weight: var(--font-weight-500);
@@ -69,7 +69,7 @@
     }
 
     &-value {
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         color: var(--color-text-300);
         font-size: var(--font-size);
         word-break: break-word;

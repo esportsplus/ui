@@ -21,7 +21,7 @@
     &-empty {
         color: var(--color-text-300);
         display: none;
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         margin: 0;
         text-align: center;
 
@@ -75,12 +75,12 @@
 
     &-meta {
         color: var(--color-text-300);
-        font-size: var(--font-size-200);
+        font-size: var(--font-size-300);
         font-variant: tabular-nums;
     }
 
     &-name {
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         font-weight: var(--font-weight-500);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -94,7 +94,7 @@
         color: var(--color-text-400);
         cursor: pointer;
         display: inline-flex;
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         font-weight: var(--font-weight-500);
         gap: var(--size-200);
         height: var(--size-700);

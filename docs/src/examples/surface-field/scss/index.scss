@@ -60,7 +60,7 @@
         }
 
         &-heading {
-            font-size: var(--font-size-300);
+            font-size: var(--font-size-400);
             font-weight: var(--font-weight-600);
             margin: 0;
         }
@@ -83,7 +83,7 @@
 
             &-text {
                 color: var(--color-text-300);
-                font-size: var(--font-size-300);
+                font-size: var(--font-size-400);
                 line-height: 1.5;
                 margin: 0;
             }
@@ -96,7 +96,7 @@
 
         &-intro {
             color: var(--color-text-300);
-            font-size: var(--font-size-300);
+            font-size: var(--font-size-400);
             line-height: 1.5;
             margin: 0;
         }
@@ -104,19 +104,19 @@
         &-label {
             display: flex;
             flex-direction: column;
-            font-size: var(--font-size-300);
+            font-size: var(--font-size-400);
             gap: calc(var(--size-100) / 4);
             justify-content: space-between;
 
             &-hint {
                 color: var(--color-text-300);
-                font-size: var(--font-size-300);
+                font-size: var(--font-size-400);
             }
         }
 
         &-note {
             color: var(--color-text-300);
-            font-size: var(--font-size-300);
+            font-size: var(--font-size-400);
             line-height: 1.5;
             margin: 0;
         }
@@ -188,7 +188,7 @@
             @extend %surface-lower;
             --background-default: var(--surface-background-default);
             --border-radius: var(--border-radius-400);
-            --font-size: var(--font-size-300);
+            --font-size: var(--font-size-400);
             --padding-horizontal: 12px;
             --padding-vertical: var(--size-100);
         }
@@ -211,7 +211,7 @@
         }
 
         &-slider {
-            font-size: var(--font-size-300);
+            font-size: var(--font-size-400);
             width: 100%;
         }
 
@@ -391,7 +391,7 @@
         &-node {
             &-kind {
                 color: var(--color-text-300);
-                font-size: var(--font-size-200);
+                font-size: var(--font-size-300);
                 text-transform: uppercase;
             }
 
@@ -407,7 +407,7 @@
                 }
 
                 &-title {
-                    font-size: var(--font-size-300);
+                    font-size: var(--font-size-400);
                 }
             }
         }

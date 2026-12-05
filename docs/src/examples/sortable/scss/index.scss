@@ -13,7 +13,7 @@
         align-items: center;
         display: flex;
         flex-direction: column;
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         gap: var(--size-200);
         width: 64px;
 
@@ -46,7 +46,7 @@
         &-badge {
             background: color-mix(in srgb, currentColor 18%, transparent);
             border-radius: 999px;
-            font-size: var(--font-size-200);
+            font-size: var(--font-size-300);
             margin-inline-start: auto;
             padding: calc(var(--size-100) / 4) var(--size-200);
         }
@@ -117,7 +117,7 @@
 
         &-meta {
             color: var(--color-text-300);
-            font-size: var(--font-size-300);
+            font-size: var(--font-size-400);
             margin-inline-start: auto;
         }
 
@@ -133,7 +133,7 @@
 
     &-status {
         color: var(--color-text-300);
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
     }
 
     &-tool {
@@ -169,7 +169,7 @@
         }
 
         &-overlay {
-            font-size: var(--font-size-200);
+            font-size: var(--font-size-300);
             font-weight: var(--font-weight-600);
         }
     }

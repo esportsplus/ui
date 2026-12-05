@@ -19,7 +19,7 @@
 
         & .section {
             &-subtitle {
-                --font-size: var(--font-size-300);
+                --font-size: var(--font-size-400);
             }
 
             &-title {
@@ -41,7 +41,7 @@
             border-radius: 50%;
             color: var(--color-text-500);
             display: grid;
-            font-size: var(--font-size-200);
+            font-size: var(--font-size-300);
             font-weight: var(--font-weight-500);
             height: var(--size-600);
             left: 0;

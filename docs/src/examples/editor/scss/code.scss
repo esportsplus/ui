@@ -15,7 +15,7 @@
     &-action {
         @extend %background-surface, %border-surface, %color-text, %surface-raise;
         --border-width: var(--border-width-400);
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-100);
         border: var(--border-width) solid var(--border-color);
@@ -31,7 +31,7 @@
 
     &-caption {
         color: var(--color-text-300);
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         margin: 0;
     }
 
@@ -64,7 +64,7 @@
         align-items: center;
         cursor: pointer;
         display: flex;
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         gap: var(--size-200);
         user-select: none;
         white-space: nowrap;
@@ -78,7 +78,7 @@
     &-hints {
         align-items: center;
         display: grid;
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         gap: var(--size-200) var(--size-400);
         grid-template-columns: max-content minmax(0, 1fr);
         margin: 0;
@@ -98,7 +98,7 @@
     &-status {
         color: var(--color-text-300);
         display: flex;
-        font-size: var(--font-size-300);
+        font-size: var(--font-size-400);
         gap: var(--size-400);
         justify-content: space-between;
     }
