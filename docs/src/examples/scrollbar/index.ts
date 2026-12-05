@@ -78,6 +78,14 @@ export default {
             title: 'drag (both)'
         },
         {
+            render: () => html`<div ${scrollbar({ horizontal: true, wheel: true })} style='${box}'>${tiles(16, 1)}</div>`,
+            title: 'wheel (horizontal)'
+        },
+        {
+            render: () => html`<div ${scrollbar({ fade: true, horizontal: true, wheel: true })} style='${box}'>${tiles(16, 1)}</div>`,
+            title: 'wheel with fade (horizontal)'
+        },
+        {
             render: () => html`<div ${scrollbar({ fade: true })} style='${box}'>${rows(14)}</div>`,
             title: 'fade'
         },

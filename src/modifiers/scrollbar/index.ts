@@ -1,4 +1,5 @@
 import { reactive } from '@esportsplus/reactivity';
+import { type On } from '@esportsplus/template';
 import { observer, type Observer } from '~/shared/resize';
 import { overlay } from '../glass';
 import './scss/index.scss';
@@ -12,8 +13,9 @@ type Overflow = { end: number; start: number };
 // Mirrors tokens' '$colors', which generates a '--scrollbar-<color>' class for each.
 type Color = 'black' | 'blue' | 'green' | 'grey' | 'primary' | 'purple' | 'red' | 'text' | 'white' | 'yellow';
 
-// Blur and fade are both edge effects, so a scroller takes one or the other; drag combines with either. A fade runs
-// along the scroller's axis, or along both for 'both', which scrolls both ways and fades each edge with content past it.
+// Blur and fade are both edge effects, so a scroller takes one or the other; drag and wheel combine with either. A fade
+// runs along the scroller's axis, or along both for 'both', which scrolls both ways and fades each edge with content past
+// it.
 type Options = {
     auto?: boolean;
     color?: Color;
@@ -22,6 +24,7 @@ type Options = {
     horizontal?: boolean;
     hover?: boolean;
     snap?: boolean;
+    wheel?: boolean;
 } & (
     { blur?: boolean; fade?: never } |
     { blur?: never; fade?: boolean | 'both' }
@@ -36,6 +39,13 @@ type Press = {
     y: number;
 };
 
+
+// Milliseconds a wheel turn keeps building on the last one's destination, rather than on where the smooth scroll has
+// got to, so quick turns add up to their full distance.
+const GLIDE = 500;
+
+// Pixels per line, for wheels that report their turn in lines.
+const LINE = 40;
 
 // Up to this many pixels a press is still a click.
 const SLOP = 4;
@@ -327,9 +337,47 @@ function schedule(element: HTMLElement, read: () => boolean, write: VoidFunction
     frame ||= requestAnimationFrame(flush);
 }
 
+// A mouse wheel's turn scrolls the content sideways, down toward its end, while it overflows sideways only. Sideways
+// input (trackpads, shift) and zoom stay native, and once the content can go no further that way the turn is left to
+// the browser. Bound directly and not passive, as only a cancelable listener can keep the page from scrolling too.
+function wheel(element: HTMLElement, on: On) {
+    let last = 0,
+        target = -1;
 
-// One scroller's attributes: the bar and its variants, an edge effect if asked for, and mouse drag along 'drag''s axis,
-// both when true.
+    on(element, 'scrollend', () => {
+        target = -1;
+    }, { direct: true });
+
+    on(element, 'wheel', (e: WheelEvent) => {
+        if (e.ctrlKey || e.shiftKey || e.deltaY === 0 ||Math.abs(e.deltaX) >= Math.abs(e.deltaY)) {
+            return;
+        }
+
+        let range = element.scrollWidth - element.clientWidth;
+
+        if (range <= 0 || element.scrollHeight > element.clientHeight) {
+            return;
+        }
+
+        // Measured from the start in either direction: a right-to-left scroller's 'scrollLeft' runs negative.
+        let from = target >= 0 && e.timeStamp - last < GLIDE ? target : Math.abs(element.scrollLeft),
+            to = Math.min(range, Math.max(0, from + e.deltaY * (e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? element.clientWidth : 1)));
+
+        if (to === from) {
+            return;
+        }
+
+        e.preventDefault();
+        last = e.timeStamp;
+        target = to;
+        element.scrollTo({ left: getComputedStyle(element).direction === 'rtl' ? -to : to });
+    }, { direct: true, passive: false });
+}
+
+
+// One scroller's attributes: the bar and its variants, an edge effect if asked for, mouse drag along 'drag''s axis,
+// both when true, and the wheel scrolling sideways if asked for. One object, so a consumer can spread it; the effect's
+// and the wheel's connects run from a single 'onconnect'.
 const scrollbar = ({
     auto,
     blur: blurred,
@@ -339,7 +387,8 @@ const scrollbar = ({
     hidden,
     horizontal = false,
     hover,
-    snap
+    snap,
+    wheel: wheeled
 }: Options = {}) => {
     let classes: (string | (() => false | string))[] = ['--scrollbar'],
         effect = blurred
@@ -364,11 +413,22 @@ const scrollbar = ({
         classes.push('--scrollbar-fade-both');
     }
 
-    if (!grab) {
-        return { ...effect, class: classes };
+    let attributes = grab ? { ...effect, ...grab, class: [...classes, ...grab.class] } : { ...effect, class: classes };
+
+    if (!wheeled) {
+        return attributes;
     }
 
-    return { ...effect, ...grab, class: [...classes, ...grab.class] };
+    return {
+        ...attributes,
+        onconnect: (element: HTMLElement, on: On) => {
+            if ('onconnect' in effect) {
+                effect.onconnect?.(element);
+            }
+
+            wheel(element, on);
+        }
+    };
 };
 
 
