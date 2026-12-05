@@ -304,16 +304,17 @@
         &:hover {
             color: var(--color-hover);
         }
+
+        &-content {
+            color: var(--color);
+            font-size: var(--font-size);
+            font-weight: var(--font-weight);
+            padding: var(--padding-vertical) var(--padding-horizontal);
+            text-decoration: none;
+        }
     }
 
-    // Chained through '.tooltip-content' so it outranks the content's own rules.
-    &-hint-content.tooltip-content {
-        color: var(--color);
-        font-size: var(--font-size);
-        font-weight: var(--font-weight);
-        padding: var(--padding-vertical) var(--padding-horizontal);
-        text-decoration: none;
-    }
+
 
     &-menu {
         // The path is a quarter of the box wide on either side of its centre, which it turns about, so the box's

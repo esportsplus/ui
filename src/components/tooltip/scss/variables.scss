@@ -17,7 +17,7 @@
         --offset: var(--size-100);
         --open-duration: 0.16s;
         --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
-        --scrim: oklch(from #{surface.shadow-color(0.9)} 0 0 0 / alpha);
+        --scrim: oklch(from #{surface.shadow-color(6.4)} 0 0 0 / alpha);
         --viewport-margin: var(--size-100);
         --width: 17rem;
 
@@ -165,15 +165,15 @@
         --transition-timing-function: ease;
         --underline-offset: 3px;
         --underline-style: dotted;
-    }
 
-    &-hint-content {
-        --background-default: var(--surface-background-default);
-        --color: var(--color-text-500);
-        --font-size: var(--font-size-400);
-        --font-weight: var(--font-weight-500);
-        --padding-horizontal: var(--size-300);
-        --padding-vertical: var(--size-200);
+        &-content {
+            --background-default: var(--surface-background-default);
+            --color: var(--color-text-500);
+            --font-size: var(--font-size-400);
+            --font-weight: var(--font-weight-500);
+            --padding-horizontal: var(--size-300);
+            --padding-vertical: var(--size-200);
+        }
     }
 
     &-menu {
@@ -333,11 +333,6 @@
 
         &-title-bold {
             --font-weight: var(--font-weight-600);
-        }
-
-        // Sized with the menu it opens; zero specificity, so a trigger's own size still wins.
-        :where(&-trigger) {
-            --font-size: var(--font-size-400);
         }
     }
 
