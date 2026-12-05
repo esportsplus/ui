@@ -1,40 +1,10 @@
 @use '/tokens';
 @use 'variables';
 
-// The recorder and its error, laid out by the row they sit in: the error takes a line of its own across it, which the
-// row wraps for, ending under the recorder, spaced from it by the row's gap.
-.shortcut-recorder-field {
-    display: contents;
-
-    > .error {
-        flex-basis: 100%;
-        text-align: end;
-    }
-
-    // In a 'group--grid' the error, with the description it swaps for, sits under the label in the first column, and
-    // the recorder spans both beside them. The label's line takes whatever height the recorder leaves.
-    .group--grid > & > .shortcut-recorder {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-    }
-
-    .group--grid > & > .error {
-        align-self: start;
-        grid-column: 1;
-        grid-row: 2;
-        text-align: start;
-    }
-}
-
 .group--grid:has(> .shortcut-recorder-field) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: 1fr auto;
-
-    > .group-label {
-        grid-column: 1;
-        grid-row: 1;
-    }
 
     // With a description under it, the label meets it in the middle. Alone, with no error open under it, it spans both
     // lines, so it centers on the recorder rather than on the line the row gap leaves above an empty one.
@@ -45,112 +15,144 @@
     &:not(:has(> .shortcut-recorder-field .error-description, > .shortcut-recorder-field > .error.--active)) > .group-label {
         grid-row: 1 / span 2;
     }
+
+    > .group-label {
+        grid-column: 1;
+        grid-row: 1;
+    }
 }
 
-// An input's box holding keycaps, as 'input.tag' holds chips: its edge, fill and states are the input's. Qualified by
-// the input so its own sizing and flow win over the input's regardless of stylesheet order.
-.shortcut-recorder {
-    &.input {
-        cursor: pointer;
-        flex: 0 0 auto;
-        flex-wrap: nowrap;
-        font-family: inherit;
-        justify-content: flex-end;
-        min-width: var(--min-width);
-        width: auto;
-    }
-
-
-    &-dot {
-        animation: shortcut-recorder-dot var(--animation-duration) var(--animation-timing-function) infinite;
-        background: var(--background);
-        border-radius: 50%;
-        height: var(--size);
-        width: var(--size);
-
-        @media (prefers-reduced-motion: reduce) {
-            animation: none;
-        }
-
-        @keyframes shortcut-recorder-dot {
-            50% {
-                opacity: 0.25;
-            }
-        }
-    }
-
-    // The keycaps or the placeholder, whichever shows, set against the box's end at their own width.
-    &-face {
-        align-items: center;
-        display: flex;
-        gap: var(--gap-vertical) var(--gap-horizontal);
-        justify-self: end;
-        width: max-content;
-    }
-
-    // The faces swap in one cell, as 'tooltip.shared' swaps its content, while the width glides from one face's to the
-    // other's, which JS measures into '--face-width'; the box follows it, so its edge morphs around whichever shows.
-    &-faces {
-        display: grid;
-        transition: width var(--transition-duration) var(--transition-timing-function);
-        width: var(--face-width, auto);
-
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
-        }
-    }
-
-    // A legend inside the field, not a control, so it takes no hover or press.
-    &-key {
-        pointer-events: none;
-
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
-        }
-
-        &--enter {
-            animation: shortcut-recorder-key--enter var(--animation-duration) var(--animation-timing-function) backwards;
+.shortcut {
+    // An input's box holding keycaps, as 'input.tag' holds chips: its edge, fill and states are the input's. Qualified by
+    // the input so its own sizing and flow win over the input's regardless of stylesheet order.
+    &-recorder {
+        &-dot {
+            animation: shortcut-recorder-dot var(--animation-duration) var(--animation-timing-function) infinite;
+            background: var(--background);
+            border-radius: 50%;
+            height: var(--size);
+            width: var(--size);
 
             @media (prefers-reduced-motion: reduce) {
                 animation: none;
             }
 
-            @keyframes shortcut-recorder-key--enter {
-                from {
-                    filter: blur(var(--blur-400));
-                    opacity: 0;
-                    scale: 0.8;
+            @keyframes shortcut-recorder-dot {
+                50% {
+                    opacity: 0.25;
                 }
             }
         }
 
-        &--settle {
-            animation: shortcut-recorder-key--settle var(--animation-duration) var(--animation-timing-function) calc(var(--index) * var(--stagger)) backwards;
+
+        // The keycaps or the placeholder, whichever shows, set against the box's end at their own width.
+        &-face {
+            align-items: center;
+            display: flex;
+            gap: var(--gap-vertical) var(--gap-horizontal);
+            justify-self: end;
+            width: max-content;
+        }
+
+        // The faces swap in one cell, as 'tooltip.shared' swaps its content, while the width glides from one face's to the
+        // other's, which JS measures into '--face-width'; the box follows it, so its edge morphs around whichever shows.
+        &-faces {
+            display: grid;
+            transition: width var(--transition-duration) var(--transition-timing-function);
+            width: var(--face-width, auto);
 
             @media (prefers-reduced-motion: reduce) {
-                animation: none;
+                transition: none;
+            }
+        }
+
+        // A legend inside the field, not a control, so it takes no hover or press.
+        &-key {
+            pointer-events: none;
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
             }
 
-            @keyframes shortcut-recorder-key--settle {
-                from {
-                    opacity: 0.6;
-                    scale: 1.08;
-                    translate: 0 -3px;
+            &--enter {
+                animation: shortcut-recorder-key--enter var(--animation-duration) var(--animation-timing-function) backwards;
+
+                @media (prefers-reduced-motion: reduce) {
+                    animation: none;
+                }
+
+                @keyframes shortcut-recorder-key--enter {
+                    from {
+                        filter: blur(var(--blur-400));
+                        opacity: 0;
+                        scale: 0.8;
+                    }
+                }
+            }
+
+            &--settle {
+                animation: shortcut-recorder-key--settle var(--animation-duration) var(--animation-timing-function) calc(var(--index) * var(--stagger)) backwards;
+
+                @media (prefers-reduced-motion: reduce) {
+                    animation: none;
+                }
+
+                @keyframes shortcut-recorder-key--settle {
+                    from {
+                        opacity: 0.6;
+                        scale: 1.08;
+                        translate: 0 -3px;
+                    }
                 }
             }
         }
+
+        &-placeholder {
+            color: var(--color);
+            font-size: var(--font-size);
+            padding-inline: var(--padding-horizontal);
+        }
+
+        &.input {
+            cursor: pointer;
+            flex: 0 0 auto;
+            flex-wrap: nowrap;
+            font-family: inherit;
+            justify-content: flex-end;
+            min-width: var(--min-width);
+            width: auto;
+        }
+
+
+        // Recording already draws the input's active edge, a focus ring on top of it would double up.
+        #{tokens.state(inactive)}:focus-visible {
+            outline: var(--focus-width) solid var(--focus-color);
+            outline-offset: var(--focus-offset);
+        }
     }
 
-    &-placeholder {
-        color: var(--color);
-        font-size: var(--font-size);
-        padding-inline: var(--padding-horizontal);
-    }
+    // The recorder and its error, laid out by the row they sit in: the error takes a line of its own across it, which the
+    // row wraps for, ending under the recorder, spaced from it by the row's gap.
+    &-recorder-field {
+        display: contents;
 
+        .group--grid > & > .error {
+            align-self: start;
+            grid-column: 1;
+            grid-row: 2;
+            text-align: start;
+        }
 
-    // Recording already draws the input's active edge, a focus ring on top of it would double up.
-    #{tokens.state(inactive)}:focus-visible {
-        outline: var(--focus-width) solid var(--focus-color);
-        outline-offset: var(--focus-offset);
+        // In a 'group--grid' the error, with the description it swaps for, sits under the label in the first column, and
+        // the recorder spans both beside them. The label's line takes whatever height the recorder leaves.
+        .group--grid > & > .shortcut-recorder {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+        }
+
+        > .error {
+            flex-basis: 100%;
+            text-align: end;
+        }
     }
 }

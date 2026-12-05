@@ -234,22 +234,24 @@ $close-button-size: var(--size-500);
 }
 
 
-// A scrollable toaster's scroller: how far toasts fade in below a header once the stack scrolls.
-.toaster-scroll {
-    --fade-size: 2lh;
-    --header-height: 0px;
-    --header-space: 0px;
-    --scroll-top: 0px;
-}
+.toaster {
+    // A scrollable toaster's header, see 'toaster()'. Once the stack scrolls, its padding gives way by
+    // --padding-vertical-shrink at each side.
+    &-header {
+        --margin-horizontal: var(--size-500);
+        --padding-vertical: var(--size-500);
+        --padding-vertical-shrink: 8px;
+        --transition-duration: 0.2s;
+        --transition-timing-function: ease;
+        --width: 360px;
+        --z-index: 9999;
+    }
 
-// A scrollable toaster's header, see 'toaster()'. Once the stack scrolls, its padding gives way by
-// --padding-vertical-shrink at each side.
-.toaster-header {
-    --margin-horizontal: var(--size-500);
-    --padding-vertical: var(--size-500);
-    --padding-vertical-shrink: 8px;
-    --transition-duration: 0.2s;
-    --transition-timing-function: ease;
-    --width: 360px;
-    --z-index: 9999;
+    // A scrollable toaster's scroller: how far toasts fade in below a header once the stack scrolls.
+    &-scroll {
+        --fade-size: 2lh;
+        --header-height: 0px;
+        --header-space: 0px;
+        --scroll-top: 0px;
+    }
 }

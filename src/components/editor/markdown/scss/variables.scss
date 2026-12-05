@@ -135,15 +135,13 @@
     }
 
     &-fold {
-        &-icon.icon {
-            --rotate: 90deg;
-        }
-
-
         @include tokens.state(active) {
             .markdown-editor-fold-icon.icon {
                 --rotate: 0deg;
             }
+        }
+        &-icon.icon {
+            --rotate: 90deg;
         }
     }
 
@@ -240,30 +238,16 @@
         --margin-horizontal: var(--size-200);
     }
 
-    // Feeds the reused tooltip content, which only places and animates the bar: the 'toolbar' inside paints itself.
-    // Qualified so it wins over the tooltip defaults regardless of stylesheet order.
-    &-toolbar.tooltip-content {
-        --background-default: transparent;
-        --box-shadow-default: none;
-        --padding-horizontal: 0px;
-        --padding-vertical: 0px;
-        --scale: 0.96;
-        --width: max-content;
-
-
-        @media (prefers-reduced-motion: reduce) {
-            --scale: 1;
-        }
-    }
-
     // Setting a link swaps the formatting buttons for the link field.
     &-toolbar--link {
-        .markdown-editor-toolbar-format {
-            --display: none;
-        }
+        .markdown {
+            &-editor-toolbar-format {
+                --display: none;
+            }
 
-        .markdown-editor-toolbar-link {
-            --display: flex;
+            &-editor-toolbar-link {
+                --display: flex;
+            }
         }
     }
 
@@ -303,6 +287,22 @@
 
         &[aria-invalid='true'] {
             --color-default: var(--color-red-400);
+        }
+    }
+
+    // Feeds the reused tooltip content, which only places and animates the bar: the 'toolbar' inside paints itself.
+    // Qualified so it wins over the tooltip defaults regardless of stylesheet order.
+    &-toolbar.tooltip-content {
+        --background-default: transparent;
+        --box-shadow-default: none;
+        --padding-horizontal: 0px;
+        --padding-vertical: 0px;
+        --scale: 0.96;
+        --width: max-content;
+
+
+        @media (prefers-reduced-motion: reduce) {
+            --scale: 1;
         }
     }
 }

@@ -88,15 +88,15 @@ $open: ':is(:hover, :focus-within, .--held)';
     z-index: 9999;
 
 
-    &--e,
-    &--w {
-        height: var(--frontmost-height);
-    }
-
     // Side placements center the newest toast on the edge; the list grows downward from it when open.
     &--e {
         inset: 50% var(--margin-horizontal) auto auto;
         translate: 0 calc(var(--anchor-height) / -2);
+    }
+
+    &--e,
+    &--w {
+        height: var(--frontmost-height);
     }
 
     &--n {
@@ -373,91 +373,93 @@ $open: ':is(:hover, :focus-within, .--held)';
 }
 
 
-// Fixed over the scroller rather than in it, so the stack's fade can hide what passes under it, see 'toaster()'.
-// Placed across the top as the stack under it is: right unplaced or on an east edge, centered, or left.
-.toaster-header {
-    inset: 0 var(--margin-horizontal) auto auto;
-    opacity: 0;
-    padding-block: var(--padding-vertical);
-    pointer-events: none;
-    position: fixed;
-    transition:
+.toaster {
+    // Fixed over the scroller rather than in it, so the stack's fade can hide what passes under it, see 'toaster()'.
+    // Placed across the top as the stack under it is: right unplaced or on an east edge, centered, or left.
+    &-header {
+        inset: 0 var(--margin-horizontal) auto auto;
+        opacity: 0;
+        padding-block: var(--padding-vertical);
+        pointer-events: none;
+        position: fixed;
+        transition:
         opacity var(--transition-duration) var(--transition-timing-function),
         padding-block var(--transition-duration) var(--transition-timing-function);
-    width: min(var(--width), calc(100% - var(--margin-horizontal) * 2));
-    z-index: var(--z-index);
+        width: min(var(--width), calc(100% - var(--margin-horizontal) * 2));
+        z-index: var(--z-index);
 
 
-    &.--active {
-        opacity: 1;
-        pointer-events: auto;
-    }
+        &.--active {
+            opacity: 1;
+            pointer-events: auto;
+        }
 
-    &.--scrolled {
-        padding-block: calc(var(--padding-vertical) - var(--padding-vertical-shrink));
-    }
+        &.--scrolled {
+            padding-block: calc(var(--padding-vertical) - var(--padding-vertical-shrink));
+        }
 
-    .toaster-scroll:has(> .toaster--n) + & {
-        inset: 0 auto auto 50%;
-        translate: -50% 0;
-    }
+        .toaster-scroll:has(> .toaster--n) + & {
+            inset: 0 auto auto 50%;
+            translate: -50% 0;
+        }
 
-    .toaster-scroll:has(> :is(.toaster--nw, .toaster--w)) + & {
-        inset: 0 auto auto var(--margin-horizontal);
-    }
+        .toaster-scroll:has(> :is(.toaster--nw, .toaster--w)) + & {
+            inset: 0 auto auto var(--margin-horizontal);
+        }
 
-    @media (prefers-reduced-motion: reduce) {
-        transition: none;
-    }
-}
-
-
-// A scrollable toaster's scroller: the viewport, scrolled once an open stack outgrows it, its scrollbar at the screen's
-// edge. It lets the pointer through to the page except while the stack is held open, see 'toaster()'.
-.toaster-scroll {
-    inset: 0;
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-    pointer-events: none;
-    position: fixed;
-    z-index: 9999;
-
-
-    &.--held {
-        pointer-events: auto;
-    }
-
-
-    // Scrolls with the scroller rather than staying fixed over it, and takes the pointer the scroller lets through.
-    > .toaster {
-        margin-top: var(--header-space, 0px);
-        pointer-events: auto;
-        position: absolute;
-
-
-        // Room under the open stack as there is above it, which the scroller can scroll to.
-        &::after {
-            content: '';
-            height: var(--margin-vertical);
-            pointer-events: none;
-            position: absolute;
-            top: 100%;
-            width: 1px;
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
         }
     }
 
-    // Under a header, each open toast fades out as it passes under it, by its own mask: one on the scroller would make
-    // it the toasts' backdrop root, so glass toasts could no longer blur the page. '--cut' is where the header's edge
-    // falls in the toast's mask, which reaches past it by '--bleed' for its close button; the fade grows in as the
-    // stack scrolls, so nothing fades at the top. For top placements, which a header sits over.
-    &:has(+ .toaster-header) > .toaster#{$open} > .toast {
-        --cut: calc(var(--header-height) + var(--scroll-top) - var(--margin-vertical) - var(--header-space) - var(--expanded-y) + var(--bleed));
-        --fade: min(var(--scroll-top), var(--fade-size));
-        mask-clip: no-clip;
-        mask-image: linear-gradient(to bottom, transparent var(--cut), #000 calc(var(--cut) + var(--fade)));
-        mask-position: calc(var(--bleed) * -1) calc(var(--bleed) * -1);
-        mask-repeat: no-repeat;
-        mask-size: calc(100% + var(--bleed) * 2) calc(100% + var(--bleed) * 2);
+
+    // A scrollable toaster's scroller: the viewport, scrolled once an open stack outgrows it, its scrollbar at the screen's
+    // edge. It lets the pointer through to the page except while the stack is held open, see 'toaster()'.
+    &-scroll {
+        inset: 0;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        pointer-events: none;
+        position: fixed;
+        z-index: 9999;
+
+
+        &.--held {
+            pointer-events: auto;
+        }
+
+
+        // Scrolls with the scroller rather than staying fixed over it, and takes the pointer the scroller lets through.
+        > .toaster {
+            margin-top: var(--header-space, 0px);
+            pointer-events: auto;
+            position: absolute;
+
+
+            // Room under the open stack as there is above it, which the scroller can scroll to.
+            &::after {
+                content: '';
+                height: var(--margin-vertical);
+                pointer-events: none;
+                position: absolute;
+                top: 100%;
+                width: 1px;
+            }
+        }
+
+        // Under a header, each open toast fades out as it passes under it, by its own mask: one on the scroller would make
+        // it the toasts' backdrop root, so glass toasts could no longer blur the page. '--cut' is where the header's edge
+        // falls in the toast's mask, which reaches past it by '--bleed' for its close button; the fade grows in as the
+        // stack scrolls, so nothing fades at the top. For top placements, which a header sits over.
+        &:has(+ .toaster-header) > .toaster#{$open} > .toast {
+            --cut: calc(var(--header-height) + var(--scroll-top) - var(--margin-vertical) - var(--header-space) - var(--expanded-y) + var(--bleed));
+            --fade: min(var(--scroll-top), var(--fade-size));
+            mask-clip: no-clip;
+            mask-image: linear-gradient(to bottom, transparent var(--cut), #000 calc(var(--cut) + var(--fade)));
+            mask-position: calc(var(--bleed) * -1) calc(var(--bleed) * -1);
+            mask-repeat: no-repeat;
+            mask-size: calc(100% + var(--bleed) * 2) calc(100% + var(--bleed) * 2);
+        }
     }
 }
 

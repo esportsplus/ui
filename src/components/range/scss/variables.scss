@@ -101,31 +101,22 @@
         --width: 384px;
 
 
-        // Chained through '.group', as is each variant's gap, so they win over the group's own regardless of
-        // stylesheet order.
-        &.group {
-            --gap-horizontal: var(--size-400);
-            --gap-vertical: var(--size-200);
-        }
+        @include tokens.state(disabled) {
+            .range {
+                // The scrub has no disabled state of its own, so its label and tape stop taking the pointer here.
+                &-filter-fields {
+                    --pointer-events: none;
+                }
 
-        // Between the thumbs, clipped square by the track's own rounding.
-        .range-fill {
-            --border-radius: 0px;
-            --left: calc(var(--low) * 100%);
-            --right: calc((1 - var(--high)) * 100%);
-        }
+                &-filter-root {
+                    --cursor: not-allowed;
+                }
 
-        // A bar across the track from the selection's nearer edge to the pointer, on whichever side it hovers.
-        .range-ghost {
-            --border-radius: 999px;
-            --end: max(var(--preview), var(--low));
-            --height: var(--thickness);
-            --left: calc(var(--start) * 100%);
-            --start: min(var(--preview), var(--high));
-            --thickness: var(--size-200);
-            --top: 50%;
-            --translate: 0 -50%;
-            --width: calc((var(--end) - var(--start)) * 100%);
+                &-filter-thumb {
+                    --scale-active: var(--scale-default);
+                    --scale-hover: var(--scale-default);
+                }
+            }
         }
 
 
@@ -140,41 +131,43 @@
             }
 
 
-            .range-fill {
-                --border-radius: 999px;
-            }
-
-            .range-ghost {
-                --display: none;
-            }
-
-            .range-filter-root {
-                --thumb-size: var(--size-400);
-
-                @media (pointer: coarse) {
-                    --thumb-size: var(--size-500);
+            .range {
+                &-fill {
+                    --border-radius: 999px;
                 }
-            }
 
-            .range-filter-thumb {
-                --background: var(--color-white-300);
-                --border-color: oklch(from var(--color-primary-500) l c h / 0.24);
-                --border-width: var(--border-width-400);
-                --box-shadow-active: none;
-                --cursor: grab;
-                --cursor-active: grabbing;
-                --focus-shadow: 0 0 0 3px var(--focus-color);
-                --outline: none;
-                --shadow-duration: 150ms;
-            }
+                &-filter-root {
+                    --thumb-size: var(--size-400);
 
-            // Matches the fill to the thumb's travel without changing how the range behaves.
-            .range-filter-track {
-                --background: var(--surface-border-pressed);
-                --margin-horizontal: calc(var(--thumb-size) / 2);
-                --margin-vertical: calc(var(--thumb-size) / 2);
-                --overflow: visible;
-                --thickness: 4px;
+                    @media (pointer: coarse) {
+                        --thumb-size: var(--size-500);
+                    }
+                }
+
+                &-filter-thumb {
+                    --background: var(--color-white-300);
+                    --border-color: oklch(from var(--color-primary-500) l c h / 0.24);
+                    --border-width: var(--border-width-400);
+                    --box-shadow-active: none;
+                    --cursor: grab;
+                    --cursor-active: grabbing;
+                    --focus-shadow: 0 0 0 3px var(--focus-color);
+                    --outline: none;
+                    --shadow-duration: 150ms;
+                }
+
+                // Matches the fill to the thumb's travel without changing how the range behaves.
+                &-filter-track {
+                    --background: var(--surface-border-pressed);
+                    --margin-horizontal: calc(var(--thumb-size) / 2);
+                    --margin-vertical: calc(var(--thumb-size) / 2);
+                    --overflow: visible;
+                    --thickness: 4px;
+                }
+
+                &-ghost {
+                    --display: none;
+                }
             }
 
             @include tokens.state(disabled) {
@@ -197,45 +190,46 @@
                 --gap-vertical: var(--size-400);
             }
 
-            .range-fill {
-                --bottom: calc(var(--low) * 100%);
-                --left: 0px;
-                --right: 0px;
-                --top: calc((1 - var(--high)) * 100%);
-            }
-
-            .range-ghost {
-                --bottom: calc(var(--start) * 100%);
-                --height: calc((var(--end) - var(--start)) * 100%);
-                --left: 50%;
-                --top: auto;
-                --translate: -50% 0;
-                --width: var(--thickness);
-            }
-
-            // Clears the ticks of a thumb grown on hover.
-            .range-filter-body {
-                --gap-horizontal: var(--size-200);
-                --justify-self: center;
-            }
-
-            .range-filter-root {
-                --height: 176px;
-            }
-
-            // The body's gap beside the track, less the box's own padding, so the text starts where the ticks' does.
-            .range-filter-tip {
-                --offset: calc(var(--ticks-gap-horizontal) - var(--box-padding-start));
-            }
-
-
             // Without a reset, the label alone is centred, clear of the gap an empty column would leave beside it.
             &:not(:has(> .range-filter-reset)) {
                 --areas: ". label ." "body body body";
                 --columns: 1fr auto 1fr;
             }
-        }
 
+            .range {
+                &-fill {
+                    --bottom: calc(var(--low) * 100%);
+                    --left: 0px;
+                    --right: 0px;
+                    --top: calc((1 - var(--high)) * 100%);
+                }
+
+                // Clears the ticks of a thumb grown on hover.
+                &-filter-body {
+                    --gap-horizontal: var(--size-200);
+                    --justify-self: center;
+                }
+
+                &-filter-root {
+                    --height: 176px;
+                }
+
+                // The body's gap beside the track, less the box's own padding, so the text starts where the ticks' does.
+                &-filter-tip {
+                    --offset: calc(var(--ticks-gap-horizontal) - var(--box-padding-start));
+                }
+
+
+                &-ghost {
+                    --bottom: calc(var(--start) * 100%);
+                    --height: calc((var(--end) - var(--start)) * 100%);
+                    --left: 50%;
+                    --top: auto;
+                    --translate: -50% 0;
+                    --width: var(--thickness);
+                }
+            }
+        }
 
         &-body {
             --gap-horizontal: 0px;
@@ -243,11 +237,24 @@
             --justify-self: stretch;
         }
 
+
         &-fields {
             --gap-horizontal: 12px;
             --gap-vertical: 0px;
             --margin-vertical: var(--size-200);
             --pointer-events: auto;
+        }
+
+        // The space the label opens beside the icon. Qualified by the button so it wins over the reveal's own values
+        // regardless of stylesheet order.
+        &-reset > .button-reveal {
+            --gap-horizontal: var(--size-100);
+        }
+
+
+        // Chained through '.icon' so it wins over the icon's own size and color regardless of stylesheet order.
+        &-reset-icon.icon {
+            --size: 12px;
         }
 
         // A compact surface button showing only its icon until pointed at or focused, still while disabled. Chained
@@ -274,24 +281,13 @@
             }
         }
 
-        // The space the label opens beside the icon. Qualified by the button so it wins over the reveal's own values
-        // regardless of stylesheet order.
-        &-reset > .button-reveal {
-            --gap-horizontal: var(--size-100);
-        }
-
-        // Chained through '.icon' so it wins over the icon's own size and color regardless of stylesheet order.
-        &-reset-icon.icon {
-            --size: 12px;
-        }
-
         // Sized by its thumbs, which travel from half a thumb in at each end. Keeps the body's gaps to the ticks, read
         // here before the inline edit's own gaps shadow them, so its thumbs' values can sit in the ticks' row.
         &-root {
             --cursor: pointer;
+            --thumb-size: var(--size-500);
             --ticks-gap-horizontal: var(--gap-horizontal);
             --ticks-gap-vertical: var(--gap-vertical);
-            --thumb-size: var(--size-500);
         }
 
         &-separator {
@@ -387,20 +383,32 @@
             --thickness: var(--size-200);
         }
 
+        // Chained through '.group', as is each variant's gap, so they win over the group's own regardless of
+        // stylesheet order.
+        &.group {
+            --gap-horizontal: var(--size-400);
+            --gap-vertical: var(--size-200);
+        }
 
-        @include tokens.state(disabled) {
-            // The scrub has no disabled state of its own, so its label and tape stop taking the pointer here.
-            .range-filter-fields {
-                --pointer-events: none;
+        .range {
+            // Between the thumbs, clipped square by the track's own rounding.
+            &-fill {
+                --border-radius: 0px;
+                --left: calc(var(--low) * 100%);
+                --right: calc((1 - var(--high)) * 100%);
             }
 
-            .range-filter-root {
-                --cursor: not-allowed;
-            }
-
-            .range-filter-thumb {
-                --scale-active: var(--scale-default);
-                --scale-hover: var(--scale-default);
+            // A bar across the track from the selection's nearer edge to the pointer, on whichever side it hovers.
+            &-ghost {
+                --border-radius: 999px;
+                --end: max(var(--preview), var(--low));
+                --height: var(--thickness);
+                --left: calc(var(--start) * 100%);
+                --start: min(var(--preview), var(--high));
+                --thickness: var(--size-200);
+                --top: 50%;
+                --translate: 0 -50%;
+                --width: calc((var(--end) - var(--start)) * 100%);
             }
         }
     }
@@ -437,18 +445,18 @@
         --width: 384px;
 
 
-        .range-fill {
-            --width: var(--fill-width);
-        }
-
-        // As far as the fill would reach to the hovered value, under the fill so only the stretch past it shows.
-        .range-ghost {
-            --border-radius: var(--border-radius-400);
-            --width: calc(var(--thumb-size) + var(--travel) * var(--preview));
-        }
-
-
         &--inline {
+            .range {
+                &-surface-unit {
+                    --font-weight: var(--font-weight-400);
+                    --margin-horizontal: var(--size-100);
+                }
+
+                &-surface-value {
+                    --font-size: var(--font-size-400);
+                }
+            }
+
             // 1 while its centre, a handle's width either side, falls in the label's or the value's box as the group
             // measures them, else 0.
             .range-surface-handle {
@@ -458,25 +466,16 @@
                 );
             }
 
-            // Chained like the text's own values, so these outrank them.
-            .range-surface-label.group-label,
-            .range-surface-value.inline-edit {
-                --ink-fill: var(--color-surface);
-            }
-
             // One box for both, so the overlay insets them alike: the same height, and the value's padding either side.
             .range-surface-label.group-label {
                 --height: var(--size-500);
                 --padding-horizontal: var(--size-200);
             }
 
-            .range-surface-unit {
-                --font-weight: var(--font-weight-400);
-                --margin-horizontal: var(--size-100);
-            }
-
-            .range-surface-value {
-                --font-size: var(--font-size-400);
+            // Chained like the text's own values, so these outrank them.
+            .range-surface-label.group-label,
+            .range-surface-value.inline-edit {
+                --ink-fill: var(--color-surface);
             }
 
             // Its row sized by the box rather than the inline edit's own line height.
@@ -488,7 +487,6 @@
                 --row-height: 0px;
             }
         }
-
 
         &-control {
             @extend %surface-lower;
@@ -504,15 +502,16 @@
             --tick-width: 1px;
 
 
-            &:has(> .range-surface-input:hover) > .range-surface-handle {
-                --opacity-behind: 0.6;
-            }
-
             // Last, so held outranks pointed at.
             &:has(> .range-surface-input:active) > .range-surface-handle {
                 --opacity-behind: 1;
             }
+
+            &:has(> .range-surface-input:hover) > .range-surface-handle {
+                --opacity-behind: 0.6;
+            }
         }
+
 
         // Surface-colored, so it reads against the primary fill it rides on. Clear of any text above the track, so whole;
         // behind it, faint at rest, stronger while the track is pointed at, whole again while held. Its centre is in the
@@ -534,8 +533,17 @@
             }
         }
 
+
         &-input {
             --cursor: ew-resize;
+        }
+
+        // Transparent, so the text shows only its ink. The value's own color stays, for the field that edits it.
+        &-label.group-label {
+            --color: transparent;
+            --height: auto;
+            --padding-horizontal: 0px;
+            --padding-vertical: 0px;
         }
 
         // The inks its gradient paints; the label keeps the group label's own size and weight. Chained through
@@ -545,14 +553,6 @@
         &-value.inline-edit {
             --ink: var(--color-text-400);
             --ink-fill: var(--ink);
-        }
-
-        // Transparent, so the text shows only its ink. The value's own color stays, for the field that edits it.
-        &-label.group-label {
-            --color: transparent;
-            --height: auto;
-            --padding-horizontal: 0px;
-            --padding-vertical: 0px;
         }
 
         // Takes the value's weight unless a variant sets its own.
@@ -572,6 +572,18 @@
             --margin-end: calc(var(--box-padding-start) * -1);
             --margin-start: auto;
             --margin-vertical: calc((1em - var(--row-height)) / 2);
+        }
+
+        .range {
+            &-fill {
+                --width: var(--fill-width);
+            }
+
+            // As far as the fill would reach to the hovered value, under the fill so only the stretch past it shows.
+            &-ghost {
+                --border-radius: var(--border-radius-400);
+                --width: calc(var(--thumb-size) + var(--travel) * var(--preview));
+            }
         }
     }
 
