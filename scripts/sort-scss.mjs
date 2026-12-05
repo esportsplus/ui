@@ -9,6 +9,8 @@ const help = `Usage: node sort-scss.mjs --check|--write <file.scss|directory>...
 
 Alphabetize sibling selectors and declaration properties recursively.
 Group sibling .prefix-* classes into .prefix { &-* { ... } } blocks.
+Move declaration-only @media, then @include tokens.state(...), ahead of the first &-* / &--* sibling rule.
+Sort grouped rules (&-a, &-b / &:hover, &[open]) after &--* modifiers and ahead of the first single &-* rule.
 Sorting is strict and may change the cascade or Sass evaluation behavior.
 At-rules, Sass assignments, and interpolated names remain ordering boundaries.
 Duplicate properties retain their relative order. Keyframe steps stay in place.
@@ -18,6 +20,18 @@ Exit codes: 0 = success, 1 = unsorted (--check), 2 = invalid input or I/O error.
 
 function compare(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
+}
+
+// `&` or `&-element`, then any pseudo classes, pseudo elements and attributes: the parts of a grouped
+// rule that moves ahead of the single element rules.
+const GROUPED_PART = /^&(?:-(?!-)[\w-]*)?(?::{1,2}[\w-]+(?:\([^()]*\))?|\[[^\]]*\])*$/;
+
+// A grouped rule (`&-link, &-trigger`, `&:hover, &[aria-expanded='true']`) keys between the `&--modifier` rules and the first single
+// `&-element` rule; '-' sorts below every name character, and U+FFFF above anything after `&--`.
+function selectorKey(selector) {
+  const text = selector.trim();
+  const parts = text.split(",");
+  return parts.length > 1 && parts.every((part) => GROUPED_PART.test(part.trim())) ? "&--￿" + text : text;
 }
 
 function sortableKind(node, keyframes) {
@@ -72,8 +86,8 @@ function sortContainer(container) {
     const original = units.slice(start, end);
     const sorted = original.toSorted((a, b) =>
       compare(
-        kind === "decl" ? a.node.prop : a.node.selector.trim(),
-        kind === "decl" ? b.node.prop : b.node.selector.trim(),
+        kind === "decl" ? a.node.prop : selectorKey(a.node.selector),
+        kind === "decl" ? b.node.prop : selectorKey(b.node.selector),
       ),
     );
     if (sorted.some((unit, index) => unit !== original[index])) {
@@ -110,6 +124,56 @@ function sortContainer(container) {
       container.raws.after = "\n" + (container.raws.after ?? "");
     }
   }
+}
+
+// A block's own `@media` (declarations only) and then its `@include tokens.state(...)` belong after
+// its declarations and pseudo rules, before any `&--modifier` / `&-element` rule. `@media` wrapping
+// nested selectors (`@media (hover: hover) { &:hover {} }`) is a relational rule and stays put.
+function hoistBlockAtRules(container, newline) {
+  if (!container.nodes) return;
+  for (const node of container.nodes) hoistBlockAtRules(node, newline);
+
+  const units = unitsFor(container.nodes);
+  const isMedia = (unit) => unit.node?.type === "atrule" && unit.node.name === "media"
+    && unit.node.nodes?.some((child) => child.type === "decl")
+    && unit.node.nodes.every((child) => child.type === "decl" || child.type === "comment");
+  const isState = (unit) => unit.node?.type === "atrule" && unit.node.name === "include"
+    && /^tokens\.state\s*\(/.test(unit.node.params);
+  const original = units.filter((unit) => isMedia(unit) || isState(unit));
+  if (!original.length) return;
+
+  const moving = [...original.filter(isMedia), ...original.filter(isState)];
+  const anchor = units.findIndex((unit) => unit.node?.type === "rule"
+    && /^&-/.test(unit.node.selector.trim()));
+
+  if (anchor === -1 || units.indexOf(original.at(-1)) < anchor) {
+    // Already ahead of every modifier/element: only put @media before states, keeping each slot's spacing.
+    if (moving.every((unit, index) => unit === original[index])) return;
+    const spacing = original.map((unit) => unit.nodes[0].raws.before);
+    const slots = original.map((unit) => units.indexOf(unit));
+    moving.forEach((unit, index) => {
+      unit.nodes[0].raws.before = spacing[index];
+      units[slots[index]] = unit;
+    });
+  }
+  else {
+    const rest = units.filter((unit) => !original.includes(unit));
+    const at = rest.indexOf(units[anchor]);
+    const indent = /([\t ]*)$/.exec(units[anchor].nodes[0].raws.before ?? "")[1];
+    const neighbour = new Map(units.map((unit, index) => [unit, units[index - 1]]));
+    rest.splice(at, 0, ...moving);
+    // Units whose preceding statement is unchanged keep their spacing. Otherwise: two blank lines after
+    // declarations (new group), one after pseudo rules or each other (same group).
+    moving.forEach((unit) => {
+      const before = rest[rest.indexOf(unit) - 1];
+      if (before === neighbour.get(unit)) return;
+      unit.nodes[0].raws.before = (!before ? newline
+        : before.node?.type === "decl" ? newline.repeat(3) : newline.repeat(2)) + indent;
+    });
+    units.splice(0, units.length, ...rest);
+  }
+  container.removeAll();
+  for (const unit of units) container.append(unit.nodes);
 }
 
 function nestPrefixes(container, indent, newline) {
@@ -165,9 +229,11 @@ function nestPrefixes(container, indent, newline) {
 
 export function sortScss(source, file = "input.scss") {
   const root = scss.parse(source, { from: file });
+  const newline = source.includes("\r\n") ? "\r\n" : "\n";
+  hoistBlockAtRules(root, newline);
   sortContainer(root);
   const indent = source.match(/\n([\t ]+)\S/)?.[1] ?? "    ";
-  nestPrefixes(root, indent, source.includes("\r\n") ? "\r\n" : "\n");
+  nestPrefixes(root, indent, newline);
   sortContainer(root);
   return root.toString(scss.stringify);
 }

@@ -30,6 +30,22 @@ remain separate so their declarations and Sass scope are preserved. Complex
 selectors, interpolation, and ordering boundaries are not crossed; groups inside
 at-rules are handled within their own scope. Comments move with their rules.
 
+Within each selector, its own `@media` blocks (declarations only) and then its
+`@include tokens.state(...)` blocks are moved to just before the first `&-*` or
+`&--*` sibling rule, each kind keeping its relative order. When none follow such a
+rule, they stay in place and only `@media` is put ahead of states. `@media` that wraps
+nested selectors (`@media (hover: hover) { &:hover {} }`) is never moved. A moved
+statement keeps its spacing when the statement before it is unchanged; otherwise it
+gets two blank lines after declarations and one after anything else. This runs
+before sorting, so the modifiers and elements they used to split become one sorted run.
+
+A grouped rule whose every selector is `&` or `&-element`, optionally followed by
+pseudo classes, pseudo elements and attributes (`&-link, &-trigger`,
+`&:hover, &[aria-expanded='true']`), sorts after the `&--*` modifier rules and
+ahead of the first single `&-*` rule; groups sort among themselves by their full
+text. Groups containing modifiers, classes (`&.--active`), combinators or nested
+parentheses in a pseudo class sort as usual.
+
 Leading comments move with the following statement; same-line trailing comments
 move with the preceding statement. Existing whitespace and value text are
 retained where possible. This organizes source; it does not impose indentation

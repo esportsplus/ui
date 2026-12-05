@@ -125,22 +125,29 @@ Within a block, in this order. Two blank lines separate each group; one blank li
 
 1. `@extend`s, then variables (`--*`), then properties — each alphabetical. Sass `$variables` the block's selectors
    need follow the properties as their own group.
-2. Pseudo elements (`&::after`), nested `:where()` / descendant rules, `@media` for the block itself
+2. Pseudo elements (`&::after`), nested `:where()` / descendant rules, `@media` for the block itself, then
+   `@include tokens.state(...)`. States describe the block itself, so they come before any modifier or element; a
+   modifier's own states then follow the base states in the cascade.
 3. Modifiers `&--*`, alphabetical
 4. Elements `&-*`, alphabetical
-5. State / relational selectors (`&:has(...)`, `&:not(...)`, `&[aria-*]`, `&.--placed`), `@include tokens.state(...)`,
-   and descendant selectors (`.button-check`, `svg`)
+5. Relational selectors (`&:has(...)`, `&:not(...)`, `&[aria-*]`, `&.--placed`) and descendant selectors
+   (`.button-check`, `svg`)
 
 - A selector list sorts by its first selector (`&--kbd, &--tactile` sorts as `&--kbd`), ahead of the single rule of the
   same name. An `@each` sits where the selectors it generates would, and a cluster of related rules (one per
   direction, an element and its qualified forms such as `&-toolbar.tooltip-content` then
   `&-toolbar--instant.tooltip-content`) stays together at its first selector's position.
-- `@media (hover: hover) { &:hover { ... } }` is a state (group 5), not an `@media` for the block.
+- `@media (hover: hover) { &:hover { ... } }` is a relational selector (group 5), not an `@media` for the block.
 - The cascade outranks the alphabet. When two rules of equal specificity set the same property and the result depends
   on which comes later, keep the working order and say so in a comment on the rule that has to stay put. Never reorder
   such a pair to satisfy this section.
-- `scripts/sort-scss.mjs` sorts by raw selector text and knows neither these groups nor the cascade exception. Don't
-  run `--write` on components until it does.
+- `scripts/sort-scss.mjs` moves a block's own `@media` (declarations only), then its `@include tokens.state(...)`,
+  ahead of the first `&-*` / `&--*` rule in the same selector. `@media` wrapping nested selectors stays put. A grouped
+  rule whose every part is `&` or `&-element`, optionally followed by pseudo-classes, pseudo-elements or attributes
+  (`&-link, &-trigger`, `&:hover, &[aria-expanded]`), sorts after the `&--*` modifiers and ahead of the first single
+  `&-*` rule. Beyond that it
+  sorts by raw selector text and knows neither the other groups nor the cascade exception. Don't run `--write` on
+  components until it does.
 
 
 ## SCSS style

@@ -25,6 +25,14 @@ NodeTest.test("nests prefixed classes with equivalent CSS, comments and stable o
   NodeAssert.equal(sortScss(output), output);
 });
 
+NodeTest.test("sorts grouped element rules after modifiers and ahead of single elements", () => {
+  const input = `.b {\n  color: red;\n\n  &-label { color: red; }\n  &-list,\n  &-ruler { display: flex; }\n  &--instant &-segment { color: blue; }\n  &:hover,\n  &[aria-expanded] { color: green; }\n  &-link,\n  &-trigger { color: blue; }\n}\n`;
+  const output = sortScss(input);
+  NodeAssert.deepEqual(scss.parse(output).first.nodes.filter((n) => n.type === "rule").map((n) => n.selector.replace(/\s+/g, " ")),
+    ["&--instant &-segment", "&-link, &-trigger", "&-list, &-ruler", "&:hover, &[aria-expanded]", "&-label"]);
+  NodeAssert.equal(sortScss(output), output);
+});
+
 NodeTest.test("prefix grouping respects scopes, complex selectors and Sass boundaries", () => {
   const input = `.spec-a { color: red; }\n$gap: 1px;\n.spec-b { color: blue; }\n.spec-c:hover { color: red; }\n.spec-d { color: green; }\n@media (width > 1px) { .item-a { color: red; } .item-b { color: blue; } }`;
   const output = sortScss(input);
@@ -214,4 +222,18 @@ NodeTest.test("CLI refuses invalid input before writing any file in the batch", 
   } finally {
     await NodeFSP.rm(dir, { recursive: true, force: true });
   }
+});
+
+NodeTest.test("moves tokens.state includes ahead of modifiers and elements", () => {
+  const input = `.block {\n    color: red;\n\n\n    &--b {\n        color: blue;\n    }\n\n\n    &-a {\n        color: green;\n    }\n\n\n    @include tokens.state(active) {\n        color: black;\n    }\n\n    @include tokens.state(hover) {\n        color: white;\n    }\n}\n`;
+  const output = sortScss(input);
+  NodeAssert.equal(output, `.block {\n    color: red;\n\n\n    @include tokens.state(active) {\n        color: black;\n    }\n\n    @include tokens.state(hover) {\n        color: white;\n    }\n\n\n    &--b {\n        color: blue;\n    }\n\n\n    &-a {\n        color: green;\n    }\n}\n`);
+  NodeAssert.equal(sortScss(output), output);
+});
+
+NodeTest.test("moves block @media ahead of states and leaves selector @media in place", () => {
+  const input = `.x {\n    color: red;\n\n\n    &--a {\n        color: blue;\n    }\n\n\n    @include tokens.state(active) {\n        color: black;\n    }\n\n    @media (prefers-reduced-motion: reduce) {\n        transition: none;\n    }\n\n    @media (hover: hover) {\n        &:hover {\n            color: green;\n        }\n    }\n}\n`;
+  const output = sortScss(input);
+  NodeAssert.equal(output, `.x {\n    color: red;\n\n\n    @media (prefers-reduced-motion: reduce) {\n        transition: none;\n    }\n\n    @include tokens.state(active) {\n        color: black;\n    }\n\n\n    &--a {\n        color: blue;\n    }\n\n    @media (hover: hover) {\n        &:hover {\n            color: green;\n        }\n    }\n}\n`);
+  NodeAssert.equal(sortScss(output), output);
 });
