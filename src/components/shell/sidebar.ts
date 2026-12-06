@@ -223,16 +223,7 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
     let current = sidebars.frames[edge],
         gesture = drag({
             begin: (e) => {
-                let target = e.target as HTMLElement;
-
-                // A press past the target's client box is on its scrollbar.
-                if (
-                    e.button !== 0 ||
-                    !sidebars.stationary(edge) ||
-                    !shown(sidebars, edge) ||
-                    target.closest(FIELDS) ||
-                    (target.clientWidth > 0 && (e.offsetX > target.clientWidth || e.offsetY > target.clientHeight))
-                ) {
+                if (e.button !== 0 || !shown(sidebars, edge) || !sidebars.stationary(edge) || (e.target as Element).closest(FIELDS)) {
                     return null;
                 }
 

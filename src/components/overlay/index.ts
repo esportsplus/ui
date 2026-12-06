@@ -370,14 +370,8 @@ export default component(
 
                 let target = e.target as HTMLElement;
 
-                // Only the top layer drags, and a press past the target's client box is on its scrollbar.
-                if (
-                    self.covered ||
-                    outside(element, e) ||
-                    target.closest(INTERACTIVE) ||
-                    selectable(target, element) ||
-                    (target.clientWidth > 0 && (e.offsetX > target.clientWidth || e.offsetY > target.clientHeight))
-                ) {
+                // Only the top layer drags.
+                if (self.covered || outside(element, e) || target.closest(INTERACTIVE) || selectable(target, element)) {
                     return null;
                 }
 

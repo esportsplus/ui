@@ -26,6 +26,8 @@ type Drag = Velocity & {
     originX: number;
     originY: number;
     pointer: number;
+    // What was pressed, checked for a scrollbar under the press only once the press turns into a drag.
+    target: Element | null;
     width: number;
     // Where it stands, resistance included.
     x: number;
@@ -197,6 +199,18 @@ function outward(directions: Direction[], axis: Direction['axis'], value: number
     return 0;
 }
 
+// A press past the target's client box was on its scrollbar. Read only once a press turns into a drag, which reads
+// layout anyway, so a plain press never forces it.
+function scrollbar({ originX, originY, target }: Drag) {
+    if (!target || target.clientWidth === 0) {
+        return false;
+    }
+
+    let rect = target.getBoundingClientRect();
+
+    return originX > rect.left + target.clientLeft + target.clientWidth || originY > rect.top + target.clientTop + target.clientHeight;
+}
+
 
 // Carries a let-go element on for its '--fling-duration', leaving at the speed it was let go at and easing to a stop,
 // so a light toss drifts a little and a hard one goes far; let go at rest, it drifts the way it was dragged. Null without
@@ -248,6 +262,7 @@ const drag = ({ begin, capture, measure, move, release }: Options) => {
                 originX: e.clientX,
                 originY: e.clientY,
                 pointer: e.pointerId,
+                target: e.target as Element | null,
                 width: 0,
                 x: 0,
                 y: 0
@@ -267,6 +282,11 @@ const drag = ({ begin, capture, measure, move, release }: Options) => {
             // retarget the click of a plain tap away from the control under the pointer.
             if (!current.captured) {
                 if (Math.hypot(free(directions, 'x') ? dx : 0, free(directions, 'y') ? dy : 0) <= THRESHOLD) {
+                    return;
+                }
+
+                if (scrollbar(current)) {
+                    current = null;
                     return;
                 }
 
