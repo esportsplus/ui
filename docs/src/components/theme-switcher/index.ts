@@ -6,7 +6,7 @@ import 'docs/components/theme-switcher/scss/index.scss';
 
 // Switches the theme from any page.
 const themeSwitcher = () => html`
-    <div class='theme-switcher'>
+    <div class='theme-switcher --surface'>
         ${theme.swatches({ mode })}
     </div>
 `;

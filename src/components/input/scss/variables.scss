@@ -4,7 +4,6 @@
 @use 'css-utilities/box-shadow';
 @use 'css-utilities/color';
 @use 'css-utilities/font/geist';
-@use 'css-utilities/surface';
 
 // A compact field's overlay icon shrinks with it. Qualified past the group's own overlay icon size.
 .group:has(> .group-item--overlay):has(> .input--compact) > .group-item--overlay.icon {

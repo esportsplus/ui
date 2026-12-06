@@ -1,6 +1,5 @@
 @use 'css-utilities/box-shadow';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 // Both controls raise off their parent on the surface's fill and shadow, sized to one 24px keycap line, with no border
 // until a variant adds one. The input and button stylesheets load first, so their own fill, size and press variants are
@@ -29,8 +28,10 @@
     }
 
     &-input {
-        @extend %color-text, %surface-raise;
+        @extend %color-text;
+
         --border-width-active: var(--border-width-500);
+        --surface-step: 1;
 
         &:not(.input--compact) {
             --padding-vertical: var(--size-200);

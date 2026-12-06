@@ -1,5 +1,4 @@
 @use '/tokens';
-@use 'css-utilities/surface';
 
 .uptime {
     --color: var(--color-text-400);
@@ -130,11 +129,10 @@
             --line-width: var(--border-width-400);
 
             :where([data-theme='dark']) & {
-                @include surface.step(1);
+                --surface-step: 1;
             }
 
             :where([data-theme='light']) & {
-                @include surface.step(0);
             }
         }
     }

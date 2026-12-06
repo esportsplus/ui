@@ -3,6 +3,7 @@ import { component, html, type Attributes } from '@esportsplus/template';
 import capsLock from '@esportsplus/ui/svg/caps-lock.svg';
 import icon from '~/components/icon';
 import '~/components/button/scss/index.scss';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -42,7 +43,7 @@ export default component(
                     onwindowpointerdown: read
                 }}
             >
-                <kbd aria-hidden='true' class='button button--kbd capslock-key'>
+                <kbd aria-hidden='true' class='button --surface button--kbd capslock-key'>
                     <span class='capslock-key-light'></span>
                     ${icon({ class: 'capslock-key-icon' }, capsLock)}
                 </kbd>

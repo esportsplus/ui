@@ -56,7 +56,7 @@ function matchAt(matches: readonly Match[], offset: number) {
 // An icon button labelled for assistive technology, with the label as its native tooltip.
 function action(label: string, href: string, onclick: VoidFunction, direction = '') {
     return html`
-        <button aria-label='${label}' class='button code-editor-find-button' title='${label}' type='button' ${{ onclick }}>
+        <button aria-label='${label}' class='button --surface code-editor-find-button' title='${label}' type='button' ${{ onclick }}>
             ${icon({ 'aria-hidden': 'true', class: ['code-editor-find-icon', direction] }, href)}
         </button>
     `;
@@ -156,7 +156,7 @@ const find = (host: Host) => {
         return html`
             <button
                 aria-label='${title}'
-                class='button code-editor-find-button code-editor-find-button--toggle'
+                class='button --surface code-editor-find-button code-editor-find-button--toggle'
                 title='${title}'
                 type='button'
                 ${{
@@ -240,7 +240,7 @@ const find = (host: Host) => {
         template: () => html`
             <div
                 aria-label='Find and replace'
-                class='code-editor-find'
+                class='code-editor-find --surface'
                 role='search'
                 ${{
                     class: () => state.open && '--active',
@@ -310,14 +310,14 @@ const find = (host: Host) => {
                         value: () => state.replacement
                     })}
                     <button
-                        class='button code-editor-find-button code-editor-find-button--text'
+                        class='button --surface code-editor-find-button code-editor-find-button--text'
                         type='button'
                         ${{ disabled: () => !state.replaceable, onclick: (e: MouseEvent) => keep(e, () => api.replace(state.replacement)) }}
                     >
                         Replace
                     </button>
                     <button
-                        class='button code-editor-find-button code-editor-find-button--text'
+                        class='button --surface code-editor-find-button code-editor-find-button--text'
                         type='button'
                         ${{
                             disabled: () => !state.replaceable || state.truncated,

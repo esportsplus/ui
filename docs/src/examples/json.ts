@@ -8,7 +8,7 @@ export default {
         {
             render: () => html`
                 <button
-                    class='button'
+                    class='button --surface'
                     onclick='${() => json.download({ component: 'json', exported: true, values: [1, 2, 3] }, 'demo')}'
                     type='button'
                 >

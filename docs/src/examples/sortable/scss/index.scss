@@ -1,6 +1,5 @@
 @use 'css-utilities/border';
 @use 'css-utilities/group';
-@use 'css-utilities/surface';
 
 
 .sortable-demo {
@@ -72,7 +71,7 @@
         width: min(320px, 100%);
 
         &--group {
-            @extend %surface-lower;
+            --surface-step: -1;
             background: var(--surface-background-default);
             border-radius: 14px;
             flex: 1;
@@ -104,7 +103,7 @@
     }
 
     &-row {
-        @extend %surface-raise;
+        --surface-step: 1;
         align-items: center;
         background: var(--surface-background-default);
         border: 1px solid var(--surface-border-default);
@@ -137,7 +136,7 @@
     }
 
     &-tool {
-        @extend %surface-raise;
+        --surface-step: 1;
         align-items: center;
         background: var(--surface-background-default);
         border: 1px solid var(--surface-border-default);

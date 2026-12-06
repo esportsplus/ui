@@ -226,13 +226,13 @@ function filter({
 
     return group({
         ...attributes,
-        class: ['range-filter', vertical && 'range-filter--vertical', disabled && '--disabled', attributes.class ?? []].flat()
+        class: ['range-filter', '--surface', vertical && 'range-filter--vertical', disabled && '--disabled', attributes.class ?? []].flat()
     }, html`
         <span class='group-label range-filter-label'>${label}</span>
 
         ${reset && html`
             <button
-                class='button button--border button--reveal button--reveal-hover range-filter-reset'
+                class='button --surface button--border button--reveal button--reveal-hover range-filter-reset'
                 onclick='${() => {
                     s.low = min;
                     s.high = single ? min : max;

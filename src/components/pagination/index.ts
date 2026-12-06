@@ -5,6 +5,7 @@ import arrow from '@esportsplus/ui/svg/arrow.svg';
 import arrows from './arrows';
 import cards from './cards';
 import '~/components/button/scss/index.scss';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -72,7 +73,7 @@ const plain = ({ caption = false, onchange, siblings = 1, state: api = reactive(
         <nav aria-label='Pagination' class='pagination' ${attributes}>
             <button
                 aria-disabled='${() => String(api.page <= 1)}'
-                class='button pagination-control pagination-control--previous ${() => api.page <= 1 && '--disabled'}'
+                class='button --surface pagination-control pagination-control--previous ${() => api.page <= 1 && '--disabled'}'
                 onclick='${() => go(api.page - 1)}'
                 type='button'
             >
@@ -85,7 +86,7 @@ const plain = ({ caption = false, onchange, siblings = 1, state: api = reactive(
                     <button
                         aria-current='${() => cell.value === api.page ? 'page' : 'false'}'
                         aria-hidden='${() => String(cell.value === DOTS)}'
-                        class='button pagination-page ${() => cell.value === DOTS ? 'pagination-page--dots' : cell.value === api.page && '--active'}'
+                        class='button --surface pagination-page ${() => cell.value === DOTS ? 'pagination-page--dots' : cell.value === api.page && '--active'}'
                         onclick='${() => cell.value !== DOTS && go(cell.value)}'
                         tabindex='${() => cell.value === DOTS ? -1 : 0}'
                         type='button'
@@ -97,7 +98,7 @@ const plain = ({ caption = false, onchange, siblings = 1, state: api = reactive(
 
             <button
                 aria-disabled='${() => String(api.page >= total)}'
-                class='button pagination-control pagination-control--next ${() => api.page >= total && '--disabled'}'
+                class='button --surface pagination-control pagination-control--next ${() => api.page >= total && '--disabled'}'
                 onclick='${() => go(api.page + 1)}'
                 type='button'
             >

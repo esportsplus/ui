@@ -73,7 +73,7 @@ const statusbar = (model: EditorWorkspaceModel, nextProblem: () => Promise<boole
     function item(kind: string, label: () => string, onclick: (event: MouseEvent) => void, title: string | (() => string) = label) {
         return html`
             <button
-                class='button code-workspace-status-item code-workspace-status-item--${kind}'
+                class='button --surface code-workspace-status-item code-workspace-status-item--${kind}'
                 type='button'
                 ${{ 'aria-label': title, onclick, title }}
             >
@@ -168,7 +168,7 @@ const statusbar = (model: EditorWorkspaceModel, nextProblem: () => Promise<boole
                             <span class='code-workspace-status-item code-workspace-status-item--selections'>${() => state.selections} selections</span>
                         `}
                         <button
-                            class='button code-workspace-status-item code-workspace-status-item--problems'
+                            class='button --surface code-workspace-status-item code-workspace-status-item--problems'
                             type='button'
                             ${{
                                 'aria-label': problems,
@@ -239,7 +239,7 @@ const statusbar = (model: EditorWorkspaceModel, nextProblem: () => Promise<boole
 
             return html`
                 <button
-                    class='button code-workspace-autosave'
+                    class='button --surface code-workspace-autosave'
                     type='button'
                     ${{
                         'aria-label': () => `Auto save: ${AUTO_SAVE_MODES[preferences.autoSave]}`,

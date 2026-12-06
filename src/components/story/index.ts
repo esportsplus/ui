@@ -2,6 +2,7 @@ import { component, html, type Attributes, type Renderable } from '@esportsplus/
 import { reactive } from '@esportsplus/reactivity';
 import { drag, INTERACTIVE, type Direction } from '~/shared/drag';
 import '~/components/frame/scss/index.scss';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -307,7 +308,7 @@ function template(this: { attributes?: Partial<A> } | void, { duration, label = 
             </div>
 
             <div
-                class='story-track ${() => (view.held || state.paused) && 'story-track--dimmed'}'
+                class='story-track --surface ${() => (view.held || state.paused) && 'story-track--dimmed'}'
                 onconnect='${(element: HTMLElement) => { track = element; }}'
                 style='${() => `--i: ${state.index - view.offset}`}'
             >

@@ -76,7 +76,7 @@ function field<R>(draft: Draft<R>, id: string, on: Handlers) {
             aria-describedby='${id}-message'
             aria-label='${draft.element ? `Rename ${draft.element.name}` : `New ${draft.kind} name`}'
             autocomplete='off'
-            class='file-tree-input'
+            class='file-tree-input --surface'
             spellcheck='false'
             type='text'
             ${{

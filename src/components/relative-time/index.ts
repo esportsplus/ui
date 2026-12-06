@@ -3,6 +3,7 @@ import { computed, effect, onCleanup, reactive, ReactiveArray, read, untrack } f
 import tooltip from '~/components/tooltip';
 import { deadline } from '~/shared/deadline';
 import { viewport } from '~/shared/viewport';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -334,7 +335,7 @@ function template(this: { attributes?: Partial<A> } | void, { date, state = reac
     let hover = tooltip.onhover.trigger({
         content: () => html`
             <span
-                class='tooltip-message relative-time-tooltip'
+                class='tooltip-message --surface relative-time-tooltip'
                 id='${id}'
                 role='tooltip'
                 ${this?.attributes?.[RELATIVE_TIME_TOOLTIP]}

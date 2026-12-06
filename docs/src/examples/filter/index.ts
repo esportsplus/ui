@@ -47,7 +47,7 @@ function demo(layout: 'capped' | 'grid' | 'rows') {
 
             <ul class='filter-demo-items ${layout !== 'rows' && 'filter-demo-items--' + layout}' ${controller.list}>
                 ${assets.map((asset, index) => html`
-                    <li class='filter-demo-item ${layout === 'rows' && 'filter-demo-item--row'}' ${controller.item(index)}>
+                    <li class='filter-demo-item --surface ${layout === 'rows' && 'filter-demo-item--row'}' ${controller.item(index)}>
                         <span class='filter-demo-name'>${asset.name}</span>
                         <span class='filter-demo-meta'>${asset.kind} · ${asset.size}</span>
                     </li>

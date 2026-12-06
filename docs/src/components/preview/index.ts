@@ -76,7 +76,7 @@ const template = component(
 
         return html`
             <div
-                class='card preview'
+                class='card --surface preview'
                 id='${id ?? ''}'
                 ${attributes}
                 ${{

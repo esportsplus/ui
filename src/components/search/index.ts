@@ -1,5 +1,6 @@
 import button from './button';
 import input from './input';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

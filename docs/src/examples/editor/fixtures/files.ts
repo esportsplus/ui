@@ -136,7 +136,7 @@ console.log(greet(person));
         </style>
     </head>
     <body>
-        <main class="card">Hello &amp; welcome</main>
+        <main class="card --surface">Hello &amp; welcome</main>
         <script>
             const greeting = "Hello";
             console.log(greeting);

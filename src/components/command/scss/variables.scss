@@ -1,5 +1,4 @@
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 .command {
     --color: var(--color-text-500);
@@ -11,19 +10,16 @@
     }
 
 
-    &-body,
-    &-keys {
-        --surface-level: 1;
-    }
-
     // A level below the dialog, so it reads darker in dark mode and the footer stays on the lighter frame. Its radius
     // nests inside the dialog's across the margin.
     &-body {
-        @extend %surface-raise;
         --background: var(--surface-background-default);
         --border-radius: calc(var(--border-radius-600) - var(--margin-horizontal));
         --margin-horizontal: 1px;
         --margin-vertical: 1px;
+        // Level 1, from the dialog's -1, without a shadow of its own for the search inside to read.
+        --surface-shadow-weight: 0;
+        --surface-step: 2;
     }
 
     &-count {
@@ -43,7 +39,6 @@
     }
 
     &-dialog.overlay {
-        @extend %surface-lower;
         --background: var(--surface-background-default);
         --border-radius: var(--border-radius-600);
         --box-shadow: var(--surface-shadow-default);
@@ -53,12 +48,16 @@
         // pixels, so the layer never sits between them.
         --offset: round(20vh, 1px);
         --scale: 0.98;
-        --surface-level: -1;
+        --surface-step: -1;
 
 
         @media (prefers-reduced-motion: reduce) {
             --scale: 1;
         }
+    }
+
+    &-keys {
+        --surface-level: 1;
     }
 
     // Frosted over the page, as 'toast--glass' is, and named after the glass modifier's blur so either reads the same.

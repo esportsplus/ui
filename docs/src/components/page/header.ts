@@ -33,7 +33,7 @@ export default ({ breadcrumb: trail, description, note, title }: Header) => html
         <p class='page-subtitle'>${description}</p>
 
         ${note && html`
-            <div class='card page-note'>
+            <div class='card page-note --surface'>
                 ${icon({ 'aria-hidden': 'true', class: 'page-note-icon' }, info)}
                 <span>${note}</span>
             </div>

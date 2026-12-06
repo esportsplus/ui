@@ -1,6 +1,5 @@
 @use 'css-utilities/border';
 @use 'css-utilities/box-shadow';
-@use 'css-utilities/surface';
 
 // Qualified by the class each part shares an element with (card, select, button, highlight, icon, code viewer), so
 // these win over that component's own variables whatever order the stylesheets load in.
@@ -26,7 +25,7 @@
         }
 
         &-select.select {
-            @extend %border-surface, %box-shadow-surface, %surface;
+            @extend %border-surface, %box-shadow-surface;
             --font-size: var(--font-size-300);
             --height: 28px;
             --width: auto;

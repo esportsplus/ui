@@ -44,7 +44,7 @@ export default {
                 <div class='highlight-demo-row' style='${row}'>
                     ${highlight()}
                     ${labels.map((label) => html`
-                        <button class='button' type='button'>${label}</button>
+                        <button class='button --surface' type='button'>${label}</button>
                     `)}
                 </div>
             `,
@@ -76,7 +76,7 @@ export default {
                         ${highlight()}
                         ${labels.map((label, index) => html`
                             <button
-                                class='button ${() => state.active === index && '--active'}'
+                                class='button --surface ${() => state.active === index && '--active'}'
                                 onclick='${() => state.active = index}'
                                 style='border-radius: 999px;'
                                 type='button'
@@ -107,7 +107,7 @@ export default {
                     ${highlight()}
                     ${radii.map((radius, index) => html`
                         <button
-                            class='button'
+                            class='button --surface'
                             style='border-radius: ${radius}; height: 64px;'
                             type='button'
                         >

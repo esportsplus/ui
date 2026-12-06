@@ -16,7 +16,7 @@ const STATS = [
 
 
 function card(...content: Renderable<unknown>[]) {
-    return html`<div class='card story-demo-card'>${content}</div>`;
+    return html`<div class='card --surface story-demo-card'>${content}</div>`;
 }
 
 function stat({ caption, value }: typeof STATS[number]) {

@@ -1,10 +1,8 @@
 @use 'css-utilities/box-shadow';
-@use 'css-utilities/surface';
 
 .color-picker {
     // Level with what holds it, so it paints that surface rather than leaving its own colors to chance; set
     // '--surface-level' to lift it off.
-    @extend %surface;
     --background: var(--surface-background-default);
     --border-radius: var(--border-radius-400);
     // Shown under anything see-through: the surface the picker sits on, checked with its own border color.
@@ -16,7 +14,7 @@
     --hairline: inset 0 0 0 1px var(--surface-border-default);
     --knob-shadow:
         0 0 0 1px var(--surface-border-default),
-        0 1px 3px #{surface.shadow-color(3)};
+        0 1px 3px oklch(from var(--surface-shadow-color) l c h / calc(alpha * 3));
 
 
     &--compact,

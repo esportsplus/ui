@@ -695,7 +695,7 @@ export default component(
                             class='command-panel'
                             ${{ onmousedown: keep }}
                         >
-                            <div class='command-body'>
+                            <div class='command-body --surface'>
                                 <div class='command-search'>
                                     ${search.input(
                                         {
@@ -773,15 +773,15 @@ export default component(
 
                                 ${views.length > 1 && group(
                                     {
-                                        [group.highlight]: { class: 'highlight--surface' },
+                                        [group.highlight]: { class: 'highlight--surface --surface' },
                                         'aria-label': 'Views',
-                                        class: 'group--surface command-tabs',
+                                        class: 'group--surface --surface command-tabs',
                                         role: 'tablist'
                                     },
                                     views.map((view) => html`
                                         <button
                                             aria-controls='${view.key}'
-                                            class='button button--group command-tab'
+                                            class='button --surface button--group command-tab'
                                             id='${view.key}-tab'
                                             role='tab'
                                             tabindex='-1'

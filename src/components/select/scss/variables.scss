@@ -3,7 +3,6 @@
 @use 'css-utilities/border';
 @use 'css-utilities/box-shadow';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 // Closed, it reads as an input: the same fills, edge, shadow, ink and rounding through the same modifiers, raised over
 // its neighbours while open or hovered so the panel covers them. Its panel is a surface above it, whose highlight layer
@@ -161,7 +160,6 @@
         // either side, and over everything the select raises above. Its fill and shadow hold through its own '--active',
         // so it takes the surface's resting values rather than their states.
         &-panel {
-            @extend %surface-raise;
             --background: var(--surface-background-default);
             --border-radius: var(--border-radius-400);
             --box-shadow: var(--surface-shadow-default);
@@ -172,6 +170,7 @@
             // Read by JS to place the panel, and by its scroller, which it sizes.
             --rows: 8;
             --scale: 0.96;
+            --surface-step: 1;
             --transition-duration: 150ms;
             --transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
             --width: auto;

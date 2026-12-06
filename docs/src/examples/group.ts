@@ -25,7 +25,7 @@ export default {
             render: () => html`
                 <div class='group' style='width: min(100%, 320px);'>
                     ${teams.map((team) => html`
-                        <span class='button button--surface'>${team}</span>
+                        <span class='button --surface button--surface'>${team}</span>
                     `)}
                 </div>
             `,
@@ -120,7 +120,7 @@ export default {
             render: () => html`
                 <div class='group group--row' style='width: min(100%, 320px);'>
                     ${teams.map((team) => html`
-                        <span class='button button--surface'>${team}</span>
+                        <span class='button --surface button--surface'>${team}</span>
                     `)}
                 </div>
             `,

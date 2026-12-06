@@ -1065,16 +1065,16 @@ const features = (host: Host, apple: boolean) => {
 
                         return html`
                             <div class='code-editor-lens' ${{ class: () => lens.readonly && 'code-editor-lens--readonly', style: () => lens.style }}>
-                                <button class='button code-editor-lens-action code-editor-lens-action--accept' type='button' ${{ onclick: run('current'), onmousedown: keep }}>Accept current</button>
-                                <button class='button code-editor-lens-action code-editor-lens-action--accept' type='button' ${{ onclick: run('incoming'), onmousedown: keep }}>Accept incoming</button>
-                                <button class='button code-editor-lens-action code-editor-lens-action--accept' type='button' ${{ onclick: run('both'), onmousedown: keep }}>Accept both</button>
-                                <button class='button code-editor-lens-action' type='button' ${{ onclick: run(null), onmousedown: keep }}>Compare</button>
+                                <button class='button --surface code-editor-lens-action code-editor-lens-action--accept' type='button' ${{ onclick: run('current'), onmousedown: keep }}>Accept current</button>
+                                <button class='button --surface code-editor-lens-action code-editor-lens-action--accept' type='button' ${{ onclick: run('incoming'), onmousedown: keep }}>Accept incoming</button>
+                                <button class='button --surface code-editor-lens-action code-editor-lens-action--accept' type='button' ${{ onclick: run('both'), onmousedown: keep }}>Accept both</button>
+                                <button class='button --surface code-editor-lens-action' type='button' ${{ onclick: run(null), onmousedown: keep }}>Compare</button>
                             </div>
                         `;
                     })}
                 </div>
                 <div
-                    class='code-editor-peek'
+                    class='code-editor-peek --surface'
                     role='group'
                     ${{
                         'aria-label': () => peek.label,
@@ -1082,17 +1082,17 @@ const features = (host: Host, apple: boolean) => {
                         style: () => `top: ${peek.top}px;`
                     }}
                 >
-                    <div class='code-editor-peek-bar'>
+                    <div class='code-editor-peek-bar --surface'>
                         <span class='code-editor-peek-title'>${() => peek.label}</span>
-                        <button aria-label='Previous change' class='button code-editor-peek-button' type='button' ${{ onclick: () => navigate('change', true), onmousedown: keep }}>
+                        <button aria-label='Previous change' class='button --surface code-editor-peek-button' type='button' ${{ onclick: () => navigate('change', true), onmousedown: keep }}>
                             ${icon({ 'aria-hidden': 'true', class: 'code-editor-peek-icon icon--up' }, arrow)}
                         </button>
-                        <button aria-label='Next change' class='button code-editor-peek-button' type='button' ${{ onclick: () => navigate('change', false), onmousedown: keep }}>
+                        <button aria-label='Next change' class='button --surface code-editor-peek-button' type='button' ${{ onclick: () => navigate('change', false), onmousedown: keep }}>
                             ${icon({ 'aria-hidden': 'true', class: 'code-editor-peek-icon icon--down' }, arrow)}
                         </button>
                         <button
                             aria-label='Revert change'
-                            class='button code-editor-peek-button'
+                            class='button --surface code-editor-peek-button'
                             type='button'
                             ${{
                                 disabled: () => host.readonly(),
@@ -1121,7 +1121,7 @@ const features = (host: Host, apple: boolean) => {
                         </button>
                         <button
                             aria-label='Close'
-                            class='button code-editor-peek-button'
+                            class='button --surface code-editor-peek-button'
                             type='button'
                             ${{
                                 onclick: () => {

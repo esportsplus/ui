@@ -3,13 +3,14 @@
 @use 'css-utilities/border';
 @use 'css-utilities/box-shadow';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 @use 'css-utilities/text';
 
 // A surface, so its fills and whatever sits in it read from a level above its parent. Flat by default, since most
 // buttons are transparent; a tactile one rises off its parent with the surface's shadow.
 .button {
-    @extend %background-state, %border-state, %box-shadow-state, %color-state, %surface-raise;
+    @extend %background-state, %border-state, %box-shadow-state, %color-state;
+
+    --surface-step: 1;
 
 
     &--black {

@@ -9,6 +9,7 @@ import { measure, slides, timing } from '~/shared/animation';
 import { clamp } from '~/shared/clamp';
 import { keystep } from '~/shared/keystep';
 import '~/css-utilities/font/geist';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -525,7 +526,7 @@ function template(
 
     if (compact) {
         return html`
-            <div class='color-picker color-picker--compact' ${this?.attributes} ${attributes} ${{ style: css }}>
+            <div class='color-picker --surface color-picker--compact' ${this?.attributes} ${attributes} ${{ style: css }}>
                 <div class='color-picker-header'>
                     ${icon({ 'aria-hidden': 'true', class: 'color-picker-icon' }, contrast)}
                     <span class='color-picker-value'>${() => hsl(read())}</span>
@@ -540,7 +541,7 @@ function template(
     }
 
     return html`
-        <div class='color-picker' ${this?.attributes} ${attributes} ${{ style: css }}>
+        <div class='color-picker --surface' ${this?.attributes} ${attributes} ${{ style: css }}>
             ${pad}
 
             <div class='color-picker-channels'>

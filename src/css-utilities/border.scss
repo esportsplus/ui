@@ -1,5 +1,4 @@
 @use '../tokens/scss' as tokens;
-@use './surface';
 
 %border {
     // First, so a color extended alongside it replaces its transparent default.

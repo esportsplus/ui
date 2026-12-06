@@ -144,7 +144,7 @@ export default <T extends Node<T>>(rows: Reactive<T[]>, limit: boolean | number,
                     style: () => `--sticky-push: ${push.offset}px`
                 }}
             >
-                <div class='file-tree-sticky-rows'>
+                <div class='file-tree-sticky-rows --surface'>
                     ${html.reactive(pinned, template)}
                 </div>
             </div>

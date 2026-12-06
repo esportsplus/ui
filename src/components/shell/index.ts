@@ -11,6 +11,7 @@ import state, { allGroups, bounded, contains, docked, findGroup, findSplit, find
 import { resized, separator } from './resize';
 import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle } from './sidebar';
 import subtree from './subtree';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

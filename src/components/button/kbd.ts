@@ -60,7 +60,7 @@ export default component(
 
         return html`
             <kbd
-                class='button button--kbd'
+                class='button --surface button--kbd'
                 ${attributes}
                 ${{
                     // A pointer press shows through ':active'; a key held on the window has no such state.

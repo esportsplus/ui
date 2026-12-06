@@ -34,9 +34,9 @@ export default {
                 }
 
                 return html`
-                    <section aria-label='Profile' class='inline-edit-demo'>
+                    <section aria-label='Profile' class='inline-edit-demo --surface'>
                         <div class='inline-edit-demo-header'>
-                            <span aria-hidden='true' class='inline-edit-demo-avatar'>AM</span>
+                            <span aria-hidden='true' class='inline-edit-demo-avatar --surface'>AM</span>
                             <span aria-hidden='true' class='inline-edit-demo-saved ${() => status.saved && '--active'}'>
                                 ${icon({ class: 'inline-edit-demo-saved-icon' }, check)}
                                 Saved
@@ -69,7 +69,7 @@ export default {
                 let state = reactive({ editing: false, saved: false, value: '' });
 
                 return html`
-                    <div class='inline-edit-demo inline-edit-demo--plain'>
+                    <div class='inline-edit-demo --surface inline-edit-demo--plain'>
                         ${inlineEdit({ label: 'Project name', placeholder: 'Untitled project', state })}
                         <span class='inline-edit-demo-handle'>
                             ${() => state.editing ? 'Editing… Enter saves, Escape cancels' : `Value: ${state.value || '(empty)'}`}
@@ -81,7 +81,7 @@ export default {
         },
         {
             render: () => html`
-                <article aria-label='Trip notes' class='inline-edit-demo inline-edit-demo--page'>
+                <article aria-label='Trip notes' class='inline-edit-demo --surface inline-edit-demo--page'>
                     ${inlineEdit({
                         class: 'inline-edit--seamless inline-edit-demo-title',
                         label: 'Title',
@@ -104,7 +104,7 @@ export default {
         },
         {
             render: () => html`
-                <div class='inline-edit-demo inline-edit-demo--plain'>
+                <div class='inline-edit-demo --surface inline-edit-demo--plain'>
                     ${inlineEdit({ label: 'Unsaved', status: reactive<Status>({ phase: 'unsaved', savedAt: null }), value: 'Edited, not saved yet' })}
                     ${inlineEdit({ label: 'Saving', status: reactive<Status>({ phase: 'saving', savedAt: null }), value: 'On its way' })}
                     ${inlineEdit({ label: 'Saved', status: reactive<Status>({ phase: 'saved', savedAt: Date.now() - 12 * 60_000 }), value: 'Saved a while ago' })}

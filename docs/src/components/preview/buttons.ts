@@ -19,14 +19,14 @@ export default component(
     function({ state, ...attributes }: A, views: View[]) {
         return group(
             {
-                [group.highlight]: { class: 'highlight--surface' },
-                class: 'group--surface preview-view',
+                [group.highlight]: { class: 'highlight--surface --surface' },
+                class: 'group--surface --surface preview-view',
                 role: 'group',
                 ...attributes
             },
             views.map(({ content, view }) => html`
                 <button
-                    class='button button--group preview-view-button ${() => state.view === view && '--active'}'
+                    class='button --surface button--group preview-view-button ${() => state.view === view && '--active'}'
                     type='button'
                     ${{
                         'aria-pressed': () => String(state.view === view),

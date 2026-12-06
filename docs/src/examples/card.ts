@@ -32,11 +32,11 @@ function morph() {
         <div style='align-items: flex-start; display: flex; flex-direction: column; gap: var(--size-400); height: 200px;'>
             <div style='display: flex; gap: var(--size-200);'>
                 ${layers.map((_, index) => html`
-                    <button class='button' onclick='${() => select(index)}' type='button'>Layer ${index + 1}</button>
+                    <button class='button --surface' onclick='${() => select(index)}' type='button'>Layer ${index + 1}</button>
                 `)}
             </div>
             <div
-                class='card card--morph'
+                class='card --surface card--morph'
                 style='--padding-horizontal: var(--size-500); --padding-vertical: var(--size-500); --border-radius: var(--border-radius-400);'
                 ${{
                     onconnect: (element: HTMLElement) => {
@@ -72,7 +72,7 @@ export default {
     variants: [
         {
             render: () => html`
-                <div class='card' style='${box}'>
+                <div class='card --surface' style='${box}'>
                     <div class='preview-text'>Card with shadow</div>
                 </div>
             `,
@@ -80,7 +80,7 @@ export default {
         },
         {
             render: () => html`
-                <div class='card card--border card--surface' style='${box}'>
+                <div class='card --surface card--border card--surface' style='${box}'>
                     <div class='preview-text'>Card with a surface border</div>
                 </div>
             `,
@@ -88,8 +88,8 @@ export default {
         },
         {
             render: () => html`
-                <div class='card card--border card--surface' style='--border-radius: var(--border-radius-400); --padding-horizontal: 0px; --padding-vertical: 0px; --width: 280px;'>
-                    <div class='card-header' style='--border-radius: calc(var(--border-radius-400) - var(--border-width-400));'>
+                <div class='card --surface card--border card--surface' style='--border-radius: var(--border-radius-400); --padding-horizontal: 0px; --padding-vertical: 0px; --width: 280px;'>
+                    <div class='card-header --surface' style='--border-radius: calc(var(--border-radius-400) - var(--border-width-400));'>
                         <div class='preview-text'>Header</div>
                     </div>
                     <div class='preview-text' style='padding: var(--size-500);'>Card with a header strip</div>

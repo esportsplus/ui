@@ -25,7 +25,7 @@ function arrow(direction: 'next' | 'previous', link?: Link) {
 
     if (!link) {
         return html`
-            <button aria-label='${name}' class='pagination-arrow pagination-arrow--${direction} --disabled' disabled type='button'>
+            <button aria-label='${name}' class='pagination-arrow --surface pagination-arrow--${direction} --disabled' disabled type='button'>
                 ${graphic}
             </button>
         `;
@@ -34,7 +34,7 @@ function arrow(direction: 'next' | 'previous', link?: Link) {
     return html`
         <a
             aria-label='${name}: ${link.title}'
-            class='pagination-arrow pagination-arrow--${direction}'
+            class='pagination-arrow --surface pagination-arrow--${direction}'
             href='${link.href}'
             rel='${direction === 'next' ? 'next' : 'prev'}'
             title='${name}: ${link.title}'

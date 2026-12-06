@@ -107,7 +107,7 @@ function colorPalette(values: Token[]): Renderable<unknown> {
                         <span class='token-colors-number'>${String(index + 1).padStart(2, '0')}</span>
                         ${name}
                     </h3>
-                    <div class='card token-colors-strip'>
+                    <div class='card --surface token-colors-strip'>
                         ${shades.map((token) => swatch(token, token.label.slice(name.length + 1), contrast(token.value)))}
                     </div>
                 </div>
@@ -118,7 +118,7 @@ function colorPalette(values: Token[]): Renderable<unknown> {
                         <span class='token-colors-number'>${String(palettes.length + index + 1).padStart(2, '0')}</span>
                         ${role}
                     </h3>
-                    <div class='card token-colors-strip token-colors-strip--theme'>
+                    <div class='card --surface token-colors-strip token-colors-strip--theme'>
                         <div aria-hidden='true' class='token-colors-modes'>
                             ${MODES.map((mode) => html`<span class='token-colors-mode'>${mode}</span>`)}
                         </div>
@@ -267,8 +267,8 @@ const page = (): Page => {
                     <section class='page-section' id='${id}'>
                         <h2>${title}</h2>
 
-                        ${kind === 'color' ? colorPalette(values) : html`<div class='card spec-table-scroll'><table class='spec-table token-table token-table--${id}'>
-                            <thead class='spec-table-head'>
+                        ${kind === 'color' ? colorPalette(values) : html`<div class='card --surface spec-table-scroll'><table class='spec-table token-table token-table--${id}'>
+                            <thead class='spec-table-head --surface'>
                                 <tr>
                                     <th class='spec-table-heading'>Token</th>
                                     <th class='spec-table-heading token-table-preview'>Preview</th>

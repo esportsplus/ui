@@ -1,5 +1,6 @@
 import palette from './palette';
 import search from './search';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

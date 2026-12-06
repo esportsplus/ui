@@ -129,7 +129,7 @@ export default component(
                         : html`
                             <button
                                 aria-label='${side === 'current' ? 'Accept current' : 'Accept incoming'} for conflict ${item.conflict + 1}'
-                                class='button button--border diffs-action'
+                                class='button --surface button--border diffs-action'
                                 type='button'
                                 ${{ onclick: () => accept(item.conflict, side) }}
                             >
@@ -137,7 +137,7 @@ export default component(
                             </button>
                             <button
                                 aria-label='Accept both for conflict ${item.conflict + 1}'
-                                class='button button--border diffs-action'
+                                class='button --surface button--border diffs-action'
                                 type='button'
                                 ${{ onclick: () => accept(item.conflict, 'both') }}
                             >
@@ -261,7 +261,7 @@ export default component(
         function section(side: Side) {
             return html`
                 <div class='diffs-merge-pane'>
-                    <div class='diffs-merge-title'>${side === 'current' ? 'Current' : 'Incoming'}</div>
+                    <div class='diffs-merge-title --surface'>${side === 'current' ? 'Current' : 'Incoming'}</div>
                     <div class='diffs-scroller' tabindex='0' ${scrollbar()}>
                         ${panes[side].slot.fragment}
                     </div>
@@ -278,7 +278,7 @@ export default component(
 
         return html`
             <div
-                class='diffs-merge'
+                class='diffs-merge --surface'
                 ${attributes}
                 ${{
                     onconnect: () => {
@@ -303,7 +303,7 @@ export default component(
                     style: `--digits: ${String(Math.max(panes.current.lines, panes.incoming.lines)).length};`
                 }}
             >
-                <div class='diffs-header'>
+                <div class='diffs-header --surface'>
                     ${filename && html`<span class='diffs-filename' title='${filename}'>${filename}</span>`}
                     <span aria-live='polite' class='diffs-position'>
                         ${() => ui.conflicts === 1 ? '1 conflict remaining' : ui.conflicts ? `${ui.conflicts} conflicts remaining` : 'No conflicts remaining'}
@@ -311,7 +311,7 @@ export default component(
                     <div class='diffs-controls'>
                         ${(['current', 'incoming', 'both'] as const).map((choice) => html`
                             <button
-                                class='button diffs-button diffs-button--text'
+                                class='button --surface diffs-button diffs-button--text'
                                 type='button'
                                 ${{
                                     disabled: () => ui.current < 0 || ui.current >= ui.conflicts,
@@ -329,7 +329,7 @@ export default component(
                         `)}
                         <button
                             aria-label='Previous conflict (Shift+Alt+F8)'
-                            class='button diffs-button'
+                            class='button --surface diffs-button'
                             title='Previous conflict (Shift+Alt+F8)'
                             type='button'
                             ${{ disabled: () => !ui.conflicts, onclick: () => go(-1) }}
@@ -338,7 +338,7 @@ export default component(
                         </button>
                         <button
                             aria-label='Next conflict (Alt+F8)'
-                            class='button diffs-button'
+                            class='button --surface diffs-button'
                             title='Next conflict (Alt+F8)'
                             type='button'
                             ${{ disabled: () => !ui.conflicts, onclick: () => go(1) }}
@@ -346,7 +346,7 @@ export default component(
                             ${icon({ 'aria-hidden': 'true', class: 'diffs-button-icon icon--down' }, arrow)}
                         </button>
                         <button
-                            class='button diffs-button diffs-button--primary diffs-button--text'
+                            class='button --surface diffs-button diffs-button--primary diffs-button--text'
                             type='button'
                             ${{ disabled: () => ui.conflicts > 0, onclick: () => onresolve(document.value) }}
                         >
@@ -360,7 +360,7 @@ export default component(
                     ${section('current')}
                 </div>
                 <div class='diffs-merge-result'>
-                    <div class='diffs-merge-title'>Result</div>
+                    <div class='diffs-merge-title --surface'>Result</div>
                     ${codeEditor({
                         class: 'diffs-merge-editor',
                         controller: (controller: Controller) => {

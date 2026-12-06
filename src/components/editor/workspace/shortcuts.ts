@@ -137,7 +137,7 @@ const shortcuts = ({ apple, id, keybindings, onchange, state }: A) => {
                 <div class='code-workspace-keybindings-keys' role='cell'>
                     ${() => entry().builtin.map((keys) => html`
                         <kbd
-                            class='button button--kbd code-workspace-keybindings-key code-workspace-keybindings-key--builtin'
+                            class='button --surface button--kbd code-workspace-keybindings-key code-workspace-keybindings-key--builtin'
                             title='Built into the editor and not removable here; a chord bound to another command takes it over'
                         >
                             ${label(keys, apple)}
@@ -151,7 +151,7 @@ const shortcuts = ({ apple, id, keybindings, onchange, state }: A) => {
                         title: () => (adding() ? `Add a keybinding for ${info.label}` : undefined)
                     })}
                     ${() => entry().chords.slice(1).map((keys) => html`
-                        <kbd class='button button--kbd code-workspace-keybindings-key'>${label(keys, apple)}</kbd>
+                        <kbd class='button --surface button--kbd code-workspace-keybindings-key'>${label(keys, apple)}</kbd>
                     `)}
                     ${() => {
                         let held = read(pending);
@@ -165,10 +165,10 @@ const shortcuts = ({ apple, id, keybindings, onchange, state }: A) => {
                                 <span class='code-workspace-keybindings-conflict-text'>
                                     ${label(held.keys, apple)} is bound to ${names.get(held.owner)}.
                                 </span>
-                                <button class='button code-workspace-keybindings-button code-workspace-keybindings-button--primary' type='button' onclick='${confirm}'>
+                                <button class='button --surface code-workspace-keybindings-button code-workspace-keybindings-button--primary' type='button' onclick='${confirm}'>
                                     Replace
                                 </button>
-                                <button class='button code-workspace-keybindings-button' type='button' onclick='${() => write(pending, undefined)}'>
+                                <button class='button --surface code-workspace-keybindings-button' type='button' onclick='${() => write(pending, undefined)}'>
                                     Cancel
                                 </button>
                             </div>
@@ -178,7 +178,7 @@ const shortcuts = ({ apple, id, keybindings, onchange, state }: A) => {
                 <div class='code-workspace-keybindings-source' role='cell'>${() => (entry().user ? 'User' : 'Default')}</div>
                 <div class='code-workspace-keybindings-actions' role='cell'>
                     <button
-                        class='button code-workspace-keybindings-button'
+                        class='button --surface code-workspace-keybindings-button'
                         type='button'
                         ${{
                             'aria-label': `Reset ${info.label}`,
@@ -202,14 +202,14 @@ const shortcuts = ({ apple, id, keybindings, onchange, state }: A) => {
     return overlay(
         {
             'aria-labelledby': `${id}-keybindings`,
-            class: 'card code-workspace-keybindings',
+            class: 'card --surface code-workspace-keybindings',
             state
         },
         () => html`
             <div class='code-workspace-keybindings-header'>
                 <h2 class='code-workspace-keybindings-title' id='${id}-keybindings'>Keyboard Shortcuts</h2>
                 <button
-                    class='button code-workspace-keybindings-button'
+                    class='button --surface code-workspace-keybindings-button'
                     type='button'
                     ${{
                         disabled: () => !Object.keys(keybindings()).length,

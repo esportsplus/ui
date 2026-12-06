@@ -245,7 +245,7 @@ export default component(
 
         return html`
             <div
-                class='code-viewer ${wrap ? 'code-viewer--wrap' : ''}'
+                class='code-viewer --surface ${wrap ? 'code-viewer--wrap' : ''}'
                 ${attributes}
                 ${{
                     ondisconnect: () => {
@@ -255,7 +255,7 @@ export default component(
                 }}
             >
                 ${(filename || copyable) && html`
-                    <div class='code-viewer-header'>
+                    <div class='code-viewer-header --surface'>
                         ${filename && html`<span class='code-viewer-filename' title='${filename}'>${filename}</span>`}
                         ${copyable && copy({
                             class: 'code-viewer-copy',

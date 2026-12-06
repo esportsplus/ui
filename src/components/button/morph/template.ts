@@ -94,7 +94,7 @@ export default function(
 
     return html`
         <button
-            class='button button--morph'
+            class='button --surface button--morph'
             type='button'
             ${this?.attributes}
             ${attributes}

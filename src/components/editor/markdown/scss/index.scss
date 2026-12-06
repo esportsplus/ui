@@ -2,7 +2,6 @@
 @use 'css-utilities/font/geist';
 @use 'css-utilities/hidden';
 @use 'css-utilities/reset';
-@use 'css-utilities/surface';
 @use 'variables';
 
 // Inline offsets stay physical (left/right): the layout, minimap and overlay compute in left/top pixels.

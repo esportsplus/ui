@@ -2,7 +2,6 @@
 @use 'css-utilities/background';
 @use 'css-utilities/border';
 @use 'css-utilities/box-shadow';
-@use 'css-utilities/surface';
 
 .checkbox {
     @extend %border-surface, %box-shadow-surface;
@@ -44,7 +43,7 @@
     &--radio,
     &--switch {
         &::before {
-            --box-shadow: 0 2px 4px #{surface.shadow-color(2)};
+            --box-shadow: 0 2px 4px oklch(from var(--surface-shadow-color) l c h / calc(alpha * 2));
         }
     }
 
@@ -128,6 +127,7 @@
             --box-shadow: var(--box-shadow-hover);
             --indicator-color: var(--indicator-color-hover);
             --scale: var(--scale-hover);
+        }
 
         &:active,
         label:active & {
@@ -136,7 +136,6 @@
             --box-shadow: var(--box-shadow-pressed);
             --indicator-color: var(--indicator-color-pressed);
             --scale: var(--scale-pressed);
-        }
         }
     }
 
@@ -157,7 +156,7 @@
     }
 
     :where([data-theme='dark']) & {
-        @include surface.step(8);
+        --surface-step: 8;
     }
 
     :where([data-theme='dark']) &,
@@ -169,9 +168,9 @@
     }
 
     :where([data-theme='light']) & {
-        @include surface.step(-3);
         --background-hover: var(--color-white-400);
         --background-pressed: var(--color-white-400);
+        --surface-step: -3;
     }
 }
 

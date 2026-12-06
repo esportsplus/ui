@@ -13,8 +13,8 @@ const modifiers: Modifier[] = [
             {
                 render: () => html`
                     <div style='display: flex; gap: var(--size-300);'>
-                        <button class='button button--primary' type='button'>Enabled</button>
-                        <button class='button button--primary --disabled' type='button'>Disabled</button>
+                        <button class='button --surface button--primary' type='button'>Enabled</button>
+                        <button class='button --surface button--primary --disabled' type='button'>Disabled</button>
                     </div>
                 `,
                 title: 'disabled'
@@ -49,7 +49,7 @@ const modifiers: Modifier[] = [
         variants: [
             {
                 render: () => html`
-                    <div class='modifiers-scrollbar' ${scrollbar()} style='border-radius: var(--border-radius-400); height: 52px; padding: var(--size-400); width: 100%;'>
+                    <div class='modifiers-scrollbar --surface' ${scrollbar()} style='border-radius: var(--border-radius-400); height: 52px; padding: var(--size-400); width: 100%;'>
                         <div style='height: 480px;'>Scroll me — the container uses scrollbar() for a thin, token-colored scrollbar.</div>
                     </div>
                 `,

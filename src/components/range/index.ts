@@ -3,6 +3,7 @@ import { html, type Attributes } from '@esportsplus/template';
 import form from '~/components/form';
 import filter from './filter';
 import surface from './surface';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

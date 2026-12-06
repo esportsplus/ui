@@ -31,7 +31,7 @@ function card(attributes: A, direction: 'next' | 'previous', link: Link) {
 
     return html`
         <a
-            class='card pagination-card pagination-card--${direction} ${attributes.ring && 'pagination-card--ring'} ${attributes.tactile && 'pagination-card--tactile'}'
+            class='card --surface pagination-card pagination-card--${direction} ${attributes.ring && 'pagination-card--ring'} ${attributes.tactile && 'pagination-card--tactile'}'
             href='${link.href}'
             rel='${direction === 'next' ? 'next' : 'prev'}'
             ${attributes[PAGINATION_CARD]}

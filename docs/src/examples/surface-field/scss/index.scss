@@ -1,5 +1,4 @@
 @use 'css-utilities/group';
-@use 'css-utilities/surface';
 
 @property --camera-x {
     inherits: false;
@@ -33,12 +32,12 @@
 
         &-reset,
         &-select {
-            @extend %surface-lower;
             --background-default: var(--surface-background-default);
             --border-radius: var(--border-radius-400);
             --font-size: var(--font-size-400);
             --padding-horizontal: 12px;
             --padding-vertical: var(--size-200);
+            --surface-step: -1;
         }
 
         &-backdrop {
@@ -84,7 +83,7 @@
             text-align: center;
 
             &-code {
-                @extend %surface-lower;
+                --surface-step: -1;
                 background: var(--surface-background-default);
                 border-radius: var(--border-radius-200);
                 font-size: 0.9em;
@@ -146,7 +145,7 @@
         }
 
         &-panel {
-            @extend %surface-raise;
+            --surface-step: 1;
             background: var(--surface-background-default);
             border-right: 1px solid var(--surface-border-default);
             display: flex;
@@ -216,7 +215,7 @@
         }
 
         &-stage {
-            @extend %surface-lower;
+            --surface-step: -1;
             background: var(--surface-background-default);
             flex: 1;
             min-width: 0;
@@ -243,10 +242,10 @@
         }
 
         &-switch {
-            @extend %surface-lower;
             --background-active: var(--color-primary-500);
             --background-default: var(--surface-background-default);
             --indicator-color-active: var(--color-surface);
+            --surface-step: -1;
             flex-shrink: 0;
         }
 

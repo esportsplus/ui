@@ -1,4 +1,3 @@
-@use 'css-utilities/surface';
 
 
 .installation {
@@ -35,7 +34,7 @@
         }
 
         &-number {
-            @extend %surface-raise;
+            --surface-step: 1;
             background: var(--surface-background-default);
             border: var(--border-width-400) solid var(--surface-border-default);
             border-radius: 50%;

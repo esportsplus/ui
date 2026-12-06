@@ -103,7 +103,7 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
     return html`
         <div
             aria-orientation='${axis === 'x' ? 'vertical' : 'horizontal'}'
-            class='shell-handle shell-handle--${axis}'
+            class='shell-handle --surface shell-handle--${axis}'
             role='separator'
             ${attributes}
             ${{

@@ -3385,7 +3385,7 @@ export default ({
 
             ${toggle && html`
                 <button
-                    class='button file-tree-toggle'
+                    class='button --surface file-tree-toggle'
                     onclick='${() => all(!ui.any)}'
                     type='button'
                 >

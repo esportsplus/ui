@@ -22,7 +22,7 @@ const catalog: Catalog = {
             return html`
                 <div class='shell-demo-surface'>
                     <span class='shell-demo-count'>${() => state.count}</span>
-                    <button class='button button--tactile' type='button' onclick='${() => state.count++}'>Increment ${surface.id}</button>
+                    <button class='button --surface button--tactile' type='button' onclick='${() => state.count++}'>Increment ${surface.id}</button>
                 </div>
             `;
         },

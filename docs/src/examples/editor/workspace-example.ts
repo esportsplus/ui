@@ -75,7 +75,7 @@ const workspaceExample = {
                 })}
                 <div class='code-editor-demo-actions'>
                     <button
-                        class='button code-editor-demo-action'
+                        class='button --surface code-editor-demo-action'
                         type='button'
                         onclick=${() => {
                             host.change('src/greeting.ts', workspaceFiles['src/greeting.ts'] + `\n// External update ${++revision}\n`);
@@ -85,7 +85,7 @@ const workspaceExample = {
                         Simulate external update
                     </button>
                     <button
-                        class='button code-editor-demo-action'
+                        class='button --surface code-editor-demo-action'
                         type='button'
                         onclick=${() => {
                             host.change('notes/new-file.txt', 'Created outside the editor.\n');
@@ -95,7 +95,7 @@ const workspaceExample = {
                         Simulate new file
                     </button>
                     <button
-                        class='button code-editor-demo-action'
+                        class='button --surface code-editor-demo-action'
                         type='button'
                         onclick=${() => {
                             void workspace?.open('src/greeting.ts', 8, 5);

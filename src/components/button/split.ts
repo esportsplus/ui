@@ -29,7 +29,7 @@ export default component(
         return group(
             { role: 'group', ...attributes, class: ['group--row', attributes.class ?? []].flat() },
             html`
-                <button class='button button--action' type='button' ${attributes[SPLIT_ACTION]}>
+                <button class='button --surface button--action' type='button' ${attributes[SPLIT_ACTION]}>
                     ${content}
                 </button>
 
@@ -50,7 +50,7 @@ export default component(
                         [tooltip.menu.trigger]: {
                             'aria-label': 'More options',
                             ...attributes[SPLIT_TRIGGER],
-                            class: ['button button--trigger', attributes[SPLIT_TRIGGER]?.class ?? []].flat()
+                            class: ['button --surface button--trigger', attributes[SPLIT_TRIGGER]?.class ?? []].flat()
                         }
                     },
                     trigger ?? icon({ 'aria-hidden': 'true', class: 'button-icon icon--down icon--rotate' }, chevron)

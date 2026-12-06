@@ -43,7 +43,7 @@ function contained(description: string) {
         <div style='${STAGE}'>
             ${overlay(
                 {
-                    class: 'card overlay--w',
+                    class: 'card --surface overlay--w',
                     modal: false,
                     state,
                     style: `--max-width: 220px; --padding-horizontal: var(--size-500); --padding-vertical: var(--size-500);`
@@ -51,7 +51,7 @@ function contained(description: string) {
                 () => html`
                     <div class='preview-text'>${description}</div>
                     <div
-                        class='button'
+                        class='button --surface'
                         style='${BUTTON}'
                         onclick='${() => state.active = false}'
                     >
@@ -60,7 +60,7 @@ function contained(description: string) {
                 `
             )}
             <div
-                class='button'
+                class='button --surface'
                 style='left: 50%; position: absolute; top: 50%; translate: -50% -50%;'
                 onclick='${() => state.active = !state.active}'
             >
@@ -76,7 +76,7 @@ function rail() {
             ${overlay(
                 {
                     'aria-label': 'Navigation',
-                    class: 'card overlay--w',
+                    class: 'card --surface overlay--w',
                     rail: true,
                     style: `--max-width: 220px; --padding-horizontal: 0px; --padding-vertical: var(--size-300);`
                 },
@@ -99,7 +99,7 @@ function demo(variant: string, description: string, style = '') {
     let state = reactive({ active: false });
 
     return html`
-        <div class='button' onclick='${() => state.active = true}'>
+        <div class='button --surface' onclick='${() => state.active = true}'>
             open overlay
         </div>
 
@@ -113,7 +113,7 @@ function demo(variant: string, description: string, style = '') {
                 <h3 style='margin: 0 0 var(--size-400);'>Overlay title</h3>
                 <div class='preview-text'>${description}</div>
                 <div
-                    class='button'
+                    class='button --surface'
                     style='${BUTTON}'
                     onclick='${() => state.active = false}'
                 >
@@ -131,7 +131,7 @@ function stacked(modal: boolean) {
         sheets = SHEETS.map(({ description, title }, i) => overlay(
             {
                 'aria-label': title,
-                class: 'card overlay--s',
+                class: 'card --surface overlay--s',
                 modal,
                 state: states[i],
                 style: `--padding-horizontal: var(--size-500); --padding-vertical: var(--size-500);`
@@ -141,11 +141,11 @@ function stacked(modal: boolean) {
                 <div class='preview-text'>${description}</div>
                 <div style='display: flex; gap: var(--size-300); margin-top: var(--size-500);'>
                     ${i + 1 < SHEETS.length && html`
-                        <div class='button' onclick='${() => states[i + 1].active = true}'>
+                        <div class='button --surface' onclick='${() => states[i + 1].active = true}'>
                             ${SHEETS[i + 1].title}
                         </div>
                     `}
-                    <div class='button' onclick='${() => states[i].active = false}'>
+                    <div class='button --surface' onclick='${() => states[i].active = false}'>
                         done
                     </div>
                 </div>
@@ -154,7 +154,7 @@ function stacked(modal: boolean) {
 
     if (modal) {
         return html`
-            <div class='button' onclick='${() => states[0].active = true}'>
+            <div class='button --surface' onclick='${() => states[0].active = true}'>
                 share
             </div>
             ${sheets}
@@ -163,11 +163,11 @@ function stacked(modal: boolean) {
 
     return html`
         <div style='${STAGE} height: 480px; max-width: 360px;'>
-            <div class='overlay-page card' style='inset: 0; padding: var(--size-500); position: absolute;'>
+            <div class='overlay-page card --surface' style='inset: 0; padding: var(--size-500); position: absolute;'>
                 <div class='preview-text' style='color: var(--color-text-300);'>Drafts</div>
                 <h3 style='margin: var(--size-200) 0 var(--size-400);'>Launch notes</h3>
                 <div class='preview-text'>Three fixes, one new component, and a faster index. Ship Thursday after review.</div>
-                <div class='button' style='${BUTTON}' onclick='${() => states[0].active = true}'>
+                <div class='button --surface' style='${BUTTON}' onclick='${() => states[0].active = true}'>
                     share
                 </div>
             </div>

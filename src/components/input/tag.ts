@@ -217,11 +217,11 @@ export default component(
                         }
                     }}
                 >
-                    <span aria-hidden='true' class='card ${tint && `card--${tint}`} input-tag-chip-body'></span>
+                    <span aria-hidden='true' class='card --surface ${tint && `card--${tint}`} input-tag-chip-body'></span>
                     <span class='input-tag-chip-text'>${tag}</span>
                     <button
                         aria-label='Remove ${tag}'
-                        class='button ${tint && `button--${tint}`} input-tag-chip-button'
+                        class='button --surface ${tint && `button--${tint}`} input-tag-chip-button'
                         type='button'
                         ${{
                             // From the keyboard the button had focus, and it's going, so focus moves to the field; a
@@ -250,9 +250,9 @@ export default component(
         // A chip's look without its behaviour, for the copies that stand in for it.
         function face(tag: string) {
             return html`
-                <span aria-hidden='true' class='card ${tint && `card--${tint}`} input-tag-chip-body'></span>
+                <span aria-hidden='true' class='card --surface ${tint && `card--${tint}`} input-tag-chip-body'></span>
                 <span class='input-tag-chip-text'>${tag}</span>
-                <span class='button ${tint && `button--${tint}`} input-tag-chip-button'>${icon({ 'aria-hidden': 'true', class: 'input-tag-chip-icon' }, close)}</span>
+                <span class='button --surface ${tint && `button--${tint}`} input-tag-chip-button'>${icon({ 'aria-hidden': 'true', class: 'input-tag-chip-icon' }, close)}</span>
             `;
         }
 

@@ -27,7 +27,7 @@ export default component(
 
         return html`
             <button
-                class='button button--copy'
+                class='button --surface button--copy'
                 type='button'
                 ${attributes}
                 ${{

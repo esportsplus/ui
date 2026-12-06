@@ -71,7 +71,7 @@ const services = (host: Host): Services => {
         template: () => html`
             <div
                 aria-label='Completions'
-                class='code-editor-completions'
+                class='code-editor-completions --surface'
                 id='${complete.id}'
                 popover='manual'
                 role='listbox'
@@ -99,7 +99,7 @@ const services = (host: Host): Services => {
                 `)}
             </div>
             <div
-                class='code-editor-hover'
+                class='code-editor-hover --surface'
                 popover='manual'
                 role='tooltip'
                 ${{ onconnect: card.attach }}
@@ -107,7 +107,7 @@ const services = (host: Host): Services => {
             <div
                 aria-label='Problems'
                 aria-live='polite'
-                class='code-editor-problems'
+                class='code-editor-problems --surface'
                 ${{ class: () => diagnostics.problems.length > 0 && '--active' }}
             >
                 ${html.reactive(diagnostics.problems, (entry) => html`

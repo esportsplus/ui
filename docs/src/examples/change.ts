@@ -23,7 +23,7 @@ export default {
             render: () => html`
                 <div style='align-items: center; display: flex; gap: var(--size-400);'>
                     ${change({ class: 'change--400', value: () => live.value })}
-                    <button class='button' type='button' onclick='${() => {
+                    <button class='button --surface' type='button' onclick='${() => {
                         live.value = Math.round((Math.random() * 40 - 20) * 100) / 100;
                     }}'>
                         Randomize

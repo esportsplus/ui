@@ -1,5 +1,4 @@
 @use 'css-utilities/background';
-@use 'css-utilities/surface';
 
 .image {
     --background: transparent;
@@ -39,10 +38,12 @@
 
 
     &-lazyload {
-        @extend %background-state, %surface-lower;
+        @extend %background-state;
+
         --aspect-ratio: auto;
         --background-default: var(--surface-background-default);
         --border-radius: var(--border-radius-600);
+        --surface-step: -1;
         // Only a fade, so it plays under reduced motion too.
         --transition-duration: 0.65s;
         --transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);

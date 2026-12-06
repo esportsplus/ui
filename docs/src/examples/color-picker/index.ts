@@ -5,7 +5,7 @@ import 'docs/examples/color-picker/scss/index.scss';
 
 
 function card(content: Renderable<unknown>) {
-    return html`<div class='card color-picker-demo-card'>${content}</div>`;
+    return html`<div class='card --surface color-picker-demo-card'>${content}</div>`;
 }
 
 

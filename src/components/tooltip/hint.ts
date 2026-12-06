@@ -12,7 +12,7 @@ export default component(({ text, ...attributes }: A, label) => onhover(
     {
         ...attributes,
         class: ['tooltip-hint', attributes.class ?? []].flat() as Attributes['class'],
-        content: () => html`<span class='tooltip-content tooltip-hint-content'>${text}</span>`,
+        content: () => html`<span class='tooltip-content --surface tooltip-hint-content'>${text}</span>`,
         tabindex: '0'
     },
     label

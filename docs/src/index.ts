@@ -56,7 +56,7 @@ render(
                     page: {
                         render: () => html`
                             <div class='viewer-scroll' ${scrollbar()}>
-                                <div class='viewer-content'>
+                                <div class='viewer-content --surface'>
                                     ${() => {
                                         document.querySelector('.viewer-scroll')?.scrollTo(0, 0);
 

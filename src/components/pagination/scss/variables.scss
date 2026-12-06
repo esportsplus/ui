@@ -2,7 +2,6 @@
 @use 'css-utilities/background';
 @use 'css-utilities/box-shadow';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 .pagination {
     --gap-horizontal: var(--size-300);
@@ -17,9 +16,11 @@
 
 
     &-arrow {
-        @extend %background-state, %background-surface-primary, %box-shadow-surface, %surface-raise;
+        @extend %background-state, %background-surface-primary, %box-shadow-surface;
+
         --border-radius: var(--border-radius-400);
         --size: var(--size-500);
+        --surface-step: 1;
 
         // Touch leaves no hover fill behind a tap.
         @media (hover: none) {

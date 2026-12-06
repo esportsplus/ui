@@ -1,5 +1,4 @@
 @use 'css-utilities/anchor';
-@use 'css-utilities/surface';
 
 
 // The one dim behind every modal surface, read by the overlay's own '::backdrop' and by the 'overlay-backdrop' element
@@ -137,5 +136,4 @@
 
 dialog.overlay {
     // A fresh surface stack above everything; outranks a paired surface, such as '.card', that would count up instead.
-    @extend %surface-root;
 }

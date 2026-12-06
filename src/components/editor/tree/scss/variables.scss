@@ -1,5 +1,4 @@
 @use 'css-utilities/background';
-@use 'css-utilities/surface';
 @use 'sass:map';
 
 // The file type icons' color families, after @pierre/trees, each for a light and a dark color scheme.
@@ -145,7 +144,7 @@ $icons: (
     --row-padding-horizontal: var(--size-200);
     --row-radius: var(--border-radius-300);
     // Rows scroll under the pinned folders, so these hide them with the surface the tree sits on.
-    --sticky-shadow: 0 6px 16px -10px #{surface.shadow-color(4.4)};
+    --sticky-shadow: 0 6px 16px -10px oklch(from var(--surface-shadow-color) l c h / calc(alpha * 4.4));
     --submodule-color: light-dark(oklch(from var(--color-blue-400) 0.6 c h), oklch(from var(--color-blue-400) 0.74 0.14 h));
     --toggle-color: var(--color);
     --twistie-size: var(--size-400);
@@ -206,7 +205,6 @@ $icons: (
 
     // The label that follows the pointer while dragging, offset so it never covers the row being aimed at.
     &-drag {
-        @extend %surface-raise;
         --border-radius: var(--border-radius-300);
         --gap-horizontal: var(--item-gap-horizontal);
         --gap-vertical: var(--item-gap-horizontal);
@@ -214,6 +212,7 @@ $icons: (
         --margin-vertical: var(--size-300);
         --padding-horizontal: var(--size-200);
         --padding-vertical: var(--size-50);
+        --surface-step: 1;
 
 
         &--copy &-copy {
@@ -244,11 +243,11 @@ $icons: (
         }
 
         &-bar {
-            @extend %surface-raise;
             --gap-horizontal: var(--size-50);
             --gap-vertical: var(--size-50);
             --padding-horizontal: calc(var(--size-300) / 4);
             --padding-vertical: calc(var(--size-300) / 4);
+            --surface-step: 1;
         }
 
         // Chained through '.button' so it wins over the button's own defaults regardless of stylesheet order.
@@ -304,8 +303,8 @@ $icons: (
         }
 
         &-note {
-            @extend %surface-raise;
             --padding-horizontal: calc(var(--size-300) / 4);
+            --surface-step: 1;
         }
     }
 
@@ -335,11 +334,11 @@ $icons: (
     }
 
     &-input {
-        @extend %surface-raise;
         --border-width: 1px;
         --height: calc(var(--row-height) - 2px);
         --padding-horizontal: calc(var(--size-300) / 4);
         --readonly-opacity: 0.6;
+        --surface-step: 1;
     }
 
     // The symlink and read-only glyphs beside the name.
@@ -428,7 +427,7 @@ $icons: (
     }
 
     &-sticky-rows {
-        @extend %surface-raise;
+        --surface-step: 1;
     }
 
     &-toggle {

@@ -10,6 +10,7 @@ import { edge, type Edge } from '~/shared/anchor';
 import { drag, fling, toward, type Fling } from '~/shared/drag';
 import { observeSize } from '~/shared/resize';
 import '~/components/button/scss/index.scss';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -146,7 +147,7 @@ function row(toast: Toast, layout: () => Layout, remove: (toast: Toast) => void)
 
     return html`
         <div
-            class='toast'
+            class='toast --surface'
             ${toast.context}
             ${toast.attributes}
             ${gesture}
@@ -210,7 +211,7 @@ function row(toast: Toast, layout: () => Layout, remove: (toast: Toast) => void)
             ${toast.dismissible && html`
                 <button
                     aria-label='Dismiss'
-                    class='button toast-close'
+                    class='button --surface toast-close'
                     type='button'
                     ${toast.context?.[TOAST_CLOSE]}
                     ${toast.attributes[TOAST_CLOSE]}

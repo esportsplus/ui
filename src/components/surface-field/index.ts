@@ -6,6 +6,7 @@ import { observeIntersection } from '~/shared/visible';
 import engine, { scheduler, type Camera, type Link as Path, type Rgb, type Settings, type Shape } from './engine';
 import surface from './surface';
 import type { Actions, Call, Field } from './worker';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

@@ -2448,7 +2448,7 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
 
     let template = (attributes?: Attributes) => html`
         <div
-            class='markdown-editor'
+            class='markdown-editor --surface'
             ${attributes}
             ${{
                 class: [

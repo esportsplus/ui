@@ -96,7 +96,7 @@ function safe(nodes: readonly SafeNode[]): Renderable<unknown>[] {
                 out.push(html`<br>`);
                 break;
             case 'code':
-                out.push(html`<code class='markdown-editor-code' ${attributes}>${content}</code>`);
+                out.push(html`<code class='markdown-editor-code --surface' ${attributes}>${content}</code>`);
                 break;
             case 'details':
                 out.push(html`<details ${attributes}>${content}</details>`);
@@ -141,7 +141,7 @@ function safe(nodes: readonly SafeNode[]): Renderable<unknown>[] {
                 out.push(html`<p class='markdown-editor-paragraph' ${attributes}>${content}</p>`);
                 break;
             case 'pre':
-                out.push(html`<pre class='markdown-editor-pre' ${attributes}>${content}</pre>`);
+                out.push(html`<pre class='markdown-editor-pre --surface' ${attributes}>${content}</pre>`);
                 break;
             case 's':
                 out.push(html`<s class='markdown-editor-strike' ${attributes}>${content}</s>`);
@@ -228,15 +228,15 @@ const renderer = (host: Host) => {
                 return html`<br>`;
             case 'code':
                 return html`
-                    <pre class='markdown-editor-pre'><code class='markdown-editor-code markdown-editor-code--block'>${plain(block, unit.rows ?? relative(block), view, true)}</code></pre>
+                    <pre class='markdown-editor-pre --surface'><code class='markdown-editor-code --surface markdown-editor-code--block'>${plain(block, unit.rows ?? relative(block), view, true)}</code></pre>
                 `;
             case 'fence':
                 return html`
-                    <pre class='markdown-editor-pre'>${unit.continuation ? '' : info(block, view)}<code class='markdown-editor-code markdown-editor-code--block'>${plain(block, unit.rows ?? relative(block), view, true)}</code></pre>
+                    <pre class='markdown-editor-pre --surface'>${unit.continuation ? '' : info(block, view)}<code class='markdown-editor-code --surface markdown-editor-code--block'>${plain(block, unit.rows ?? relative(block), view, true)}</code></pre>
                 `;
             case 'frontmatter':
                 return html`
-                    <pre class='markdown-editor-pre markdown-editor-frontmatter'><code class='markdown-editor-code markdown-editor-code--block'>${plain(block, lines(source, block.contentFrom, block.contentTo, block.from), view, true)}</code></pre>
+                    <pre class='markdown-editor-pre --surface markdown-editor-frontmatter'><code class='markdown-editor-code --surface markdown-editor-code--block'>${plain(block, lines(source, block.contentFrom, block.contentTo, block.from), view, true)}</code></pre>
                 `;
             case 'html':
                 parser ??= new DOMParser();
@@ -275,7 +275,7 @@ const renderer = (host: Host) => {
 
             switch (token.kind) {
                 case 'code':
-                    out.push(html`<code class='markdown-editor-code'>${content}</code>`);
+                    out.push(html`<code class='markdown-editor-code --surface'>${content}</code>`);
                     break;
                 case 'em':
                     out.push(html`<em class='markdown-editor-em'>${content}</em>`);

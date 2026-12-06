@@ -1,13 +1,9 @@
 @use 'css-utilities/anchor';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 $close-button-size: var(--size-500);
 
 .toast {
-    @include surface.step(4);
-    // A lighter shadow than its level's, so it fits inside the toast's clip.
-    @include surface.shadow(6);
     --background: var(--surface-background-default);
     --border-color: var(--surface-background-default);
     --border-radius: var(--border-radius-500);
@@ -17,6 +13,7 @@ $close-button-size: var(--size-500);
     --cutout-gap: 2px;
     --padding-horizontal: var(--size-400);
     --padding-vertical: var(--size-400);
+    --surface-step: 4;
 
 
     // Named after the glass modifier's blur so either reads the same.

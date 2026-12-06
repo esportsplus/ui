@@ -1,0 +1,96 @@
+@use 'sass:list';
+@use 'functions' as surface;
+
+
+// The surface counter. Registered as an integer so a level is always whole, starts at 0, the page, and matches the
+// style queries below exactly, even where it is computed from a step.
+@property --surface-level {
+    inherits: true;
+    initial-value: 0;
+    syntax: '<integer>';
+}
+
+// A shadow weight a layer sets to replace its level's. Not inherited and without an initial value, so a layer that
+// sets none falls back to its level's weight, whatever its parent chose.
+@property --surface-shadow-weight {
+    inherits: false;
+    syntax: '*';
+}
+
+// How many levels a layer moves from its parent's, or from 0 for '.--surface-root'. Not inherited, so a layer nested
+// in a stepped one counts from its parent's level, not its step.
+@property --surface-step {
+    inherits: false;
+    initial-value: 0;
+    syntax: '<integer>';
+}
+
+
+// Its level is its parent's moved by its step, held to the ladder. Every element is a style container, so a style
+// query reads the parent's level where the layer sets its own, which a 'var()' on the same property could not. A layer
+// whose parent sits past either end matches no query and keeps its parent's level. Chromium keeps a negative level
+// computed from a step as 'calc(-n)', which only a query written the same way matches, so negative levels ask both.
+.--surface {
+    @for $level from surface.$level-min through surface.$level-max {
+        $query: 'style(--surface-level: #{$level})';
+
+        @if $level < 0 {
+            $query: '#{$query} or style(--surface-level: calc(#{$level}))';
+        }
+
+        @container #{$query} {
+            --surface-level: clamp(#{surface.$level-min}, #{$level} + var(--surface-step), #{surface.$level-max});
+        }
+    }
+}
+
+// A fresh stack above everything, for dialogs: level 0, moved by its step, wherever it opens, so whatever opens inside
+// counts up from it, with the heaviest shadow since nothing sits above it.
+.--surface-root {
+    --surface-level: clamp(#{surface.$level-min}, var(--surface-step), #{surface.$level-max});
+    --surface-weight: var(--surface-shadow-weight, #{surface.$shadow-weight-max});
+}
+
+// Only a layer moved up casts a shadow, at its new level's weight.
+:root,
+.--surface {
+    --surface-weight: var(--surface-shadow-weight, calc(max(0, var(--surface-level)) * clamp(0, var(--surface-step), 1)));
+}
+
+// The page and every layer, colored and shaded from its level: 0 the page, each layer its parent's moved by its step.
+// Active, hover and pressed step the background, and the primary fill, as 'shift()' sets; each state's border is that
+// state's background moved by the border step. The shadows read '--surface-weight' as the browser computes it, each
+// state moving it by 'shadow-shift()'; where the two modes move it alike their layers share one shadow, and where they
+// differ each mode's layers stack. '--surface-shadow-color' is the color a shadow falling on the layer takes at a 10%
+// step's opacity, for components' own shadows and scrims, which scale its alpha: 'oklch(from
+// var(--surface-shadow-color) l c h / calc(alpha * 2))'.
+:root,
+.--surface,
+.--surface-root {
+    --surface-background-active: #{surface.shift('active')};
+    --surface-background-default: #{surface.background('var(--surface-level)')};
+    --surface-background-hover: #{surface.shift('hover')};
+    --surface-background-pressed: #{surface.shift('pressed')};
+    --surface-border-active: #{surface.border('active')};
+    --surface-border-default: #{surface.border('default')};
+    --surface-border-hover: #{surface.border('hover')};
+    --surface-border-pressed: #{surface.border('pressed')};
+    --surface-primary-active: #{surface.shift('active', 'var(--surface-primary-default)')};
+    --surface-primary-default: #{surface.primary()};
+    --surface-primary-hover: #{surface.shift('hover', 'var(--surface-primary-default)')};
+    --surface-primary-pressed: #{surface.shift('pressed', 'var(--surface-primary-default)')};
+    --surface-shadow-color: #{surface.shadow-color()};
+    --surface-shadow-default:#{surface.shadow-at(0)};
+
+    @each $state in (active, hover, pressed) {
+        $dark: surface.shadow-shift($state, dark);
+        $light: surface.shadow-shift($state, light);
+
+        @if $light == $dark {
+            --surface-shadow-#{$state}: #{surface.shadow-at($light)};
+        }
+        @else {
+            --surface-shadow-#{$state}: #{list.join(surface.shadow-at($light, light), surface.shadow-at($dark, dark), $separator: comma)};
+        }
+    }
+}

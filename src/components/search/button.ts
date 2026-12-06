@@ -17,7 +17,7 @@ export default component(
     function({ kbd = [], label = 'Search', ...attributes }: A, content?: Renderable<unknown>) {
         return group({ class: 'search' }, html`
             ${glass()}
-            <button class='button search-button' type='button' ${attributes}>${label}</button>
+            <button class='button --surface search-button' type='button' ${attributes}>${label}</button>
             ${legend(kbd, content)}
         `);
     }

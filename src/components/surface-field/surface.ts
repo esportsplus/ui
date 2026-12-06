@@ -309,7 +309,7 @@ export default component<Surface>(
                 aria-keyshortcuts='ArrowUp ArrowDown ArrowLeft ArrowRight Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight [ ] Escape'
                 aria-label='${`${label}: arrow keys move it, Alt and the arrow keys resize it, [ and ] turn it`}'
                 aria-roledescription='surface'
-                class='card card--ring surface-field-surface'
+                class='card --surface card--ring surface-field-surface'
                 data-grip='move'
                 role='group'
                 tabindex='0'

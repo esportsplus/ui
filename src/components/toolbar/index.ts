@@ -15,6 +15,7 @@ import chevron from '@esportsplus/ui/svg/chevron.svg';
 import enter from '@esportsplus/ui/svg/enter.svg';
 import grid from '@esportsplus/ui/svg/grid.svg';
 import '~/components/button/scss/index.scss';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -236,8 +237,8 @@ function grouped(value: unknown): value is Group {
 function hint(keys: Renderable<unknown>[], label: string) {
     return html`
         <span class='toolbar-drawer-footer-hint'>
-            <span aria-hidden='true' class='toolbar-drawer-keys'>
-                ${keys.map((key) => html`<kbd class='button button--kbd'>${key}</kbd>`)}
+            <span aria-hidden='true' class='toolbar-drawer-keys --surface'>
+                ${keys.map((key) => html`<kbd class='button --surface button--kbd'>${key}</kbd>`)}
             </span>
             ${label}
         </span>
@@ -313,10 +314,10 @@ function sprite(href: string, name = '') {
 // A dragged copy's button, which keeps no controls.
 function stand(item: Member) {
     if (grouped(item)) {
-        return html`<span class='button button--feedback toolbar-button toolbar-button--group'>${preview(item)}</span>`;
+        return html`<span class='button --surface button--feedback toolbar-button toolbar-button--group'>${preview(item)}</span>`;
     }
 
-    return html`<span class='button button--feedback toolbar-button' ${face(item)}>${glyph(item)}</span>`;
+    return html`<span class='button --surface button--feedback toolbar-button' ${face(item)}>${glyph(item)}</span>`;
 }
 
 function text(label: Label) {
@@ -332,7 +333,7 @@ function thumbnail(src: string) {
 // it lifts.
 function tile(item: Member) {
     return html`
-        <div class='toolbar-app'>
+        <div class='toolbar-app --surface'>
             ${stand(item)}
             <span class='toolbar-app-label'>${item.label}</span>
         </div>
@@ -529,7 +530,7 @@ const toolbar = ({
             <button
                 aria-controls='${id}-group'
                 aria-haspopup='dialog'
-                class='button button--feedback toolbar-button toolbar-button--group'
+                class='button --surface button--feedback toolbar-button toolbar-button--group'
                 type='button'
                 ${{
                     'aria-expanded': () => !nested && folder.active && read(trail)[0] === member ? 'true' : 'false',
@@ -578,7 +579,7 @@ const toolbar = ({
     function contents(current: Group) {
         let list = sortable(current.items, (member, attributes) => html`
                 <div
-                    class='toolbar-app'
+                    class='toolbar-app --surface'
                     ${attributes}
                     ${{
                         onclick: relay,
@@ -622,7 +623,7 @@ const toolbar = ({
 
         return html`
             <button
-                class='button button--feedback toolbar-button'
+                class='button --surface button--feedback toolbar-button'
                 type='button'
                 ${face(item)}
                 ${item.attributes}
@@ -682,7 +683,7 @@ const toolbar = ({
                 <button
                     aria-haspopup='dialog'
                     aria-label='${more}'
-                    class='button button--feedback toolbar-button'
+                    class='button --surface button--feedback toolbar-button'
                     type='button'
                     ${{
                         'aria-controls': () => mounted.mounted && `${id}-drawer`,
@@ -708,7 +709,7 @@ const toolbar = ({
             keys: Attributes = search ? {} : { onkeydown: navigate, tabindex: '-1' },
             library = sortable(apps, (item, attributes) => html`
                 <div
-                    class='toolbar-app'
+                    class='toolbar-app --surface'
                     ${sorting ? attributes : {}}
                     ${{
                         class: [() => !matches(item) && 'toolbar-app--hidden', () => signal.selector(current, item) && '--active'],
@@ -745,7 +746,7 @@ const toolbar = ({
         return html`
             <div
                 aria-label='${more}'
-                class='tooltip-content toolbar-drawer ${alphabet && 'toolbar-drawer--alphabetical'}'
+                class='tooltip-content toolbar-drawer --surface ${alphabet && 'toolbar-drawer--alphabetical'}'
                 id='${id}-drawer'
                 role='dialog'
                 ${keys}
@@ -770,7 +771,7 @@ const toolbar = ({
                     onmousedown: keep
                 }}
             >
-                <div class='toolbar-drawer-body'>
+                <div class='toolbar-drawer-body --surface'>
                     ${search && html`
                         <div class='toolbar-drawer-search'>
                             ${searchbox.input({
@@ -1183,7 +1184,7 @@ const toolbar = ({
                         </div>
                     `;
                 }}
-                <div class='toolbar-group-card ${() => read(trail).length > 1 && 'toolbar-group-card--nested'}'>
+                <div class='toolbar-group-card ${() => read(trail).length > 1 && 'toolbar-group-card--nested --surface'}'>
                     ${() => {
                         let path = read(trail),
                             current = path[path.length - 1];
@@ -1604,7 +1605,7 @@ const toolbar = ({
 
     return html`
         <div
-            class='toolbar toolbar--${direction} ${labels && 'toolbar--labels'} ${stash && 'tooltip'}'
+            class='toolbar --surface toolbar--${direction} ${labels && 'toolbar--labels'} ${stash && 'tooltip'}'
             ${attributes}
             ${!labels && tip.delegate({ content: name, edge: true, selector: '.toolbar-item:not(.toolbar-item--quiet), .toolbar-custom--hinted' })}
             ${popup}

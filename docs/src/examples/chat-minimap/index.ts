@@ -46,7 +46,7 @@ function thread() {
             <div class='chat-minimap-thread-scroll' ${spy.root}>
                 ${html.reactive(exchanges, (exchange) => html`
                     <section class='chat-minimap-thread-turn' ${spy.turn(exchange)}>
-                        <p class='chat-minimap-thread-question'>${exchange.question}</p>
+                        <p class='chat-minimap-thread-question --surface'>${exchange.question}</p>
                         <p class='chat-minimap-thread-answer'>${exchange.description}</p>
                     </section>
                 `)}
@@ -56,7 +56,7 @@ function thread() {
                 ${chat.minimap({ onnavigate: spy.scrollTo, side: 'left', state, turns: exchanges })}
             </div>
 
-            <button class='button chat-minimap-thread-ask' type='button' ${{ disabled: () => waiting.done, onclick: ask }}>
+            <button class='button --surface chat-minimap-thread-ask' type='button' ${{ disabled: () => waiting.done, onclick: ask }}>
                 ${() => waiting.done ? 'No more follow-ups' : 'Ask a follow-up'}
             </button>
         </div>

@@ -10,7 +10,7 @@ function live(variant?: string) {
         ${usageMeter({ class: variant, usage })}
 
         <button
-            class='button'
+            class='button --surface'
             style='margin-top: var(--size-400);'
             type='button'
             onclick='${() => {

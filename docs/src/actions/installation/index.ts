@@ -23,7 +23,7 @@ const commands = {
     yarn: 'yarn add @esportsplus/ui'
 };
 
-const example = "import { html } from '@esportsplus/template';\n\nhtml`<button class='button'>\n  Save changes\n</button>`;";
+const example = "import { html } from '@esportsplus/template';\n\nhtml`<button class='button --surface'>\n  Save changes\n</button>`;";
 
 const managers = ['pnpm', 'npm', 'yarn', 'bun'] as const;
 
@@ -46,7 +46,7 @@ const page = (): Page => {
                         },
                         managers.map((manager) => html`
                             <button
-                                class='button button--flat button--group preview-header-button ${() => state.manager === manager && '--active'}'
+                                class='button --surface button--flat button--group preview-header-button ${() => state.manager === manager && '--active'}'
                                 type='button'
                                 ${{
                                     'aria-pressed': () => String(state.manager === manager),
@@ -99,7 +99,7 @@ const page = (): Page => {
 
                 ${sections.map((section, index) => html`
                     <section class='section installation-step' id='${section.id}'>
-                        <span class='installation-step-number'>${index + 1}</span>
+                        <span class='installation-step-number --surface'>${index + 1}</span>
                         <div class='section-header'>
                             <h2 class='section-title'>${section.title}</h2>
                             <p class='section-subtitle'>${section.description}</p>

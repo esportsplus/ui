@@ -95,7 +95,7 @@ function hub() {
         { label: 'Search or run', shortcuts, state, store: local('docs-command'), tabs: true },
         html`
             <button
-                class='button'
+                class='button --surface'
                 type='button'
                 onclick='${() => {
                     state.tab = 'shortcuts';
@@ -140,7 +140,7 @@ function palette() {
         html`
             <div class='command-demo-actions'>
                 <button
-                    class='button'
+                    class='button --surface'
                     type='button'
                     onclick='${() => {
                         state.active = true;
@@ -151,7 +151,7 @@ function palette() {
                     ${button.kbd({ key: 'p' })}
                 </button>
                 <button
-                    class='button'
+                    class='button --surface'
                     type='button'
                     onclick='${() => {
                         let list = read(paths);

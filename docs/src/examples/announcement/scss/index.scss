@@ -1,10 +1,9 @@
 @use 'css-utilities/background';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 
 .announcement-demo {
-    @extend %surface-raise;
+    --surface-step: 1;
     background: var(--surface-background-default);
     border-radius: var(--border-radius-700);
     box-shadow: var(--surface-shadow-default);
@@ -21,7 +20,7 @@
     // Pinned to the frame, so it stays under the cursor while the banner reopens.
     // Arrives after the banner has closed, leaves at once.
     &-again {
-        @extend %surface-raise;
+        --surface-step: 1;
         background: var(--surface-background-default);
         border-radius: 999px;
         bottom: 12px;
@@ -57,7 +56,7 @@
     }
 
     &-avatar {
-        @extend %surface-lower;
+        --surface-step: -1;
         background: var(--surface-background-default);
         border-radius: 999px;
         height: 28px;
@@ -186,7 +185,7 @@
     }
 
     &-stat {
-        @extend %surface-lower;
+        --surface-step: -1;
         background: var(--surface-background-default);
         border-radius: var(--border-radius-600);
         padding: var(--size-300) 12px;

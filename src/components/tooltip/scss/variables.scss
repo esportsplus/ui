@@ -1,7 +1,6 @@
 @use '/tokens';
 @use 'css-utilities/background';
 @use 'css-utilities/box-shadow';
-@use 'css-utilities/surface';
 
 .tooltip {
     // Set a translucent color to review the safe area shape.
@@ -17,7 +16,7 @@
         --offset: var(--size-200);
         --open-duration: 0.16s;
         --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
-        --scrim: oklch(from #{surface.shadow-color(6.4)} 0 0 0 / alpha);
+        --scrim: oklch(from var(--surface-shadow-color) 0 0 0 / calc(alpha * 6.4));
         --viewport-margin: var(--size-200);
         --width: 17rem;
 
@@ -78,7 +77,8 @@
     // Floating layers, a level above whatever opened them.
     &-content,
     &-message {
-        @extend %background-state, %box-shadow-state, %surface-raise;
+        @extend %background-state, %box-shadow-state;
+
         --border-radius: var(--border-radius-400);
         --box-shadow-default: var(--surface-shadow-default);
         --max-width: calc(90vw - (var(--size-600) * 2));
@@ -86,6 +86,7 @@
         --offset: calc(var(--spacer) * 2);
         --scale: 1;
         --spacer: var(--size-300);
+        --surface-step: 1;
         --transition-duration: 0.24s;
         --transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
         --viewport-margin: var(--size-200);
@@ -257,7 +258,8 @@
         // to bold while that panel is open; every panel sets its own, so a parent panel's state never reaches its
         // children's titles.
         &-panel {
-            @extend %background-state, %box-shadow-state, %surface-raise;
+            @extend %background-state, %box-shadow-state;
+
             --background-default: var(--surface-background-default);
             --box-shadow-default: var(--surface-shadow-default);
             // The tallest the panel grows before its rows scroll, however much room it has; set it lower to cap a long
@@ -275,6 +277,7 @@
             // each to stay on screen; a viewport until written, so 'min()' with '--height' always resolves.
             --lift: 0px;
             --max-height: 100dvh;
+            --surface-step: 1;
             --title-bold-opacity: 0;
             --title-regular-opacity: 1;
 
@@ -346,7 +349,8 @@
     }
 
     &-shared {
-        @extend %background-state, %box-shadow-state, %surface-raise;
+        @extend %background-state, %box-shadow-state;
+
         --background-default: var(--color-primary-400);
         --blur: var(--blur-500);
         --border-radius: var(--border-radius-400);
@@ -364,6 +368,7 @@
         --rise: 4px;
         --scale: 0.94;
         --spacer: var(--size-300);
+        --surface-step: 1;
         --viewport-margin: var(--size-200);
         --white-space: nowrap;
 

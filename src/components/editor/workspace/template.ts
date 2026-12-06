@@ -147,7 +147,7 @@ let uid = 0;
 function control({ active, direction, disabled, label, onclick, sprite }: Control) {
     return html`
         <button
-            class='button code-workspace-control'
+            class='button --surface code-workspace-control'
             type='button'
             ${{
                 'aria-label': label,
@@ -752,7 +752,7 @@ const workspace = ({
                                 <div class='code-workspace-notice code-workspace-notice--cover' role='alert'>
                                     ${view.error}
                                     <button
-                                        class='button code-workspace-retry'
+                                        class='button --surface code-workspace-retry'
                                         type='button'
                                         onclick='${() => {
                                             void model.refresh();
@@ -1196,7 +1196,7 @@ const workspace = ({
     return html`
         <section
             aria-label='Editor workspace'
-            class='code-workspace'
+            class='code-workspace --surface'
             ${attributes}
             ${hosting.attributes}
             ${statusBar.attributes}
@@ -1216,7 +1216,7 @@ const workspace = ({
                         Open a file from the explorer or press
                         <span class='code-workspace-keys'>
                             ${keys(['Mod', 'P']).map((key) => html`
-                                <kbd class='button button--kbd'>
+                                <kbd class='button --surface button--kbd'>
                                     ${key === '⌘' ? icon({ 'aria-hidden': 'true', class: 'button-kbd-icon' }, cmd) : key}
                                 </kbd>
                             `)}
@@ -1288,7 +1288,7 @@ const workspace = ({
             ${overlay(
                 {
                     'aria-labelledby': `${id}-confirm`,
-                    class: 'card overlay--alert code-workspace-confirm',
+                    class: 'card --surface overlay--alert code-workspace-confirm',
                     state: dialog
                 },
                 () => html`
@@ -1300,13 +1300,13 @@ const workspace = ({
                             : 'Save the drafts, discard them, or keep them open.')}
                     </p>
                     <div class='code-workspace-confirm-actions'>
-                        <button autofocus class='button code-workspace-confirm-button' type='button' onclick='${() => confirmation?.resolve('cancel')}'>
+                        <button autofocus class='button --surface code-workspace-confirm-button' type='button' onclick='${() => confirmation?.resolve('cancel')}'>
                             Cancel
                         </button>
-                        <button class='button code-workspace-confirm-button' type='button' onclick='${() => confirmation?.resolve('discard')}'>
+                        <button class='button --surface code-workspace-confirm-button' type='button' onclick='${() => confirmation?.resolve('discard')}'>
                             Discard
                         </button>
-                        <button class='button code-workspace-confirm-button code-workspace-confirm-button--primary' type='button' onclick='${() => confirmation?.resolve('save')}'>
+                        <button class='button --surface code-workspace-confirm-button code-workspace-confirm-button--primary' type='button' onclick='${() => confirmation?.resolve('save')}'>
                             Save
                         </button>
                     </div>

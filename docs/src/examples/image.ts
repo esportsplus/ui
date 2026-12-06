@@ -79,7 +79,7 @@ export default {
                     </div>
 
                     <div
-                        class='button'
+                        class='button --surface'
                         style='margin-top: var(--size-400);'
                         onclick='${() => { state.bust++; }}'
                     >

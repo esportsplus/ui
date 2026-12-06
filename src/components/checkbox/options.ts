@@ -23,7 +23,7 @@ function factory<const P extends Record<PropertyKey, unknown> = {}>(type: 'check
         ) {
             return html`
                 <div
-                    class='checkbox ${type !== 'checkbox' && `checkbox--${type}`}'
+                    class='checkbox --surface ${type !== 'checkbox' && `checkbox--${type}`}'
                     ${this?.attributes}
                     ${attributes}
                 >

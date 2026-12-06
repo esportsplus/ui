@@ -4,7 +4,6 @@
 @use 'css-utilities/box-shadow';
 @use 'css-utilities/color';
 @use 'css-utilities/font/geist';
-@use 'css-utilities/surface';
 
 
 .diffs {
@@ -106,11 +105,11 @@
     }
 
     &-header {
-        @extend %surface-lower;
         --gap-horizontal: var(--size-200);
         --gap-vertical: var(--size-200);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-200);
+        --surface-step: -1;
     }
 
     &-modes {
@@ -136,7 +135,8 @@
 // Shared by the viewer and the merge editor, whose sides reuse the viewer's numbers, code and buttons.
 .diffs,
 .diffs-merge {
-    @extend %background-state, %border-state, %font-geist-mono, %surface-raise;
+    @extend %background-state, %border-state, %font-geist-mono;
+
     --accent: var(--color-blue-400);
     --accent-color: var(--color-white-300);
     --active-outline: oklch(from var(--color-blue-400) l c h / 0.6);
@@ -181,6 +181,7 @@
     --selector-color: light-dark(var(--color-purple-500), oklch(from var(--color-purple-500) 0.78 0.13 h));
     --sign-width: 2ch;
     --string-color: light-dark(oklch(from var(--color-green-500) 45% c h), oklch(from var(--color-green-500) 0.8 0.15 h));
+    --surface-step: 1;
     --tag-color: light-dark(var(--color-red-400), oklch(from var(--color-red-400) 0.72 0.16 h));
     --type-color: light-dark(var(--color-blue-300), oklch(from var(--color-blue-300) 0.76 0.13 h));
     --variable-color: var(--color);
@@ -217,8 +218,8 @@
     }
 
     &-title {
-        @extend %surface-lower;
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-200);
+        --surface-step: -1;
     }
 }

@@ -268,7 +268,7 @@ export default function editor(settings: Parameters<typeof surfaceField>[0]['sta
         zoomAt(Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0015)), event.clientX - bounds.left, event.clientY - bounds.top);
     };
 
-    return surfaceField({ camera, class: 'surface-field-demo-stage surface-field-demo-stage--stacked', links, state: settings }, html`
+    return surfaceField({ camera, class: 'surface-field-demo-stage --surface surface-field-demo-stage--stacked', links, state: settings }, html`
         <div
             aria-label='Node canvas: drag the background or use the arrow keys to pan, plus and minus to zoom'
             class='surface-field-editor'
@@ -396,7 +396,7 @@ export default function editor(settings: Parameters<typeof surfaceField>[0]['sta
 
         <div
             aria-label='Minimap: click to move the view there, or drag the view'
-            class='card card--ring surface-field-editor-minimap'
+            class='card --surface card--ring surface-field-editor-minimap'
             role='button'
             style='${MAP_STYLE}'
             ${{
@@ -458,14 +458,14 @@ export default function editor(settings: Parameters<typeof surfaceField>[0]['sta
             ></span>
         </div>
 
-        <div class='card card--ring surface-field-editor-controls'>
-            <button aria-label='Zoom in' class='button surface-field-editor-control' type='button' ${{ onclick: () => zoomCentre(ZOOM_STEP) }}>
+        <div class='card --surface card--ring surface-field-editor-controls'>
+            <button aria-label='Zoom in' class='button --surface surface-field-editor-control' type='button' ${{ onclick: () => zoomCentre(ZOOM_STEP) }}>
                 ${icon({ 'aria-hidden': 'true', class: 'surface-field-editor-control-icon' }, plus)}
             </button>
-            <button aria-label='Zoom out' class='button surface-field-editor-control' type='button' ${{ onclick: () => zoomCentre(1 / ZOOM_STEP) }}>
+            <button aria-label='Zoom out' class='button --surface surface-field-editor-control' type='button' ${{ onclick: () => zoomCentre(1 / ZOOM_STEP) }}>
                 ${icon({ 'aria-hidden': 'true', class: 'surface-field-editor-control-icon' }, minus)}
             </button>
-            <button aria-label='Fit view' class='button surface-field-editor-control' type='button' ${{ onclick: () => fit() }}>
+            <button aria-label='Fit view' class='button --surface surface-field-editor-control' type='button' ${{ onclick: () => fit() }}>
                 ${icon({ 'aria-hidden': 'true', class: 'surface-field-editor-control-icon' }, fitSvg)}
             </button>
         </div>

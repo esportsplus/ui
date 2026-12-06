@@ -1,0 +1,249 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use '../../../tokens/scss' as tokens;
+
+
+// The levels the style queries count through: the deepest a lowered layer sinks and the highest, where the dark steps
+// top out.
+$level-max: 6;
+$level-min: -3;
+
+// The shadow at each whole weight, 0 to 7, fractions blending between them, as two layers of y offset, blur, spread in px and opacity: Tailwind v4's
+// 'shadow-2xs' through 'shadow-2xl', a missing second layer written as zeros. Every opacity runs at the mode's shadow
+// 'opacity' in the theme's surface tokens over Tailwind's 10%.
+$shadow-steps: (
+    ((0 0 0 0), (0 0 0 0)),
+    ((1 0 0 0.05), (0 0 0 0)),
+    ((1 2 0 0.05), (0 0 0 0)),
+    ((1 3 0 0.1), (1 2 -1 0.1)),
+    ((4 6 -1 0.1), (2 4 -2 0.1)),
+    ((10 15 -3 0.1), (4 6 -4 0.1)),
+    ((20 25 -5 0.1), (8 10 -6 0.1)),
+    ((25 50 -12 0.25), (0 0 0 0))
+);
+
+// The heaviest shadow weight, the ladder's last step.
+$shadow-weight-max: list.length($shadow-steps) - 1;
+
+// A ladder step as a lightness fraction.
+@function ladder-step($mode, $key) {
+    @return math.div(map.get(tokens.$themes, $mode, surface, $key), 100);
+}
+
+// The lightness a level moves from the page in a mode: raised levels by one step, lowered ones by another, a single
+// product when the two steps match.
+@function level-offset($level, $mode) {
+    $lowered: ladder-step($mode, lowered);
+    $raised: ladder-step($mode, raised);
+
+    @if $lowered == $raised {
+        @return '#{$level} * #{$raised}';
+    }
+
+    @return 'max(#{$level}, 0) * #{$raised} + min(#{$level}, 0) * #{$lowered}';
+}
+
+// Light chroma at a new lightness, holding the origin's ratio of chroma to its distance from white: fading to none at
+// white and deepening toward the darker fills, as dark scales chroma with the distance from black.
+@function light-chroma($light) {
+    @return 'calc(c * (1 - #{$light}) / max(1 - l, 0.01))';
+}
+
+// The background at a level, stepped from the theme's surface by the ladder: light raised levels climb to white, where
+// the shadow alone carries elevation, and dark ones stop at the top level. Chroma keeps the page's tint on its hue,
+// scaled with the distance from white in light and from black in dark.
+@function background($level) {
+    @return light-dark(#{background-in($level, light)}, #{background-in($level, dark)});
+}
+
+// The background at a level in one mode, for colors that read a different level in each.
+@function background-in($level, $mode) {
+    @return surface-at(level-lightness($level, $mode), $mode);
+}
+
+// The lightness of a level in one mode, held where the ladder stops: white in light, the top level in dark.
+@function level-lightness($level, $mode) {
+    @if $mode == light {
+        @return 'clamp(0, l + #{level-offset($level, light)}, 1)';
+    }
+
+    @return 'clamp(0, l + #{level-offset($level, dark)}, l + #{$level-max * ladder-step(dark, raised)})';
+}
+
+// A primary fill on the surface it sits on, so it reads as a quiet fill set into the light page and lifted off the
+// dark one.
+@function primary() {
+    @return light-dark(#{primary-in(light)}, #{primary-in(dark)});
+}
+
+// The mode's 'primary' levels from its surface, below it in light and above it in dark: as far as the ladder puts that
+// level from the surface's, measured from the surface's own lightness. Where the ladder stops, a surface and the level
+// past it read alike, so the fill keeps its distance from what the surface shows rather than meeting it.
+@function primary-in($mode) {
+    $levels: map.get(tokens.$themes, $mode, surface, primary);
+
+    @if $mode == light {
+        $levels: -$levels;
+    }
+
+    $distance: '(#{level-offset('calc(var(--surface-level) + #{$levels})', $mode)}) - (#{level-offset('var(--surface-level)', $mode)})';
+
+    @return surface-at('clamp(0, #{level-lightness('var(--surface-level)', $mode)} + #{$distance}, 1)', $mode);
+}
+
+// The theme's surface at a lightness, its chroma scaled with the distance from white in light and from black in dark.
+@function surface-at($lightness, $mode) {
+    @if $mode == light {
+        @return 'oklch(from var(--color-surface) #{$lightness} #{light-chroma($lightness)} h)';
+    }
+
+    @return 'oklch(from var(--color-surface) #{$lightness} calc(c * #{$lightness} / max(l, 0.01)) h)';
+}
+
+// A default background moved for a state, so it follows any background a component sets in its place: active and
+// hover lighter, pressed darker, in both modes.
+@function shift($state, $base: 'var(--surface-background-default)') {
+    $sign: '+';
+
+    @if $state == 'pressed' {
+        $sign: '-';
+    }
+
+    @return light-dark(
+        #{'oklch(from #{$base} calc(l #{$sign} #{ladder-step(light, $state)}) c h)'},
+        #{'oklch(from #{$base} calc(l #{$sign} #{ladder-step(dark, $state)}) c h)'}
+    );
+}
+
+// A state's background moved by the mode's border step, darker in light and lighter in dark, so each border follows the
+// background it edges in that state and stands out from it in both modes.
+@function border($state, $background: 'var(--surface-background-#{$state})') {
+    @return light-dark(
+        #{'oklch(from #{$background} max(0, l - #{ladder-step(light, border)}) c h)'},
+        #{'oklch(from #{$background} min(1, l + #{ladder-step(dark, border)}) c h)'}
+    );
+}
+
+// A mode's shadow token.
+@function shadow-token($mode, $key) {
+    @return map.get(tokens.$themes, $mode, surface, shadow, $key);
+}
+
+// The color of a shadow falling on the surface it is used in, in a mode: its background deepened in its own hue by the
+// mode's depth, at '$share' of a 10% step's opacity, a number or a runtime expression.
+@function shadow-color-in($mode, $share: 1) {
+    $depth: shadow-token($mode, depth);
+    $opacity: math.div(shadow-token($mode, opacity), 100);
+    $alpha: 'calc((#{$share}) * #{$opacity})';
+
+    @if meta.type-of($share) == 'number' {
+        $alpha: $opacity * $share;
+    }
+
+    @return 'oklch(from var(--surface-background-default) calc(l * #{$depth}) calc(c * #{$depth}) h / #{$alpha})';
+}
+
+// The color of a shadow falling on the surface it is used in, in each mode, at a share of a 10% step's opacity.
+@function shadow-color($share: 1) {
+    @return light-dark(#{shadow-color-in(light, $share)}, #{shadow-color-in(dark, $share)});
+}
+
+// One value of a ladder layer at '--surface-weight' moved by '$shift', read at runtime: the first step plus each step's
+// change, blended by how far the weight runs into it. A whole weight reads its step and a fraction lands between the two
+// around it; each term stops at 0 and 1, so the ends hold without a clamp.
+@function ladder-at($shift, $layer, $value) {
+    $out: '';
+
+    @for $step from 1 through list.length($shadow-steps) {
+        $current: list.nth(list.nth(list.nth($shadow-steps, $step), $layer), $value);
+        $change: $current;
+        $term: '#{$current}';
+
+        @if $step > 1 {
+            $change: $current - list.nth(list.nth(list.nth($shadow-steps, $step - 1), $layer), $value);
+
+            $offset: $shift - ($step - 2);
+            $weight: 'var(--surface-weight)';
+
+            @if $offset > 0 {
+                $weight: '#{$weight} + #{$offset}';
+            }
+            @else if $offset < 0 {
+                $weight: '#{$weight} - #{-$offset}';
+            }
+
+            $term: '#{$change} * clamp(0, #{$weight}, 1)';
+        }
+
+        @if $change != 0 {
+            @if $out == '' {
+                $out: $term;
+            }
+            @else {
+                $out: '#{$out} + #{$term}';
+            }
+        }
+    }
+
+    @return $out;
+}
+
+// A ladder value as CSS, scaled to a unit when given.
+@function sum($terms, $unit: null) {
+    @if $terms == '' {
+        @return 0;
+    }
+
+    @if $unit {
+        @return 'calc((#{$terms}) * 1#{$unit})';
+    }
+
+    @return $terms;
+}
+
+// The ladder's layers at '--surface-weight' moved by '$shift', in the color of a shadow falling on the surface it is
+// used in. Given a mode, the layers show in that mode alone and go transparent in the other, so two modes' weights can
+// share one shadow.
+@function shadow-at($shift, $mode: null) {
+    $layers: ();
+
+    @for $layer from 1 through list.length(list.nth($shadow-steps, 1)) {
+        // The step's opacity over a 10% step.
+        $opacity: ladder-at($shift, $layer, 4);
+        $share: 0;
+
+        @if $opacity != '' {
+            $share: '(#{$opacity}) * 10';
+        }
+
+        $fill: 'light-dark(#{shadow-color-in(light, $share)}, #{shadow-color-in(dark, $share)})';
+
+        @if $mode == light {
+            $fill: 'light-dark(#{shadow-color-in(light, $share)}, transparent)';
+        }
+        @else if $mode == dark {
+            $fill: 'light-dark(transparent, #{shadow-color-in(dark, $share)})';
+        }
+
+        $layers: list.append(
+            $layers,
+            '0 #{sum(ladder-at($shift, $layer, 1), px)} #{sum(ladder-at($shift, $layer, 2), px)} #{sum(ladder-at($shift, $layer, 3), px)} #{$fill}',
+            $separator: comma
+        );
+    }
+
+    @return $layers;
+}
+
+// How far a state moves a layer's weight in a mode, as far as it moves the background: the state's ladder step over a
+// level's, raised for the lighter states and lowered for pressed, so hovering a layer lifts its shadow by the levels
+// its fill climbs.
+@function shadow-shift($state, $mode) {
+    @if $state == pressed {
+        @return -1 * math.div(ladder-step($mode, pressed), ladder-step($mode, lowered));
+    }
+
+    @return math.div(ladder-step($mode, $state), ladder-step($mode, raised));
+}

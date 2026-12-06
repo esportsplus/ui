@@ -585,7 +585,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
 
         return html`${() => mounted.mounted && html`
             <span
-                class='tooltip-shared ${interactive && 'tooltip-shared--interactive'}'
+                class='tooltip-shared --surface ${interactive && 'tooltip-shared--interactive'}'
                 id='${id}'
                 popover='manual'
                 ${attributes}

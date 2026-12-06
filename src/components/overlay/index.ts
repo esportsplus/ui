@@ -7,6 +7,7 @@ import { drag, fling, INTERACTIVE, toward, type Direction, type Drag } from '~/s
 import { observer, type Observer } from '~/shared/resize';
 import backdrop from './backdrop';
 import popup, { lifecycle, presence } from './popup';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -531,7 +532,7 @@ export default component(
 
         let render = () => html`
             <dialog
-                class='overlay'
+                class='overlay --surface-root'
                 ${flow && { class: 'overlay--flow' }}
                 ${rail
                     ? {

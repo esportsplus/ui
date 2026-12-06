@@ -37,7 +37,7 @@ const goto = (host: Host) => {
         template: () => html`
             <form
                 aria-label='Go to line'
-                class='code-editor-goto'
+                class='code-editor-goto --surface'
                 ${{
                     class: () => state.open && '--active',
                     onkeydown: (e: KeyboardEvent) => {
@@ -76,7 +76,7 @@ const goto = (host: Host) => {
                     placeholder: 'Line:column',
                     value: () => state.value
                 })}
-                <button class='button code-editor-find-button code-editor-find-button--text' type='submit'>Go</button>
+                <button class='button --surface code-editor-find-button code-editor-find-button--text' type='submit'>Go</button>
                 ${action('Close go to line', close, () => api.close())}
             </form>
         `

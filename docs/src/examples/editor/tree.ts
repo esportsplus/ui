@@ -27,7 +27,7 @@ type Legend = {
 
 
 // The library button, dressed as the other examples' controls.
-const ACTION = 'button file-tree-demo-action';
+const ACTION = 'button --surface file-tree-demo-action';
 
 const FILE_EXTENSION = /(\.[^.]*)?$/;
 
@@ -849,9 +849,9 @@ export default [
         render: () => html`
             <div class='file-tree-demo-icons'>
                 ${([
-                    ['Colored', 'file-tree-demo', {}],
-                    ['Colored, dark color scheme', 'file-tree-demo file-tree-demo--dark', {}],
-                    ['Monochrome', 'file-tree-demo', { colored: false }]
+                    ['Colored', 'file-tree-demo --surface', {}],
+                    ['Colored, dark color scheme', 'file-tree-demo --surface file-tree-demo--dark', {}],
+                    ['Monochrome', 'file-tree-demo --surface', { colored: false }]
                 ] as [string, string, FileTreeIconOptions][]).map(([caption, style, icons]) => html`
                     <figure class='file-tree-demo-figure'>
                         ${editor.tree({
@@ -876,7 +876,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({ elements: ELEMENTS, expanded: ['app', 'lib'], state, toggle: true })}
                     </div>
                     <p class='file-tree-demo-caption'>Selected: <code>${() => state.selected || 'nothing'}</code></p>
@@ -929,7 +929,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             decorations: [git, problems, tabs, coverage],
                             display: { stats: true },
@@ -970,7 +970,7 @@ export default [
     },
     {
         render: () => html`
-            <div class='file-tree-demo'>
+            <div class='file-tree-demo --surface'>
                 ${editor.tree({ elements: LOCKED, expanded: ['project'], indicator: 'never' })}
             </div>
         `,
@@ -978,7 +978,7 @@ export default [
     },
     {
         render: () => html`
-            <div class='file-tree-demo'>
+            <div class='file-tree-demo --surface'>
                 ${editor.tree({ elements: MONOREPO, expanded: ['package-0'], toggle: true })}
             </div>
         `,
@@ -990,7 +990,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             controller: (value) => {
                                 controller = value;
@@ -1041,7 +1041,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             controller: (value) => {
                                 controller = value;
@@ -1102,7 +1102,7 @@ export default [
                             settings.unicode = value;
                         })}
                     </div>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${() => {
                             let sort = { case: casing.selected as FileTreeSortCase, order: order.selected as FileTreeSortOrder, unicode: settings.unicode };
 
@@ -1128,7 +1128,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({ decorations, display, elements: PROJECT, exclude: EXCLUDE, expanded: ['src'] })}
                     </div>
                     <p class='file-tree-demo-caption'>Excluded: <code>${EXCLUDE.join(', ')}</code></p>
@@ -1174,14 +1174,14 @@ export default [
                 <div class='file-tree-demo-stack'>
                     ${input({
                         'aria-label': 'Highlight matches',
-                        class: 'file-tree-demo-search',
+                        class: 'file-tree-demo-search --surface',
                         oninput: (event: Event) => {
                             search.query = (event.target as HTMLInputElement).value;
                         },
                         placeholder: 'Fuzzy query',
                         value: search.query
                     })}
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             elements: SEARCHABLE,
                             expanded: ['.github', '.github/workflows', 'migrations', 'src', 'src/components', 'src/components/file-tree', 'tests'],
@@ -1201,7 +1201,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             decorations,
                             elements: WORKSPACE,
@@ -1243,7 +1243,7 @@ export default [
             ]);
 
             return html`
-                <div class='file-tree-demo'>
+                <div class='file-tree-demo --surface'>
                     ${editor.tree({
                         decorations,
                         elements: NESTED,
@@ -1292,7 +1292,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${() => editor.tree({
                             // A fresh tree per setting, on the same store.
                             compact: settings.compact,
@@ -1391,7 +1391,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             controller: (value) => {
                                 controller = value;
@@ -1449,7 +1449,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             elements: files,
                             history,
@@ -1530,7 +1530,7 @@ export default [
                         <button class='${ACTION}' onclick='${() => naming.create('folder')}' type='button'>New folder</button>
                         <button class='${ACTION}' onclick='${() => naming.rename()}' type='button'>Rename</button>
                     </div>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             // Stands in for the file system: the new item lands in the store, which adds its row
                             // live, with the folders a path like 'a/b.ts' names around it.
@@ -1577,7 +1577,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             drag: {
                                 confirm: (drop) => !ui.ask || window.confirm(
@@ -1646,7 +1646,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             elements: files,
                             expanded: ['src'],
@@ -1683,7 +1683,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             drag: {
                                 drop: (drop) => {
@@ -1755,7 +1755,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             controller: (value) => {
                                 controller = value;
@@ -1820,7 +1820,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({ elements: files, expanded: ['src'], history, load, state })}
                     </div>
                     <p class='file-tree-demo-caption'>Selected: <code>${() => state.selected || 'nothing'}</code></p>
@@ -1942,7 +1942,7 @@ export default [
                             ${() => ui.ask ? 'Confirm restores: on' : 'Confirm restores: off'}
                         </button>
                     </div>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             create: (parent, parts, kind) => {
                                 let made = nest(parts, kind, () => `created-${++next}`);
@@ -2025,7 +2025,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${() => {
                             // Read so each remount builds a fresh tree from the snapshot.
                             mounted.count;
@@ -2088,7 +2088,7 @@ export default [
 
             return html`
                 <div class='file-tree-demo-stack'>
-                    <div class='file-tree-demo'>
+                    <div class='file-tree-demo --surface'>
                         ${editor.tree({
                             // A path like 'a/b.ts' names the folders to make on the way; roots always hold it.
                             create: (parent, parts, kind) => {

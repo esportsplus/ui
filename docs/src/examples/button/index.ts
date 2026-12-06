@@ -29,14 +29,14 @@ function segmented(glide: boolean, track = false, reveal = false) {
 
     return group(
         {
-            [group.highlight]: glide ? { class: track ? 'highlight--surface' : 'highlight--surface-primary' } : undefined,
+            [group.highlight]: glide ? { class: track ? 'highlight--surface --surface' : 'highlight--surface-primary' } : undefined,
             'aria-label': 'View',
-            class: [track && 'group--surface', !glide && 'button-demo-group--static'],
+            class: [track && 'group--surface --surface', !glide && 'button-demo-group--static'],
             role: 'group'
         },
         views.map(({ glyph, label }, index) => html`
             <button
-                class='button button--group ${reveal && 'button--reveal'} ${() => state.active === index && '--active'}'
+                class='button --surface button--group ${reveal && 'button--reveal'} ${() => state.active === index && '--active'}'
                 onclick='${() => state.active = index}'
                 type='button'
                 ${{ 'aria-pressed': () => String(state.active === index) }}
@@ -80,7 +80,7 @@ export default {
             render: () => html`
                 <div style='${row}'>
                     ${modifiers.map(([modifier, label]) => html`
-                        <button class='button button--${modifier}' type='button'>
+                        <button class='button --surface button--${modifier}' type='button'>
                             ${label}
                         </button>
                     `)}
@@ -94,7 +94,7 @@ export default {
             render: () => html`
                 <div style='${row}'>
                     ${modifiers.map(([modifier, label]) => html`
-                        <button class='button button--border button--${modifier}' type='button'>
+                        <button class='button --surface button--border button--${modifier}' type='button'>
                             ${label}
                         </button>
                     `)}
@@ -119,7 +119,7 @@ export default {
                 // Every other follow fails, so both tones are one click apart.
                 return html`
                     <button
-                        class='button button--feedback button--primary'
+                        class='button --surface button--feedback button--primary'
                         onclick='${() => {
                             state.status = state.status !== 'idle' ? 'idle' : follows++ % 2 === 1 ? 'error' : 'success';
                         }}'
@@ -221,7 +221,7 @@ export default {
                     <div style='${row}'>
                         ${modifiers.map(([modifier, label]) => html`
                             <button
-                                class='button button--${modifier} ${() => state.processing && 'button--processing'}'
+                                class='button --surface button--${modifier} ${() => state.processing && 'button--processing'}'
                                 onclick='${() => {
                                     state.processing = true;
                                     setTimeout(() => state.processing = false, 1600);
@@ -245,7 +245,7 @@ export default {
                     <div style='${row}'>
                         ${(['left', 'right'] as const).map((side) => button.sidebar({
                             'aria-label': () => `${state[side] ? 'Hide' : 'Show'} ${side} panel`,
-                            class: 'button button--surface',
+                            class: 'button --surface button--surface',
                             onclick: () => state[side] = !state[side],
                             open: () => state[side],
                             side,
@@ -271,8 +271,8 @@ export default {
         {
             render: () => html`
                 <div style='border: var(--border-width-400) dashed var(--surface-border-default); border-radius: var(--border-radius-400); height: 120px; margin: var(--size-500); position: relative; width: 240px;'>
-                    <button class='button button--primary button--top-left' type='button'>New</button>
-                    <button class='button button--surface button--top-right' type='button'>3</button>
+                    <button class='button --surface button--primary button--top-left' type='button'>New</button>
+                    <button class='button --surface button--surface button--top-right' type='button'>3</button>
                 </div>
             `,
             title: 'top-left · top-right'

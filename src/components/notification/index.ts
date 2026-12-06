@@ -3,6 +3,7 @@ import { component, html, type Attributes } from '@esportsplus/template';
 import svg from '@esportsplus/ui/svg/bell.svg';
 import icon from '~/components/icon';
 import '~/components/button/scss/index.scss';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -116,7 +117,7 @@ export default component(
 
         return html`
             <button
-                class='button notification-bell'
+                class='button --surface notification-bell'
                 type='button'
                 ${{
                     'aria-label': announce,

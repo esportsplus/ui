@@ -27,7 +27,7 @@ export default component(
 
         return html`
             <button
-                class='button button--sidebar'
+                class='button --surface button--sidebar'
                 type='button'
                 ${attributes}
                 ${{

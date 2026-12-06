@@ -219,7 +219,7 @@ function template({
         >
             <button
                 aria-haspopup='true'
-                class='button button--feedback select-expand-trigger'
+                class='button --surface button--feedback select-expand-trigger'
                 type='button'
                 ${attributes[EXPAND_TRIGGER]}
                 ${{
@@ -246,7 +246,7 @@ function template({
 
             ${() => mounted.mounted && html`<div
                 aria-label='${label}'
-                class='select-expand-menu tooltip-content tooltip-content--morph'
+                class='select-expand-menu tooltip-content --surface tooltip-content--morph'
                 role='radiogroup'
                 ${{
                     // Taken as it binds, so the open measures the row it has just mounted.

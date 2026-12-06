@@ -3,6 +3,7 @@ import { html, setProperties, type Attributes, type Element as Bound, type Rende
 import { finished, measure, slides, timing } from '~/shared/animation';
 import { coast, sample, velocity, type Direction, type Fling } from '~/shared/drag';
 import press from '~/shared/press';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -787,7 +788,7 @@ export default <T>(
 
         return html`
             <div
-                class='sortable-drag'
+                class='sortable-drag --surface'
                 inert
                 popover='manual'
                 ${{

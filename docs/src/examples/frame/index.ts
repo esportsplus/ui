@@ -23,7 +23,7 @@ function demo(option: typeof options[number]) {
             <div role='tablist' aria-label='${option.title}' style='display: flex; gap: var(--size-300);'>
                 ${labels.map((label, index) => html`
                     <div
-                        class='button ${() => state.active === index && '--active'}'
+                        class='button --surface ${() => state.active === index && '--active'}'
                         id='${id}-tab-${index}'
                         role='tab'
                         aria-controls='${id}-panel-${index}'
@@ -46,7 +46,7 @@ function demo(option: typeof options[number]) {
                         inert='${() => state.active !== index}'
                         tabindex='${() => state.active === index ? 0 : -1}'
                     >
-                        <div class='frame-demo-panel' style='display: grid; place-items: center; width: 100%; height: 160px;'>
+                        <div class='frame-demo-panel --surface' style='display: grid; place-items: center; width: 100%; height: 160px;'>
                             content ${index + 1}
                         </div>
                     </div>

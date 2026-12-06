@@ -2,7 +2,6 @@
 @use 'css-utilities/background';
 @use 'css-utilities/border';
 @use 'css-utilities/box-shadow';
-@use 'css-utilities/surface';
 
 
 // The native thumb is the range's own pseudo element, so its '--thumb-*' values sit beside the track's and its states
@@ -93,12 +92,13 @@
     // '--slider' draws the selection as a pill between grabbable knobs; '--vertical' centers the label and reset above an
     // upright track.
     &-filter {
-        @extend %surface-raise;
         --areas: "label reset" "body body";
         --color: var(--color-text-500);
         --columns: 1fr auto;
         --font-size: inherit;
+        --surface-step: 1;
         --width: 384px;
+
 
         // Chained through '.group', as is each variant's gap, so they win over the group's own regardless of
         // stylesheet order; ahead of the variants, which match with the same specificity.
@@ -129,7 +129,6 @@
                 --width: calc((var(--end) - var(--start)) * 100%);
             }
         }
-
 
         @include tokens.state(disabled) {
             .range {
@@ -490,22 +489,22 @@
         }
 
         &-control {
-            @extend %surface-lower;
             --background: var(--surface-background-default);
             --border-color: var(--surface-border-default);
             --border-radius: var(--border-radius-400);
             --border-width: var(--border-width-400);
             --height: 40px;
+            --surface-step: -1;
             --tick-major-color: color-mix(in srgb, var(--color-text-400) 40%, transparent);
             --tick-major-height: 10px;
             --tick-minor-color: color-mix(in srgb, var(--color-text-400) 20%, transparent);
             --tick-minor-height: 5px;
             --tick-width: 1px;
 
+
             &:has(> .range-surface-input:hover) > .range-surface-handle {
                 --opacity-behind: 0.6;
             }
-
 
             // Last, so held outranks pointed at.
             &:has(> .range-surface-input:active) > .range-surface-handle {

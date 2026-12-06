@@ -265,7 +265,7 @@ export default {
                             }
                         })}
                         <span class='toolbar-demo-status'>${() => state.last}</span>
-                        <button class='button toolbar-demo-button' onclick=${() => {
+                        <button class='button --surface toolbar-demo-button' onclick=${() => {
                             for (let app of list) {
                                 app.state.running = false;
                             }

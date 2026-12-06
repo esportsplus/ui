@@ -1,6 +1,5 @@
 @use 'css-utilities/flex';
 @use 'css-utilities/inline';
-@use 'css-utilities/surface';
 
 
 .page {
@@ -72,5 +71,5 @@
 
 // A note lowers a level below the page; the card class qualifies it so its level outranks the card's own.
 .page-note.card {
-    @extend %surface-lower;
+    --surface-step: -1;
 }

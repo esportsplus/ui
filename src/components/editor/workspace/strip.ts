@@ -46,7 +46,7 @@ const strip = ({ isFile, model, remount, reveal }: Options) => {
                 <div class='code-workspace-merge-bar'>
                     <span class='code-workspace-merge-title'>Merging ${tab.path}</span>
                     <button
-                        class='button code-workspace-merge-cancel'
+                        class='button --surface code-workspace-merge-cancel'
                         type='button'
                         ${{
                             onclick: () => {

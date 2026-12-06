@@ -1,6 +1,5 @@
 @use 'css-utilities/background';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 
 .chat {
@@ -46,7 +45,7 @@
         }
 
         &-question {
-            @extend %surface-lower;
+            --surface-step: -1;
             align-self: flex-end;
             background: var(--surface-background-default);
             border-radius: var(--border-radius-600);

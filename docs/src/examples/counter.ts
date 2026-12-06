@@ -19,7 +19,7 @@ function cycle(values: number[], render: (state: { value: number }) => ReturnTyp
         ${render(state)}
 
         <button
-            class='button'
+            class='button --surface'
             style='margin-top: var(--size-400);'
             onclick='${() => { index = (index + 1) % values.length; state.value = values[index]; }}'
             type='button'

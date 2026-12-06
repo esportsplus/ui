@@ -111,14 +111,14 @@ export default {
                     ]),
                     list = sortable(tools, (tool, attributes) => tool.name === 'search'
                         ? html`
-                            <label class='sortable-demo-tool sortable-demo-tool--search' ${attributes}>
+                            <label class='sortable-demo-tool sortable-demo-tool--search --surface' ${attributes}>
                                 ${icon({ 'aria-hidden': 'true', class: tool.class }, tool.icon)}
                                 <input class='sortable-demo-tool-input' placeholder='Search' type='text' />
                                 <span class='sortable-overlay sortable-demo-tool-overlay'>${tool.label}</span>
                             </label>
                         `
                         : html`
-                            <button class='sortable-demo-tool' type='button' ${attributes}>
+                            <button class='sortable-demo-tool --surface' type='button' ${attributes}>
                                 ${icon({ 'aria-hidden': 'true', class: tool.class }, tool.icon)}
                                 <span class='sortable-overlay sortable-demo-tool-overlay'>${tool.label}</span>
                             </button>
@@ -163,7 +163,7 @@ export default {
         {
             render: () => {
                 let list = sortable(new ReactiveArray(tasks.map((label, i) => ({ label, number: i + 1 }))), (task, attributes) => html`
-                    <div class='sortable-demo-row' ${attributes}>
+                    <div class='sortable-demo-row --surface' ${attributes}>
                         <span class='sortable-demo-handle'>⋮⋮</span>
                         <span>${task.label}</span>
                         <span class='sortable-demo-row-meta'>#${task.number}</span>
@@ -205,7 +205,7 @@ export default {
                     <div class='sortable-demo'>
                         <div class='sortable-demo-lists'>
                             ${[backlog, sprint].map((items) => {
-                                let list = sortable(items, (task, attributes) => html`<div class='sortable-demo-row' ${attributes}>${task.label}</div>`, {
+                                let list = sortable(items, (task, attributes) => html`<div class='sortable-demo-row --surface' ${attributes}>${task.label}</div>`, {
                                     group: 'sortable-demo',
                                     onsort: (task, from, to, source, target) => {
                                         state.last = `${task.label}: ${name(source)} #${from + 1} → ${name(target)} #${to + 1}`;
@@ -215,7 +215,7 @@ export default {
                                 return html`
                                     <div class='sortable-demo-lists-column'>
                                         <span class='sortable-demo-status'>${name(items)}</span>
-                                        <div class='sortable-demo-list sortable-demo-list--group ${modifiers}' ${list.attributes}>
+                                        <div class='sortable-demo-list sortable-demo-list--group --surface ${modifiers}' ${list.attributes}>
                                             ${list.render()}
                                         </div>
                                     </div>

@@ -2,16 +2,17 @@
 @use 'css-utilities/background';
 @use 'css-utilities/border';
 @use 'css-utilities/box-shadow';
-@use 'css-utilities/surface';
 
 // A surface: a level above whatever it sits in, painted and lifted to match.
 .card {
-    @extend %background-state, %border-state, %box-shadow-state, %surface-raise;
+    @extend %background-state, %border-state, %box-shadow-state;
+
     --background-default: var(--surface-background-default);
     --border-color-default: var(--background);
     // No border until a consumer sets a width; the padding insets by it, so the box keeps its size.
     --border-width: 0px;
     --box-shadow-default: var(--surface-shadow-default);
+    --surface-step: 1;
     --width: auto;
 
 
@@ -53,7 +54,6 @@
 
     // Its '--border-radius' is the card's less the card's border, so set both together on a bordered card.
     &-header {
-        @extend %surface-raise;
         --background: var(--surface-background-default);
         --border-color: var(--surface-border-active);
         --border-width: var(--border-width-400);
@@ -62,6 +62,7 @@
         --min-height: 44px;
         --padding-horizontal: var(--size-400);
         --padding-vertical: var(--size-300);
+        --surface-step: 1;
     }
 
     // Chained through '.frame' so it wins over the frame's own swap regardless of stylesheet order. The outgoing layer

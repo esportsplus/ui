@@ -80,7 +80,7 @@ export default ({
         style: () => `--fraction: ${(state.value - min) / span}; --preview: ${(Math.max(local.preview, state.value) - min) / span};`
     }, html`
         <span aria-hidden='true' class='group-label group-item ${overlay} range-surface-label'>${label}</span>
-        <div class='range-surface-control ${ticks && 'range-surface-control--ticks'} ${ticks === 'all' && 'range-surface-control--ticks-all'}'>
+        <div class='range-surface-control --surface ${ticks && 'range-surface-control--ticks'} ${ticks === 'all' && 'range-surface-control--ticks-all'}'>
             <div
                 aria-hidden='true'
                 class='range-ghost'

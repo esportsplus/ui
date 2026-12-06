@@ -1,6 +1,7 @@
 import { batch, computed, effect, reactive, read, signal, write } from '@esportsplus/reactivity';
 import { html, type Attributes } from '@esportsplus/template';
 import { observeSize } from '~/shared/resize';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -213,7 +214,7 @@ const uptime = ({ services, state: api = reactive({ day: -1, row: -1 }), ...attr
 
                 <div class='uptime-service-axis'>
                     <span>${() => layout.days} days ago</span>
-                    <span class='uptime-service-percentage'>${() => percentage(service, layout.days)}% uptime</span>
+                    <span class='uptime-service-percentage --surface'>${() => percentage(service, layout.days)}% uptime</span>
                     <span>Today</span>
                 </div>
             </div>

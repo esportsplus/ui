@@ -125,8 +125,8 @@ const page = (): Page => {
                             `)}
                         </div>
 
-                        <div class='card spec-table-scroll'><table class='spec-table'>
-                            <thead class='spec-table-head'>
+                        <div class='card --surface spec-table-scroll'><table class='spec-table'>
+                            <thead class='spec-table-head --surface'>
                                 <tr><th class='spec-table-heading'>Weight</th><th class='spec-table-heading'>Style</th><th class='spec-table-heading'>Formats</th></tr>
                             </thead>
                             <tbody>

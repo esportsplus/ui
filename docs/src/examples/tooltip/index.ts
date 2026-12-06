@@ -168,12 +168,12 @@ function mention(profile: Profile, tip: ReturnType<typeof tooltip.shared>) {
             ${tip.bind(() => html`
                 <span aria-label='${profile.name}, ${profile.handle}' class='tooltip-card-demo-profile' role='group'>
                     <span class='tooltip-card-demo-top'>
-                        <span class='tooltip-card-demo-avatar'>
+                        <span class='tooltip-card-demo-avatar --surface'>
                             <img alt='' class='tooltip-card-demo-avatar-image' src='${profile.avatar}' />
                         </span>
                         <button
                             aria-label='Follow ${profile.name}'
-                            class='tooltip-card-demo-follow ${() => state.following && '--active'}'
+                            class='tooltip-card-demo-follow --surface ${() => state.following && '--active'}'
                             type='button'
                             ${{
                                 'aria-pressed': () => state.following ? 'true' : 'false',
@@ -274,7 +274,7 @@ export default {
                 {
                     class: trigger,
                     content: () => html`
-                        <div class='tooltip-message'>
+                        <div class='tooltip-message --surface'>
                             Tooltip shown on hover
                         </div>
                     `
@@ -301,7 +301,7 @@ export default {
                             class: trigger,
                             tabindex: '0',
                             content: () => html`
-                                <div class='tooltip-message'>
+                                <div class='tooltip-message --surface'>
                                     Over the box around its trigger
                                 </div>
                             `
@@ -313,7 +313,7 @@ export default {
                             class: trigger,
                             tabindex: '0',
                             content: () => html`
-                                <div class='tooltip-content tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
+                                <div class='tooltip-content --surface tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
                                     In the top layer, over the box around its trigger.
                                 </div>
                             `
@@ -330,7 +330,7 @@ export default {
                 {
                     class: trigger,
                     content: () => html`
-                        <div class='tooltip-message'>
+                        <div class='tooltip-message --surface'>
                             Tooltip toggled on click
                         </div>
                     `
@@ -346,7 +346,7 @@ export default {
                     backdrop: true,
                     class: trigger,
                     content: () => html`
-                        <div class='tooltip-message'>
+                        <div class='tooltip-message --surface'>
                             The page dims behind it; a click there closes it
                         </div>
                     `
@@ -375,7 +375,7 @@ export default {
                 {
                     class: trigger,
                     content: () => html`
-                        <div class='tooltip-content tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
+                        <div class='tooltip-content --surface tooltip-content--expand' style='--background: var(--surface-background-default); --width: 240px; color: var(--color-text-500); padding: var(--size-400) var(--size-500); white-space: normal;'>
                             Covers the button and grows out of it, toward whichever corner has room.
                         </div>
                     `
@@ -468,7 +468,7 @@ export default {
                 {
                     class: trigger,
                     content: () => html`
-                        <div class='tooltip-message ${variant}'>
+                        <div class='tooltip-message --surface ${variant}'>
                             ${title}
                         </div>
                     `
@@ -482,7 +482,7 @@ export default {
                 {
                     class: trigger,
                     content: () => html`
-                        <div class='tooltip-message tooltip-message--morph'>Morphs out of the button, then deblurs</div>
+                        <div class='tooltip-message --surface tooltip-message--morph'>Morphs out of the button, then deblurs</div>
                     `
                 },
                 'hover me'
@@ -496,7 +496,7 @@ export default {
                     class: trigger,
                     content: () => html`
                         <div
-                            class='tooltip-content tooltip-content--morph'
+                            class='tooltip-content --surface tooltip-content--morph'
                             style='--background: var(--color-primary-400); --width: 280px; color: var(--surface-background-default); padding: var(--size-400) var(--size-500); white-space: normal;'
                         >
                             <div class='tooltip-morph-demo-body' style='--gap-vertical: var(--size-200);'>
@@ -515,7 +515,7 @@ export default {
                 {
                     class: trigger,
                     content: () => html`
-                        <div class='tooltip-message tooltip-message--morph'>Plain text message, no wrapper</div>
+                        <div class='tooltip-message --surface tooltip-message--morph'>Plain text message, no wrapper</div>
                     `
                 },
                 'hover me'

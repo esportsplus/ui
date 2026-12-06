@@ -485,7 +485,7 @@ export default <T extends Row<T>>({ drag, export: give, import: take }: Handlers
         ghost: html`
             <div
                 aria-hidden='true'
-                class='file-tree-drag'
+                class='file-tree-drag --surface'
                 popover='manual'
                 ${{
                     class: () => ui.effect && `file-tree-drag--${ui.effect}`,

@@ -2008,7 +2008,7 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
 
     let template = (attributes?: Attributes) => html`
         <div
-            class='code-editor'
+            class='code-editor --surface'
             ${attributes}
             ${{
                 class: [

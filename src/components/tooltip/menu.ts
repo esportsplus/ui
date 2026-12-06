@@ -644,7 +644,7 @@ function createMenu(context = false) {
 
                 return html`
                     <div
-                        class='tooltip-menu-panel ${node === root && expansion && 'tooltip-menu-panel--expand'}'
+                        class='tooltip-menu-panel --surface ${node === root && expansion && 'tooltip-menu-panel--expand'}'
                         role='menu'
                         ${node === root && attributes[MENU_PANEL]}
                         ${{

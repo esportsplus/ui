@@ -29,7 +29,7 @@ function toggle() {
         ${marquee({ items: customers, label: 'Customers', state })}
 
         <button
-            class='button'
+            class='button --surface'
             style='margin-top: var(--size-400);'
             onclick='${() => state.paused = !state.paused}'
             type='button'

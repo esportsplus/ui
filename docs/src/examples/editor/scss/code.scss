@@ -2,7 +2,6 @@
 @use 'css-utilities/border';
 @use 'css-utilities/color';
 @use 'css-utilities/group';
-@use 'css-utilities/surface';
 
 
 .code-editor-demo {
@@ -13,11 +12,13 @@
     width: min(850px, 100%);
 
     &-action {
-        @extend %background-surface, %border-surface, %color-text, %surface-raise;
+        @extend %background-surface, %border-surface, %color-text;
+
         --border-width: var(--border-width-400);
         --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-200);
+        --surface-step: 1;
         border: var(--border-width) solid var(--border-color);
         gap: var(--size-200);
     }
@@ -104,9 +105,9 @@
     }
 
     &-switch {
-        @extend %surface-lower;
         --background-active: var(--color-accent-400);
         --background-default: var(--surface-background-default);
+        --surface-step: -1;
     }
 
     &-viewer.code-viewer {

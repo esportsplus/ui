@@ -1,5 +1,4 @@
 @use 'css-utilities/background';
-@use 'css-utilities/surface';
 
 
 .spec {
@@ -29,7 +28,7 @@
         }
 
         &-head {
-            @extend %surface-raise;
+            --surface-step: 1;
             background: var(--surface-background-default);
         }
 

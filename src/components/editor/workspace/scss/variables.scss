@@ -1,12 +1,12 @@
 @use 'css-utilities/background';
 @use 'css-utilities/border';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 
 // Modifiers only set variables; the layout reads them, so combined states never need combined selectors.
 .code-workspace {
-    @extend %background-state, %border-state, %surface-raise;
+    @extend %background-state, %border-state;
+
     --accent: var(--color-accent-400);
     --accent-color: var(--color-white-300);
     --background-default: var(--surface-background-default);
@@ -29,6 +29,7 @@
     --spacing-tight: var(--size-100);
     --status-font-size: var(--font-size-100);
     --status-item-height: var(--size-500);
+    --surface-step: 1;
 
 
     @media (forced-colors: active) {

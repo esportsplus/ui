@@ -116,7 +116,7 @@ export default (request: Request, layout: ReturnType<typeof shell.state>) => {
                     esportsplus<span class='sidebar-brand-ui'> / ui</span>
                 </a>
                 <a
-                    class='sidebar-version button'
+                    class='sidebar-version button --surface'
                     href='${repository.url}'
                     rel='noopener noreferrer'
                     target='_blank'

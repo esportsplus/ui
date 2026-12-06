@@ -4,6 +4,7 @@ import password from './password';
 import scrub from './scrub';
 import tag from './tag';
 import '~/css-utilities/font/geist';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

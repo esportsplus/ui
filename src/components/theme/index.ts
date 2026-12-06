@@ -4,6 +4,7 @@ import cards from './cards';
 import reveal, { type Owner } from './reveal';
 import swatches from './swatches';
 import toggle from './toggle';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

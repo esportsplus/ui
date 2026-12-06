@@ -2,7 +2,6 @@
 @use 'css-utilities/color';
 @use 'css-utilities/flex';
 @use 'css-utilities/group';
-@use 'css-utilities/surface';
 
 
 .tooltip {
@@ -15,7 +14,7 @@
         text-wrap: pretty;
 
         &-avatar {
-            @extend %surface-lower;
+            --surface-step: -1;
             background: var(--surface-background-default);
             border-radius: 50%;
             flex-shrink: 0;
@@ -61,9 +60,9 @@
 
         // Read by its two labels, which crossfade as it toggles.
         &-follow {
-            @extend %surface-raise;
             --follow-opacity: 1;
             --following-opacity: 0;
+            --surface-step: 1;
             background: var(--color-primary-500);
             border: 0;
             border-radius: 999px;

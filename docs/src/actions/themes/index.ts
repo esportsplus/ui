@@ -107,8 +107,8 @@ const page = (): Page => {
 
                 <section class='page-section' id='tokens'>
                     <h2>Tokens</h2>
-                    <div class='card spec-table-scroll'><table class='spec-table'>
-                        <thead class='spec-table-head'>
+                    <div class='card --surface spec-table-scroll'><table class='spec-table'>
+                        <thead class='spec-table-head --surface'>
                             <tr>
                                 <th class='spec-table-heading'>Token</th>
                                 ${MODES.map((mode) => html`<th class='spec-table-heading'>data-theme='${mode}'</th>`)}

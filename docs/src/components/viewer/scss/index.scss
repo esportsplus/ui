@@ -1,9 +1,8 @@
-@use 'css-utilities/surface';
 
 .viewer {
     // A level above the layout, as the page's surfaces are drawn for; the layout leaves its groups unstyled.
     &-content {
-        @extend %surface-raise;
+        --surface-step: 1;
         display: grid;
         gap: 0 var(--size-600);
         grid-template-columns: minmax(0, 1fr) 220px;

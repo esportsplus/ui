@@ -132,7 +132,7 @@ const SECTIONS = Array.from(
 
 function action(label: string, run: VoidFunction, glyph?: string) {
     return html`
-        <button class='button code-editor-demo-action' onclick='${run}' type='button'>
+        <button class='button --surface code-editor-demo-action' onclick='${run}' type='button'>
             ${glyph && icon({ 'aria-hidden': 'true', class: 'code-editor-demo-icon' }, glyph)}
             ${label}
         </button>
@@ -248,7 +248,7 @@ function chord(keys: string) {
         <kbd class='code-editor-demo-chord'>
             ${keys.split('+').map((key, i) => html`
                 ${i > 0 && icon({ 'aria-hidden': true, class: 'code-editor-demo-chord-plus' }, plus)}
-                <kbd class='button button--kbd'>${(mac() ? APPLE[key] : undefined) ?? GLYPHS[key] ?? key}</kbd>
+                <kbd class='button --surface button--kbd'>${(mac() ? APPLE[key] : undefined) ?? GLYPHS[key] ?? key}</kbd>
             `)}
         </kbd>
     `;
@@ -368,7 +368,7 @@ function flag(label: string, value: () => boolean, change: (value: boolean) => v
     return html`
         <label class='code-editor-demo-field'>
             ${toggle({
-                class: 'code-editor-demo-switch',
+                class: 'code-editor-demo-switch --surface',
                 [toggle.input]: {
                     checked: value,
                     onchange: (event: Event) => {

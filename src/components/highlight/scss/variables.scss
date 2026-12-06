@@ -1,6 +1,5 @@
 @use '/tokens';
 @use 'css-utilities/background';
-@use 'css-utilities/surface';
 
 // A glide's offset, added onto the layer's box. Registered so it can run negative, which width and height can't,
 // and so the leading and trailing edges' animations can add together.
@@ -130,19 +129,18 @@
         }
 
         :where([data-theme='dark']) & {
-            @include surface.step(0);
 
             @include tokens.state(active) {
-                @include surface.step(4);
+                --surface-step: 4;
             }
         }
 
 
         :where([data-theme='light']) & {
-            @include surface.step(-2);
+            --surface-step: -2;
 
             @include tokens.state(active) {
-                @include surface.step(2);
+                --surface-step: 2;
             }
         }
     }

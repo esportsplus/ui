@@ -4,6 +4,7 @@ import kbd from './kbd';
 import morph from './morph';
 import sidebar from './sidebar';
 import split from './split';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 

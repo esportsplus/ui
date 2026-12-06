@@ -3,12 +3,12 @@
 @use 'css-utilities/border';
 @use 'css-utilities/color';
 @use 'css-utilities/font/geist';
-@use 'css-utilities/surface';
 
 // The theme every part of the editor paints from: its syntax, gutter, diagnostic and overlay colors, and the gutter's
 // geometry, which the rows, the field and the overlays all line up against.
 .code-editor {
-    @extend %background-state, %border-state, %font-geist-mono, %surface-raise;
+    @extend %background-state, %border-state, %font-geist-mono;
+
     --active-line-background: var(--surface-background-hover);
     --background-default: var(--surface-background-default);
     --border-color-default: var(--surface-border-default);
@@ -74,6 +74,7 @@
     --selection-background: oklch(from var(--color-blue-400) l c h / 0.22);
     --selector-color: light-dark(var(--color-purple-500), oklch(from var(--color-purple-500) 0.78 0.13 h));
     --string-color: light-dark(oklch(from var(--color-green-500) 45% c h), oklch(from var(--color-green-500) 0.8 0.15 h));
+    --surface-step: 1;
     --tag-color: light-dark(var(--color-red-400), oklch(from var(--color-red-400) 0.72 0.16 h));
     --type-color: light-dark(var(--color-blue-300), oklch(from var(--color-blue-300) 0.76 0.13 h));
     --variable-color: var(--color);
@@ -124,12 +125,12 @@
 
     &-find,
     &-goto {
-        @extend %surface-lower;
         --font-size: var(--font-size-300);
         --gap-horizontal: var(--size-200);
         --gap-vertical: var(--size-200);
         --padding-horizontal: var(--size-200);
         --padding-vertical: var(--size-200);
+        --surface-step: -1;
     }
 
     &-change {
@@ -153,10 +154,10 @@
 
     // Sized in rows, which each completion takes its height from.
     &-completions {
-        @extend %surface-raise;
         --border-radius: var(--border-radius-300);
         --row-height: var(--size-500);
         --rows: 8;
+        --surface-step: 1;
         --width: 240px;
     }
 
@@ -232,12 +233,12 @@
     }
 
     &-hover {
-        @extend %surface-raise;
         --border-radius: var(--border-radius-300);
         --max-height: 300px;
         --max-width: 480px;
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-300);
+        --surface-step: 1;
     }
 
     // The textarea; the text layer drawn under it reads its padding back, so the two stay aligned. The shared scrollbar
@@ -283,9 +284,9 @@
     }
 
     &-peek {
-        @extend %surface-raise;
         --border-color: var(--gutter-modified-color);
         --max-height: 160px;
+        --surface-step: 1;
 
 
         &--added {
@@ -297,12 +298,12 @@
         }
 
         &-bar {
-            @extend %surface-lower;
             --font-size: var(--font-size-300);
             --gap-horizontal: var(--size-200);
             --gap-vertical: var(--size-200);
             --padding-horizontal: var(--size-200);
             --padding-vertical: var(--size-200);
+            --surface-step: -1;
         }
 
         // Chained through '.button' so it wins over the button's own defaults regardless of stylesheet order.
@@ -340,17 +341,17 @@
     }
 
     &-problems {
-        @extend %surface-lower;
         --font-size: var(--font-size-300);
         --gap-horizontal: var(--size-200);
         --gap-vertical: var(--size-200);
         --max-height: 120px;
         --padding-horizontal: var(--size-200);
         --padding-vertical: var(--size-200);
+        --surface-step: -1;
     }
 
     &-sticky {
-        --box-shadow: 0 2px 4px -2px #{surface.shadow-color(2.8)};
+        --box-shadow: 0 2px 4px -2px oklch(from var(--surface-shadow-color) l c h / calc(alpha * 2.8));
 
 
         &-row {

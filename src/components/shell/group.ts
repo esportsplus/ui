@@ -102,7 +102,7 @@ function copy(context: Context, surface: Surface) {
     let only = context.icons && !!context.catalog[surface.kind]?.icon;
 
     return html`
-        <div class='button shell-tab --active ${only ? 'shell-tab--icon' : ''}'>
+        <div class='button --surface shell-tab --active ${only ? 'shell-tab--icon' : ''}'>
             ${glyph(context, surface)}
             ${!only && html`<span class='shell-tab-label'>${() => title(context, surface)}</span>`}
         </div>
@@ -130,7 +130,7 @@ function tab(context: Context, live: Live, surface: Surface, attributes: Attribu
     return html`
         <div
             aria-selected='${() => String(active())}'
-            class='button shell-tab'
+            class='button --surface shell-tab'
             data-surface='${surface.id}'
             role='tab'
             ${attributes}
@@ -173,7 +173,7 @@ function tab(context: Context, live: Live, surface: Surface, attributes: Attribu
                 <span class='shell-tab-label'>${label}</span>
                 ${own?.badges}
                 <button
-                    class='button button--surface-primary shell-tab-close'
+                    class='button --surface button--surface-primary shell-tab-close'
                     tabindex='-1'
                     type='button'
                     ${{
@@ -264,7 +264,7 @@ const launcher = (context: Context, group?: string) => {
             }}
         >
             <div class='shell-launcher-content'>
-                <span aria-hidden='true' class='button shell-launcher-add'>${icon({ 'aria-hidden': 'true' }, plus)}</span>
+                <span aria-hidden='true' class='button --surface shell-launcher-add'>${icon({ 'aria-hidden': 'true' }, plus)}</span>
                 ${tooltip.menu({ inline: true, items: context.items(group), [tooltip.menu.panel]: { 'aria-label': 'Add panel' } }, '')}
             </div>
         </div>
@@ -371,7 +371,7 @@ const group = (context: Context, live: Live) => {
                         <button
                             aria-haspopup='menu'
                             aria-label='Add panel'
-                            class='button shell-add'
+                            class='button --surface shell-add'
                             title='Add panel'
                             type='button'
                             ${{
@@ -389,7 +389,7 @@ const group = (context: Context, live: Live) => {
                     <button
                         aria-haspopup='menu'
                         aria-label='Switch group'
-                        class='button shell-action shell-switch'
+                        class='button --surface shell-action shell-switch'
                         title='Switch group'
                         type='button'
                         ${{ onclick: context.switcher }}
@@ -399,7 +399,7 @@ const group = (context: Context, live: Live) => {
                 `)}
                 ${group.placement === 'bottom' && html`
                     <button
-                        class='button shell-action'
+                        class='button --surface shell-action'
                         type='button'
                         ${{
                             'aria-label': () => live().layout.bottom.maximized ? 'Restore panel size' : 'Maximize panel',
@@ -413,7 +413,7 @@ const group = (context: Context, live: Live) => {
                 `}
                 <button
                     aria-label='Close group'
-                    class='button shell-action'
+                    class='button --surface shell-action'
                     title='Close group'
                     type='button'
                     ${{ onclick: () => void context.state.closeGroup(group.id) }}

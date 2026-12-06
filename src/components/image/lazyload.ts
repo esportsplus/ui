@@ -31,7 +31,7 @@ export default ({ alt, crossorigin, fetchpriority, height, loading = 'lazy', pla
     return html`
         <div
             aria-busy='${() => String(state.status === 'loading')}'
-            class='image-lazyload'
+            class='image-lazyload --surface'
             style='${`--aspect-ratio: ${width} / ${height}`}'
             ${attributes}
             ${{

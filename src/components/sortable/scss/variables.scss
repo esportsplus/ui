@@ -1,4 +1,3 @@
-@use 'css-utilities/surface';
 
 // Swing presets, driven by drag movement.
 $swings: (
@@ -81,7 +80,6 @@ $animations: (
     // Shrinks onto the item as it drops, then blurs and fades out over it for the last quarter; the fade eases plainly,
     // since the drop's overshoot would clamp it at 0.
     &-drag {
-        @extend %surface-raise;
         --animation: none;
         --drop-blur: var(--blur-400);
         --drop-duration: 0.26s;
@@ -92,6 +90,7 @@ $animations: (
         // How long a thrown copy coasts on; the fade is for when it doesn't (reduced motion).
         --fling-duration: 500ms;
         --scale: 1.06;
+        --surface-step: 1;
         --throw-fade-duration: 0.2s;
         --throw-fade-timing-function: ease-out;
         --throw-scale: 0;

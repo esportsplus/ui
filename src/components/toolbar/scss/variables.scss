@@ -2,13 +2,10 @@
 @use 'css-utilities/background';
 @use 'css-utilities/box-shadow';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 // A bar of flat buttons on a raised surface, floating at the shadow of a popover, as the inline editor's formatting
 // toolbar does.
 .toolbar {
-    @extend %surface-raise;
-    @include surface.shadow(4);
     --background: var(--surface-background-default);
     --border-radius: var(--border-radius-600);
     --box-shadow: var(--surface-shadow-default);
@@ -26,6 +23,8 @@
     // The bar's own size and rounding moving between its own box and the drawer's.
     --morph-duration: 0.24s;
     --morph-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    --surface-shadow-weight: 4;
+    --surface-step: 1;
 
     // The bar snaps to and from the drawer; the fades remain. A zero-length hop still ends, so a launch clears itself.
     @media (prefers-reduced-motion: reduce) {
@@ -85,7 +84,8 @@
     // Each button a cell of the drawer's surface. The primary fill's own active and hover steps lighten it, which in
     // light lands back on the surface it sits in, so both take the fill itself, as a menu item's highlight does.
     &-app {
-        @extend %background-state, %background-surface-primary, %box-shadow-surface, %color-state, %color-text, %surface-raise;
+        @extend %background-state, %background-surface-primary, %box-shadow-surface, %color-state, %color-text;
+
         --background-active: var(--surface-primary-default);
         --background-default: transparent;
         --background-hover: var(--surface-primary-default);
@@ -94,6 +94,7 @@
         --gap-vertical: var(--size-100);
         --padding-horizontal: var(--size-200);
         --padding-vertical: var(--size-300);
+        --surface-step: 1;
 
 
         &-label {
@@ -254,11 +255,11 @@
         // A level above the bar framing it, so it reads lighter in dark mode while the footer stays on the frame. Its
         // radius nests inside the frame's across the margin.
         &-body {
-            @extend %surface-raise;
             --background: var(--surface-background-default);
             --border-radius: calc(var(--border-radius-600) - var(--margin-horizontal));
             --margin-horizontal: 1px;
             --margin-vertical: 1px;
+            --surface-step: 1;
         }
 
         &-empty {
@@ -303,9 +304,9 @@
 
         // Keycaps a level above the frame they rest on.
         &-keys {
-            @extend %surface-raise;
             --gap-horizontal: var(--size-100);
             --gap-vertical: 0px;
+            --surface-step: 1;
         }
 
         &-search {
@@ -323,7 +324,6 @@
         // shadow. It is never narrower than the bar, and doesn't move or scale as it opens: the bar grows into it.
         // '--border-radius' is the rounding the bar eases into.
         &.tooltip-content {
-            @extend %surface-lower;
             --border-radius: var(--border-radius-600);
             --box-shadow-default: none;
             --color: var(--color-text-500);
@@ -331,6 +331,7 @@
             --min-height: auto;
             --min-width: 100%;
             --scale: 1;
+            --surface-step: -1;
             --width: 480px;
         }
     }
@@ -372,7 +373,7 @@
             --padding-vertical: var(--size-300);
 
             &--nested {
-                @extend %surface-raise;
+                --surface-step: 1;
             }
         }
 
@@ -404,7 +405,7 @@
             --box-shadow: var(--surface-shadow-default);
             --inset-horizontal: var(--size-100);
             --inset-vertical: var(--size-100);
-            --scrim: oklch(from #{surface.shadow-color(0.9)} 0 0 0 / alpha);
+            --scrim: oklch(from var(--surface-shadow-color) 0 0 0 / calc(alpha * 0.9));
 
             &-item {
                 @extend %background-state;

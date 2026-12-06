@@ -2,11 +2,10 @@
 @use 'css-utilities/border';
 @use 'css-utilities/color';
 @use 'css-utilities/group';
-@use 'css-utilities/surface';
 
 
 .file-tree-demo {
-    @extend %surface-raise;
+    --surface-step: 1;
     background: var(--surface-background-default);
     border: 1px solid var(--surface-border-default);
     border-radius: var(--border-radius-400);
@@ -23,11 +22,13 @@
     }
 
     &-action {
-        @extend %background-surface, %border-surface, %color-text, %surface-raise;
+        @extend %background-surface, %border-surface, %color-text;
+
         --border-width: var(--border-width-400);
         --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-200);
+        --surface-step: 1;
         border: var(--border-width) solid var(--border-color);
     }
 
@@ -143,13 +144,13 @@
 
     // Framed like the tree below it; the input itself is bare.
     &-search.input {
-        @extend %surface-raise;
         --background-default: var(--surface-background-default);
         --border-color-default: var(--surface-border-default);
         --border-width: var(--border-width-400);
         --font-size: var(--font-size-400);
         --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-300);
+        --surface-step: 1;
         flex: none;
         max-width: 100%;
         width: 384px;

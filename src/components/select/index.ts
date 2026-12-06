@@ -13,6 +13,7 @@ import { clamp } from '~/shared/clamp';
 import { follow } from '~/shared/follow';
 import expand from './expand';
 import place, { ROWS } from './placement';
+import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
@@ -524,7 +525,7 @@ function template(
                 }}
             >
                 <div
-                    class='select-menu-panel'
+                    class='select-menu-panel --surface'
                     ${defaults?.[SELECT_PANEL]}
                     ${attributes[SELECT_PANEL]}
                     ${{

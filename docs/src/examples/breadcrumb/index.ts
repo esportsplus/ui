@@ -58,7 +58,7 @@ function resizable({ items = path, plain = false, separator, status }: { items?:
 
     return html`
         <div class='breadcrumb-demo' ${{ onconnect: (element: HTMLElement) => { wrap = element; } }}>
-            <div class='breadcrumb-demo-frame ${plain && 'breadcrumb-demo-frame--plain'}' ${{ onconnect: (element: HTMLElement) => { frame = element; } }}>
+            <div class='breadcrumb-demo-frame --surface ${plain && 'breadcrumb-demo-frame--plain'}' ${{ onconnect: (element: HTMLElement) => { frame = element; } }}>
                 ${breadcrumb({
                     items,
                     separator,

@@ -20,7 +20,7 @@ let inbox = createToaster({
     class: 'toaster--n',
     expanded: true,
     header: () => html`
-        <button class='button button--surface' type='button' onclick=${dismiss}>Dismiss all</button>
+        <button class='button --surface button--surface' type='button' onclick=${dismiss}>Dismiss all</button>
     `,
     scrollable: true
 });
@@ -36,7 +36,7 @@ let action = () => toast((state) => html`
         <span class='toast-description'>Undo closes this toast through its own state.</span>
     </div>
     <button
-        class='button toast-action'
+        class='button --surface toast-action'
         type='button'
         onclick='${() => {
             state.active = false;
@@ -61,14 +61,14 @@ export default {
         {
             render: () => html`
                 <div style='display: flex; flex-wrap: wrap; gap: var(--size-400);'>
-                    <button class='button' type='button' onclick='${() => toast(() => 'A plain message.')}'>message</button>
-                    <button class='button' type='button' onclick='${detail}'>title + description</button>
-                    <button class='button' type='button' onclick='${action}'>with action</button>
-                    <button class='button' type='button' onclick='${() => toast({ duration: 0 }, () => 'Stays until dismissed.')}'>persistent</button>
-                    <button class='button' type='button' onclick='${() => toast({ dismissible: false }, () => 'No close button.')}'>not dismissible</button>
-                    <button class='button' type='button' onclick='${() => toast({ class: 'toast--glass' }, () => 'Frosted over the page.')}'>glass</button>
+                    <button class='button --surface' type='button' onclick='${() => toast(() => 'A plain message.')}'>message</button>
+                    <button class='button --surface' type='button' onclick='${detail}'>title + description</button>
+                    <button class='button --surface' type='button' onclick='${action}'>with action</button>
+                    <button class='button --surface' type='button' onclick='${() => toast({ duration: 0 }, () => 'Stays until dismissed.')}'>persistent</button>
+                    <button class='button --surface' type='button' onclick='${() => toast({ dismissible: false }, () => 'No close button.')}'>not dismissible</button>
+                    <button class='button --surface' type='button' onclick='${() => toast({ class: 'toast--glass' }, () => 'Frosted over the page.')}'>glass</button>
                     <button
-                        class='button'
+                        class='button --surface'
                         type='button'
                         onclick='${() => {
                             for (let i = 0; i < 6; i++) {
@@ -78,7 +78,7 @@ export default {
                     >
                         burst of 6
                     </button>
-                    <button class='button' type='button' onclick='${() => toaster.toast.dismiss()}'>dismiss all</button>
+                    <button class='button --surface' type='button' onclick='${() => toaster.toast.dismiss()}'>dismiss all</button>
                 </div>
             `,
             title: 'content'
@@ -88,7 +88,7 @@ export default {
                 <div style='display: flex; flex-direction: column; gap: var(--size-400);'>
                     <div style='display: flex; flex-wrap: wrap; gap: var(--size-400);'>
                         <button
-                            class='button'
+                            class='button --surface'
                             type='button'
                             onclick='${() => {
                                 timer = reactive({ active: true, duration: 8000 });
@@ -104,7 +104,7 @@ export default {
                             show
                         </button>
                         <button
-                            class='button'
+                            class='button --surface'
                             type='button'
                             onclick='${() => {
                                 if (timer?.active) {
@@ -129,7 +129,7 @@ export default {
                 <div style='display: flex; flex-wrap: wrap; gap: var(--size-400);'>
                     ${PLACEMENTS.map((value) => html`
                         <button
-                            class='button ${() => placement.value === value && '--active'}'
+                            class='button --surface ${() => placement.value === value && '--active'}'
                             type='button'
                             onclick='${() => {
                                 placement.value = value;
@@ -147,14 +147,14 @@ export default {
             render: () => html`
                 <div style='display: flex; gap: var(--size-400);'>
                     <button
-                        class='button'
+                        class='button --surface'
                         type='button'
                         onclick='${() => toaster.promise({ pending: 'Saving…', success: 'Saved' }, new Promise((resolve) => setTimeout(resolve, 1500)))}'
                     >
                         Save
                     </button>
                     <button
-                        class='button'
+                        class='button --surface'
                         type='button'
                         onclick='${() => toaster.promise({ pending: 'Saving…', success: 'Saved' }, new Promise((_, reject) => setTimeout(reject, 1500)))}'
                     >
@@ -168,7 +168,7 @@ export default {
             render: () => html`
                 ${inbox.content}
                 <button
-                    class='button'
+                    class='button --surface'
                     type='button'
                     onclick='${() => {
                         for (let i = 1; i <= 12; i++) {

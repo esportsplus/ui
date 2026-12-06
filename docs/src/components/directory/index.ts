@@ -74,13 +74,13 @@ function example(variant: Variant, index: number, id: string) {
         preview({ anchors: options.map((option) => option.id), id, selection, state }, [
             preview.header({ index: index + 1, title: variant.title }, [
                 options.length > 1 && select({
-                    class: 'preview-header-select',
+                    class: 'preview-header-select --surface',
                     label: `${variant.title} variant`,
                     options: options.map((option) => ({ label: option.label, value: option.id })),
                     state: selection
                 }),
                 styles.length > 1 && select({
-                    class: 'preview-header-select',
+                    class: 'preview-header-select --surface',
                     label: `${variant.title} style`,
                     options: styles.map((style, position) => ({ label: style.label, value: String(position) })),
                     state: styling
@@ -109,7 +109,7 @@ function grid({ description, items, route, title }: Directory): Page {
 
                 <div class='grid page-grid'>
                     ${items.map((item) => html`
-                        <a class='card directory-card' href='${uri(`${route}.detail`, { slug: item.name })}'>
+                        <a class='card --surface directory-card' href='${uri(`${route}.detail`, { slug: item.name })}'>
                             <div class='directory-card-name'>${item.label}</div>
                             <p class='directory-card-description'>${item.description}</p>
                         </a>

@@ -18,7 +18,7 @@ const STORAGE_KEY = 'esportsplus-ui:announcement-dismissed';
 function again(state: { active: boolean }, onclick: () => void) {
     return html`
         <button
-            class='announcement-demo-again ${() => !state.active && '--active'}'
+            class='announcement-demo-again --surface ${() => !state.active && '--active'}'
             type='button'
             ${{ inert: () => state.active, onclick }}
         >
@@ -84,7 +84,7 @@ export default {
 
                 return html`
                     <div
-                        class='announcement-demo'
+                        class='announcement-demo --surface'
                         ${{
                             onconnect: (element: HTMLElement) => {
                                 frame = element;
@@ -120,14 +120,14 @@ export default {
                             <span>Overview</span>
                             <span class='announcement-demo-muted'>Deployments</span>
                             <span class='announcement-demo-muted'>Settings</span>
-                            <span aria-hidden='true' class='announcement-demo-avatar'></span>
+                            <span aria-hidden='true' class='announcement-demo-avatar --surface'></span>
                         </div>
                         <div class='announcement-demo-body'>
                             <h3 class='announcement-demo-heading'>Overview</h3>
                             <p class='announcement-demo-muted'>Three deploys today, all healthy.</p>
                             <div class='announcement-demo-stats'>
                                 ${STATS.map(([name, value]) => html`
-                                    <div class='announcement-demo-stat'>
+                                    <div class='announcement-demo-stat --surface'>
                                         <p class='announcement-demo-muted'>${name}</p>
                                         <p class='announcement-demo-value'>${value}</p>
                                     </div>
@@ -150,7 +150,7 @@ export default {
                 let state = reactive({ active: true });
 
                 return html`
-                    <div class='announcement-demo announcement-demo--short'>
+                    <div class='announcement-demo --surface announcement-demo--short'>
                         ${announcement({ 'aria-label': 'Maintenance', role: 'region', state }, () => bar(
                             'announcement-demo-bar--blue',
                             html`<p class='announcement-demo-text'>Scheduled maintenance on Sunday from 02:00 to 03:00 UTC.</p>`,

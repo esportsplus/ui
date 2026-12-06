@@ -1,4 +1,3 @@
-@use 'css-utilities/surface';
 
 .group {
     --gap-horizontal: var(--size-400);
@@ -33,11 +32,11 @@
         }
 
         :where([data-theme='dark']) & {
-            @include surface.step(-3);
+            --surface-step: -3;
         }
 
         :where([data-theme='light']) & {
-            @include surface.step(-2);
+            --surface-step: -2;
         }
     }
 

@@ -120,7 +120,7 @@ function accent(settings: Settings) {
                 {
                     class: 'surface-field-demo-accent',
                     content: () => html`
-                        <div class='tooltip-content surface-field-demo-picker'>
+                        <div class='tooltip-content --surface surface-field-demo-picker'>
                             ${colorPicker({ state: picker, value: settings.accent })}
                         </div>
                     `
@@ -171,7 +171,7 @@ function panel(settings: Settings, intro: string, stacked = false) {
     });
 
     return html`
-        <aside class='surface-field-demo-panel ${stacked && 'surface-field-demo-panel--stacked'}' ${scrollbar()}>
+        <aside class='surface-field-demo-panel --surface ${stacked && 'surface-field-demo-panel--stacked'}' ${scrollbar()}>
             <p class='surface-field-demo-intro'>${intro}</p>
 
             <div class='surface-field-demo-group'>
@@ -179,12 +179,12 @@ function panel(settings: Settings, intro: string, stacked = false) {
                 <div class='surface-field-demo-preset'>
                     ${select({
                         'aria-label': 'Field preset',
-                        class: 'surface-field-demo-select',
+                        class: 'surface-field-demo-select --surface',
                         options: Object.fromEntries(Object.keys(PRESETS).map((name) => [name, name])),
                         state: preset
                     })}
                     <button
-                        class='button surface-field-demo-reset'
+                        class='button surface-field-demo-reset --surface'
                         type='button'
                         ${{
                             onclick: () => {
@@ -233,7 +233,7 @@ function switchRow(settings: Settings, key: 'connected' | 'still' | 'wander', la
                 ${hint && html`<small class='surface-field-demo-label-hint'>${hint}</small>`}
             </span>
             ${toggle({
-                class: 'surface-field-demo-switch',
+                class: 'surface-field-demo-switch --surface',
                 [toggle.input]: {
                     'aria-label': label,
                     checked: () => settings[key],
@@ -260,7 +260,7 @@ export default {
 
                         ${surfaceField(
                             {
-                                class: 'surface-field-demo-stage',
+                                class: 'surface-field-demo-stage --surface',
                                 links: [
                                     { from: 'note', motion: 'loop', to: 'pill' },
                                     { from: 'note', to: 'orb' }
@@ -317,9 +317,9 @@ export default {
                 { class: 'surface-field-demo-backdrop', radius: 320, wander: true, worker },
                 html`
                     <div class='surface-field-demo-hero'>
-                        <div class='card card--ring surface-field-demo-card' data-surface-field>
+                        <div class='card --surface card--ring surface-field-demo-card' data-surface-field>
                             <h3 class='surface-field-demo-hero-title'>Any element can be a surface</h3>
-                            <p class='surface-field-demo-hero-text'>Mark it with <code class='surface-field-demo-hero-code'>data-surface-field</code> and the field clears a space around it. This one draws in a worker.</p>
+                            <p class='surface-field-demo-hero-text'>Mark it with <code class='surface-field-demo-hero-code --surface'>data-surface-field</code> and the field clears a space around it. This one draws in a worker.</p>
                         </div>
                     </div>
                 `

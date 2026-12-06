@@ -332,7 +332,7 @@ class Finder {
         return html`
             ${() => state.open && !state.external && html`
                 <div class='file-tree-find' role='search'>
-                    <div class='file-tree-find-bar'>
+                    <div class='file-tree-find-bar --surface'>
                         ${input({
                             'aria-controls': tree,
                             'aria-invalid': () => read(this.query) !== '' && !state.count ? 'true' : 'false',
@@ -403,7 +403,7 @@ class Finder {
                         </span>
                         <button
                             aria-label='Previous match'
-                            class='button file-tree-find-button'
+                            class='button --surface file-tree-find-button'
                             onclick='${() => this.step(-1)}'
                             title='Previous match (Shift+Enter)'
                             type='button'
@@ -413,7 +413,7 @@ class Finder {
                         </button>
                         <button
                             aria-label='Next match'
-                            class='button file-tree-find-button'
+                            class='button --surface file-tree-find-button'
                             onclick='${() => this.step(1)}'
                             title='Next match (Enter)'
                             type='button'
@@ -423,7 +423,7 @@ class Finder {
                         </button>
                         <button
                             aria-label='Filter'
-                            class='button file-tree-find-button'
+                            class='button --surface file-tree-find-button'
                             onclick='${() => this.toggle()}'
                             title='Show only matches'
                             type='button'
@@ -433,7 +433,7 @@ class Finder {
                         </button>
                         <button
                             aria-label='Close'
-                            class='button file-tree-find-button'
+                            class='button --surface file-tree-find-button'
                             onclick='${() => this.close(true)}'
                             title='Close (Escape)'
                             type='button'
@@ -442,7 +442,7 @@ class Finder {
                         </button>
                     </div>
                     ${() => state.unloaded > 0 && html`
-                        <p class='file-tree-find-note'>Unloaded folders not searched</p>
+                        <p class='file-tree-find-note --surface'>Unloaded folders not searched</p>
                     `}
                 </div>
             `}

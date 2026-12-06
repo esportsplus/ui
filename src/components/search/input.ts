@@ -27,7 +27,7 @@ export default component(
                 enterkeyhint: 'search',
                 type: 'search',
                 ...attributes,
-                class: ['search-input', attributes.class].flat()
+                class: ['search-input --surface', attributes.class].flat()
             })}
             ${legend(kbd, content)}
         `);

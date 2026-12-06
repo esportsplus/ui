@@ -1,8 +1,7 @@
-@use 'css-utilities/surface';
 
 
 .grid-demo-item {
-    @extend %surface-lower;
+    --surface-step: -1;
     background: var(--surface-background-default);
     border-radius: var(--border-radius-300);
     padding: var(--size-500);

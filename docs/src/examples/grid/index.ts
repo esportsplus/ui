@@ -9,7 +9,7 @@ export default {
             render: () => html`
                 <div class='grid'>
                     ${Array.from({ length: 6 }).map((_, i) => html`
-                        <div class='grid-demo-item grid-item preview-text'>Item ${i + 1}</div>
+                        <div class='grid-demo-item grid-item preview-text --surface'>Item ${i + 1}</div>
                     `)}
                 </div>
             `,
@@ -19,7 +19,7 @@ export default {
             render: () => html`
                 <div class='grid' style='--min-width: 120px;'>
                     ${Array.from({ length: 6 }).map((_, i) => html`
-                        <div class='grid-demo-item grid-item preview-text'>${i + 1}</div>
+                        <div class='grid-demo-item grid-item preview-text --surface'>${i + 1}</div>
                     `)}
                 </div>
             `,

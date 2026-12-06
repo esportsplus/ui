@@ -1,7 +1,6 @@
 @use '/tokens';
 @use 'css-utilities/background';
 @use 'css-utilities/color';
-@use 'css-utilities/surface';
 
 .shell {
     // Light every target a dragged tab can land on outside a tab strip, and the groups picked to zoom to.
@@ -128,12 +127,14 @@
     }
 
     &-handle {
-        @extend %background-state, %surface-lower;
+        @extend %background-state;
+
         --background-default: var(--surface-border-default);
         --background-hover: var(--surface-border-hover);
         --background-pressed: var(--surface-border-pressed);
         --line-width: 1px;
         --size: 8px;
+        --surface-step: -1;
         --z-index: 1;
     }
 

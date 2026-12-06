@@ -281,7 +281,7 @@ export default {
                 }, html`
                     <div class='group group--column' style='align-items: flex-start; width: min(100%, 440px);'>
                         ${input.tag({ hint: 'Press Enter or comma to add. Backspace twice removes the last tag.', label: 'Topics', name: 'topics', tags: ['motion', 'design', 'react'], variant: variant(style) })}
-                        <button class='button button--primary' type='submit'>Submit</button>
+                        <button class='button --surface button--primary' type='submit'>Submit</button>
                         <small class='group-description'>${() => result.submitted && `Submitted: ${result.submitted}`}</small>
                     </div>
                 `);
@@ -351,7 +351,7 @@ export default {
                             ${input.scrub({ label: 'Opacity', max: 100, min: 0, pixelsPerStep: 2, precision: 0, state: opacity, suffix: '%', variant: variant(style) }, 'O')}
                             ${input.scrub({ label: 'Scale', max: 4, min: 0.1, pixelsPerStep: 4, state: scale, step: 0.01, variant: variant(style) }, 'S')}
                         </div>
-                        <div class='card' style='align-items: center; display: flex; height: 120px; justify-content: center;'>
+                        <div class='card --surface' style='align-items: center; display: flex; height: 120px; justify-content: center;'>
                             <div style=${() => `background: var(--color-blue-400); border-radius: var(--border-radius-600); height: 48px; opacity: ${opacity.value / 100}; scale: ${scale.value}; width: 48px;`}></div>
                         </div>
                     </div>

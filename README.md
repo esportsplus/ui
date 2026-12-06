@@ -341,7 +341,8 @@ Located in `tokens.scss`:
 ### Modifiers
 
 Modifiers add behavior to existing elements, so each is used through its script, which loads its styles and sets up
-what its `--*` classes need: `scrollbar` (`--scrollbar*`) and `glass()`, spread as attributes.
+what its `--*` classes need: `scrollbar` (`--scrollbar*`) and `glass()`, spread as attributes. `--surface` and
+`--surface-root` (see Theming) are classes alone; `theme` and every component that renders one load their styles.
 
 ```typescript
 import { glass, scrollbar } from '@esportsplus/ui/modifiers';
@@ -374,12 +375,10 @@ family is its own stylesheet, used where it is extended, so a stylesheet only em
   `--gap-vertical` to space children.
 - **text**: `%text`, `%text-crop` (`-top`, `-bottom`, `-first-child`, `-last-child`), `%text-gradient`,
   `%text-line-shadow`, `%text-shiny` and `%text-truncate`.
-- **surface**: `%surface-raise` / `%surface-lower` (one level up or down), `%surface` (its parent's level) and
-  `%surface-root`; all count and color without painting, and `--surface-level` pins any of them.
 - **font/geist**, **font/montserrat**: see Fonts.
 - **drag**, **hidden**, **icon**, **inline** and **skeleton** (painted from `--from` to `--to`).
 
-Sass functions and mixins (`css-variables`, the surface color mixins, list, map and string helpers) stay in
+Sass functions and mixins (`css-variables`, list, map and string helpers) stay in
 `@esportsplus/ui/shared.scss`.
 
 ### Component Variables
@@ -432,25 +431,30 @@ elevation to the shadow), then moves it for each state, active and hover lighter
 `--surface-border-*` moves the matching `--surface-background-*` by the mode's `border` step, darker in light and
 lighter in dark, for lines, rings and small marks; and `--surface-shadow-*` is the
 shadow at the layer's weight, a step on Tailwind v4's `shadow-2xs` to `shadow-2xl` ladder (1 to 7), moved in each state by
-the levels that state moves the background: heavier on hover and active, lighter when pressed. The weight follows the level (lowered layers 0, dialogs 7), written out as fixed
-shadows for each level; include `surface.shadow($weight)` on a surface to pick another step. A shadow takes the color of what it falls
-on, that background deepened in its own hue, at the mode's shadow `opacity`; `surface.shadow-color($share)` writes
-that color at a share of the opacity for component shadows and scrims. `--surface-primary-{state}` is a
+the levels that state moves the background: heavier on hover and active, lighter when pressed. The weight follows the level (layers moved up cast their new level's, the rest 0, dialogs 7),
+worked out in the browser from `--surface-weight`; set `--surface-shadow-weight` on a surface to pick another step. A shadow takes the color of what it falls
+on, that background deepened in its own hue, at the mode's shadow `opacity`; `--surface-shadow-color` is that color, for component shadows and scrims, which scale
+its alpha to the share they need (`oklch(from var(--surface-shadow-color) l c h / calc(alpha * 2))`). `--surface-primary-{state}` is a
 primary fill on a layer, the mode's `primary` levels below it in light and above it in dark, its states stepped from it as
 the layer's own are; `%border-surface-primary` edges it. A quiet fill, such as a track
-or an inline code chip, is a surface of its own a level below what holds it. Dialogs reset the stack to level 1 wherever they open. Another level is never a color to paint: a
-component reaches it by extending `%surface-raise` or `%surface-lower` (one level up or down), `%surface` (its
-parent's level) or `%surface-root`, or by setting `--surface-level` on one to pin it, so whatever sits in it reads its
-states from the level it shows; only a layer moved up casts a shadow. None of them paint: set
+or an inline code chip, is a surface of its own a level below what holds it. Dialogs reset the stack to level 0 wherever they open. Another level is never a color to paint: an
+element reaches it with the `--surface` class, at its parent's level, and `--surface-step` in its styles moves it any
+whole number of levels up or down, per state or theme as needed (`--surface-step: 1` raises it, `-1` lowers it);
+`--surface-root` starts a fresh stack at level 0, moved by its step. Both are written once, in the modifier's stylesheet,
+in the `modifiers` layer, so a component sets `--surface-step` and `--surface-shadow-weight` rather than
+`--surface-level`, which only unlayered styles can pin. Whatever sits in a surface reads its states from the level it
+shows; only a layer moved up casts a shadow. Neither class paints: set
 `background`/`box-shadow` from `--surface-background-default`/`--surface-shadow-default`, or extend
 `%background-surface`, `%border-surface` and `%box-shadow-surface` with their state placeholders for fills that step with
 the state; `%box-shadow-surface` belongs on a surface, since any other element would show the shadow of the surface it
 sits in. A primary fill is painted by `%background-surface-primary` and `%border-surface-primary`, and casts a shadow as
-a surface does, by `%surface-raise` with `%box-shadow-surface`. Style queries on custom
+a surface does, by `--surface` with `--surface-step: 1` and `%box-shadow-surface`. Style queries on custom
 properties need Chrome and Edge 111, Safari 18 or Firefox 151; elsewhere every surface keeps its parent's level. The
 ladder and shadows live in each mode's `surface` map in `$themes` (`tokens/scss/color.scss`), with `shadow` holding its
-`depth` and `opacity`; the Tailwind shadow ladder itself sits with the surface utilities, and `surface.shadow($weight)`
-writes a fixed step's shadow.
+`depth` and `opacity`; the Tailwind shadow ladder itself sits with the modifier's functions (`modifiers/surface/scss/functions.scss`).
+
+Components rendered by script add `--surface` themselves. Markup you write needs it beside the class wherever that
+element is a surface: `button`, `card`, `card-header`, `group--surface` and `highlight--surface`.
 
 Ready-made pickers drive the same instance:
 

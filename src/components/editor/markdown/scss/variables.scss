@@ -1,10 +1,10 @@
 @use '/tokens';
 @use 'css-utilities/background';
 @use 'css-utilities/border';
-@use 'css-utilities/surface';
 
 .markdown-editor {
-    @extend %background-state, %border-state, %surface-raise;
+    @extend %background-state, %border-state;
+
     --active-line-background: var(--surface-background-hover);
     --background-default: var(--surface-background-default);
     --border-color-default: var(--surface-border-default);
@@ -56,6 +56,7 @@
     --rule-color: var(--surface-border-default);
     --selection-background: oklch(from var(--color-blue-400) l c h / 0.22);
     --string-color: light-dark(oklch(from var(--color-green-500) 45% c h), oklch(from var(--color-green-500) 0.8 0.15 h));
+    --surface-step: 1;
     // Resolved on the editor, since the checkbox derives its own '--focus-color' from these.
     --task-color: var(--focus-color);
     --type-color: light-dark(var(--color-blue-300), oklch(from var(--color-blue-300) 0.76 0.13 h));
@@ -127,11 +128,11 @@
     }
 
     &-code {
-        @extend %surface-lower;
         --border-radius: var(--border-radius-200);
         --font-size: 0.9em;
         --padding-horizontal: 0.25em;
         --padding-vertical: 0px;
+        --surface-step: -1;
     }
 
     &-fold {
@@ -198,9 +199,9 @@
 
     // Inset by its own radius, so the text clears the rounded corners.
     &-pre {
-        @extend %surface-lower;
         --border-radius: var(--border-radius-200);
         --padding-horizontal: var(--border-radius-200);
+        --surface-step: -1;
     }
 
     &-strong {

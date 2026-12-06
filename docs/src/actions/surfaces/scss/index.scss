@@ -1,6 +1,5 @@
-@use 'sass:math';
 @use 'css-utilities/background';
-@use 'css-utilities/surface';
+@use '../../../../../src/modifiers/surface/scss/functions' as surface;
 
 
 .surfaces {
@@ -11,7 +10,7 @@
     }
 
     &-card {
-        @extend %surface-raise;
+        --surface-step: 1;
         background: var(--surface-background-default);
         box-shadow: var(--surface-shadow-default);
     }
@@ -34,7 +33,6 @@
     }
 
     &-dialog {
-        @extend %surface-root;
         background: var(--surface-background-default);
         box-shadow: var(--surface-shadow-default);
     }
@@ -48,7 +46,7 @@
     // Labelled with its own level, read back from the counter so it shows what the style queries settled on. Even
     // padding around a square core nests the layers as squares.
     &-layer {
-        @extend %surface-raise;
+        --surface-step: 1;
         background: var(--surface-background-default);
         border-radius: var(--border-radius-400);
         box-shadow: var(--surface-shadow-default);
@@ -72,7 +70,7 @@
     }
 
     &-menu {
-        @extend %surface-raise;
+        --surface-step: 1;
         background: var(--surface-background-default);
         border: var(--border-width-400) solid var(--surface-border-default);
         border-radius: var(--border-radius-300);
@@ -99,7 +97,7 @@
     // A page of its own in each mode: pinned to level 0 in the markup, whatever the preview around it sits at. A zero
     // basis, since the preview sizes its own height as if a fixed basis' wrapped rows were stacked.
     &-mode {
-        @extend %surface-raise;
+        --surface-step: 1;
         align-content: start;
         background: var(--surface-background-default);
         border-radius: var(--border-radius-500);
@@ -132,11 +130,11 @@
         }
     }
 
-    // Each level a layer can be pinned to, with the shadow its level would cast.
+    // Each level a layer can be pinned to. Unlayered, so it outranks the modifier's query, and the layer's shadow follows
+    // the level it lands on.
     &-pin {
         @for $level from surface.$level-min through surface.$level-max {
             &--#{$level} {
-                @include surface.shadow(math.max($level, 0));
                 --surface-level: #{$level};
             }
         }
@@ -149,7 +147,7 @@
     }
 
     &-swatch {
-        @extend %surface-raise;
+        --surface-step: 1;
         align-items: end;
         aspect-ratio: 1;
         background: var(--surface-background-default);
