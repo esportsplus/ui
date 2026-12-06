@@ -28,10 +28,10 @@
         color: var(--color-text-500);
         display: flex;
         flex-shrink: 0;
-        font-size: var(--font-size-400);
+        font-size: var(--font-size-500);
         font-weight: var(--font-weight-500);
         // Sets the header row's height, which '.sidebar-toggle' centres on.
-        line-height: 1.5;
+        line-height: 1;
         white-space: nowrap;
 
         &-ui {
@@ -64,7 +64,7 @@
         display: flex;
         flex-shrink: 0;
         gap: var(--size-200);
-        padding: calc(var(--size-400) + 1px) var(--size-300) 0 46px;
+        padding: var(--size-400) var(--size-300) 0 46px;
     }
 
     &-scrollport {
@@ -92,7 +92,7 @@
     &-version {
         @extend %border-surface, %color-text;
         --border-radius: var(--border-radius-300);
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-100);
         --font-weight: var(--font-weight-600);
         border: 1px solid var(--border-color);
         flex-shrink: 0;

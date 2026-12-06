@@ -1,14 +1,14 @@
-// Golden-ratio type scale: 400 = 1rem body, each key one φ half-step (×1.272).
 @use 'scale';
 
 $font-size: (
-    100: scale.rem(scale.step(-1.5)),
-    200: scale.rem(scale.step(-1)),
-    300: scale.rem(scale.step(-0.5)),
+    100: scale.rem(scale.step(-0.75)),
+    200: scale.rem(scale.step(-0.5)),
+    300: scale.rem(scale.step(-0.25)),
     400: scale.rem(scale.step(0)),
-    500: scale.rem(scale.step(0.5)),
-    600: scale.rem(scale.step(1)),
-    700: scale.rem(scale.step(1.5)),
-    800: scale.rem(scale.step(2)),
-    900: scale.rem(scale.step(2.5))
+    500: scale.rem(scale.step(0.25)),
+    600: scale.rem(scale.step(0.5)),
+    // Headers
+    700: scale.rem(scale.step(1)),
+    800: scale.rem(scale.step(1.5)),
+    900: scale.rem(scale.step(2))
 );
