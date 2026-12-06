@@ -37,7 +37,6 @@
     &-label {
         --font-weight: var(--font-weight-400);
         --padding-horizontal: 2px;
-        --padding-vertical: 0px;
 
         @include tokens.state(active) {
             --color: var(--color-text-400);
