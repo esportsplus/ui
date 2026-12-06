@@ -57,27 +57,20 @@ $state: (
     }
 
     @each $key in $keys {
+        // Ink brightens on hover in dark mode and darkens in light, pressing the other way; resolved by the element's
+        // color scheme, which '[data-theme]' sets.
         &-#{$key} {
-            --#{$property}-active: var(--color-#{$key}-300);
-            --#{$property}-default: var(--color-#{$key}-400);
-            --#{$property}-hover: var(--color-#{$key}-300);
-            --#{$property}-pressed: var(--color-#{$key}-500);
-
-
             @if $property == 'color' {
-                :where([data-theme='dark']) & {
-                    --#{$property}-active: var(--color-#{$key}-500);
-                    --#{$property}-default: var(--color-#{$key}-400);
-                    --#{$property}-hover: var(--color-#{$key}-500);
-                    --#{$property}-pressed: var(--color-#{$key}-300);
-                }
-
-                :where([data-theme='light']) & {
-                    --#{$property}-active: var(--color-#{$key}-500);
-                    --#{$property}-default: var(--color-#{$key}-400);
-                    --#{$property}-hover: var(--color-#{$key}-300);
-                    --#{$property}-pressed: var(--color-#{$key}-500);
-                }
+                --#{$property}-active: var(--color-#{$key}-500);
+                --#{$property}-default: var(--color-#{$key}-400);
+                --#{$property}-hover: light-dark(var(--color-#{$key}-300), var(--color-#{$key}-500));
+                --#{$property}-pressed: light-dark(var(--color-#{$key}-500), var(--color-#{$key}-300));
+            }
+            @else {
+                --#{$property}-active: var(--color-#{$key}-300);
+                --#{$property}-default: var(--color-#{$key}-400);
+                --#{$property}-hover: var(--color-#{$key}-300);
+                --#{$property}-pressed: var(--color-#{$key}-500);
             }
         }
     }
