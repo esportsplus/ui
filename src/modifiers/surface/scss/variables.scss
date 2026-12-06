@@ -2,6 +2,15 @@
 @use 'functions' as surface;
 
 
+// The level's background, registered so each layer computes it once, into the color every other surface token steps
+// from; read unregistered, its formula would be substituted into each of them and parsed again wherever they are used.
+// The rest stay unregistered, so a layer pays for them only where they are read.
+@property --surface-background-default {
+    inherits: true;
+    initial-value: transparent;
+    syntax: '<color>';
+}
+
 // The surface counter. Registered as an integer so a level is always whole, starts at 0, the page, and matches the
 // style queries below exactly, even where it is computed from a step.
 @property --surface-level {
@@ -15,6 +24,14 @@
 @property --surface-shadow-weight {
     inherits: false;
     syntax: '*';
+}
+
+// The layer's shadow weight, registered so the shadows read it as a number rather than re-expanding its formula at each
+// use, and so a subtree inherits it as computed where it sits.
+@property --surface-weight {
+    inherits: true;
+    initial-value: 0;
+    syntax: '<number>';
 }
 
 // How many levels a layer moves from its parent's, or from 0 for '.--surface-root'. Not inherited, so a layer nested
@@ -63,8 +80,10 @@
 // state moving it by 'shadow-shift()'; where the two modes move it alike their layers share one shadow, and where they
 // differ each mode's layers stack. '--surface-shadow-color' is the color a shadow falling on the layer takes at a 10%
 // step's opacity, for components' own shadows and scrims, which scale its alpha: 'oklch(from
-// var(--surface-shadow-color) l c h / calc(alpha * 2))'.
+// var(--surface-shadow-color) l c h / calc(alpha * 2))'. The registered background resolves 'light-dark()' where it is
+// declared, so a subtree pinned to a mode by '[data-theme]' declares them all again in its own mode.
 :root,
+[data-theme],
 .--surface,
 .--surface-root {
     --surface-background-active: #{surface.shift('active')};

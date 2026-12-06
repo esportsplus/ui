@@ -194,7 +194,7 @@
 
 
 // Unregistered custom properties keep 'light-dark()' unresolved, so it picks a side where it is used, by that element's
-// color-scheme; colors declared on the root, such as '--surface-background-default', follow every subtree's mode too.
+// color-scheme; colors declared on the root, such as '--color-text-300', follow every subtree's mode too.
 :root {
     @include shared.css-variables(color, schemes(tokens.$themes));
 

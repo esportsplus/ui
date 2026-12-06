@@ -94,12 +94,15 @@ $shadow-weight-max: list.length($shadow-steps) - 1;
 }
 
 // The theme's surface at a lightness, its chroma scaled with the distance from white in light and from black in dark.
+// The mode's surface color is written in, not read from '--color-surface', so the browser has no variable to resolve.
 @function surface-at($lightness, $mode) {
+    $surface: map.get(tokens.$themes, $mode, color, surface);
+
     @if $mode == light {
-        @return 'oklch(from var(--color-surface) #{$lightness} #{light-chroma($lightness)} h)';
+        @return 'oklch(from #{$surface} #{$lightness} #{light-chroma($lightness)} h)';
     }
 
-    @return 'oklch(from var(--color-surface) #{$lightness} calc(c * #{$lightness} / max(l, 0.01)) h)';
+    @return 'oklch(from #{$surface} #{$lightness} calc(c * #{$lightness} / max(l, 0.01)) h)';
 }
 
 // A default background moved for a state, so it follows any background a component sets in its place: active and
