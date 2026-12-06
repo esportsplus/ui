@@ -16,10 +16,15 @@ type A = Attributes & {
     ondocumentanimationstart?: never;
     ondocumentfocusin?: never;
     ondocumentfocusout?: never;
+    ondocumentkeydown?: never;
+    ondocumentkeyup?: never;
+    ondocumentpointercancel?: never;
     ondocumentpointerdown?: never;
     ondocumentpointerout?: never;
     ondocumentpointerover?: never;
+    ondocumentpointerup?: never;
     ondocumenttransitionrun?: never;
+    onwindowblur?: never;
     // Selector for nested items to track; by default the highlight tracks its parent's direct children.
     target?: string;
 };
@@ -31,6 +36,8 @@ type Glide = {
 
 type Layer = {
     height: number;
+    // The pointer layer's item is held: pressed, or its key down.
+    pressed: boolean;
     radius: string;
     variant: string;
     visible: boolean;
@@ -197,7 +204,7 @@ function easing(value: string, distance: number, limit = 8) {
 }
 
 function empty(): Layer {
-    return { height: 0, radius: '0px', variant: '', visible: false, width: 0, x: 0, y: 0 };
+    return { height: 0, pressed: false, radius: '0px', variant: '', visible: false, width: 0, x: 0, y: 0 };
 }
 
 function enqueue(measure: () => VoidFunction | undefined) {
@@ -306,7 +313,7 @@ function sibling(parent: Element, self: Element[], node: EventTarget | null, tar
 
 
 // Two layers: one rests on the '--active' item in '--background-active', the other follows hover and keyboard focus
-// in '--background-hover' ('--background-pressed' while held), so the pointer never takes the selection's place.
+// in '--background-hover' ('--background-pressed' while its item is held), so the pointer never takes the selection's place.
 //
 // Items may differ in size and sit at any depth, so one highlight can serve nested rows. Moving to another item
 // glides; the same item moving or resizing under it, like rows shifting as a folder above opens, is followed frame
@@ -424,7 +431,16 @@ export default component<A>(
             return {
                 from,
                 item,
-                layer: { height, radius: getComputedStyle(item).borderRadius, variant, visible: true, width, x, y },
+                layer: {
+                    height,
+                    pressed: name === 'pointer' && item.matches(':active'),
+                    radius: getComputedStyle(item).borderRadius,
+                    variant,
+                    visible: true,
+                    width,
+                    x,
+                    y
+                },
                 timing
             };
         }
@@ -457,6 +473,7 @@ export default component<A>(
             if (!measured) {
                 halt(glide);
                 glide.item = null;
+                layer.pressed = false;
                 layer.visible = false;
                 return;
             }
@@ -476,6 +493,18 @@ export default component<A>(
         // Whether a mutation could move one of 'items' or change which item is active. Recycled rows, their own class
         // flips and anything rebuilt inside them leave a resting highlight alone; an item marked active, one taken
         // out, or anything changed ahead of one (an insert above, a reorder) is measured.
+        // A press or release that could start or end a hold on the pointer layer's item, whose ':active' the next read
+        // picks up; the browser sets it once the event has run. Keys only hold a button by Space.
+        function press(e: Event) {
+            if (!parent) {
+                return;
+            }
+
+            if (layers.pointer.pressed || (parent.contains(e.target as Node | null) && (!(e instanceof KeyboardEvent) || e.key === ' '))) {
+                schedule();
+            }
+        }
+
         function relevant(record: MutationRecord, items: Element[]) {
             let host = record.target as Element,
                 owner = target ? host.parentElement?.closest(target) : host.parentElement === parent ? null : host.parentElement;
@@ -634,6 +663,7 @@ export default component<A>(
                     class: [
                         () => layers.pointer.variant,
                         border && `highlight--border-${border}`,
+                        () => layers.pointer.pressed && 'highlight--pressed',
                         () => layers.pointer.visible && 'highlight--visible'
                     ],
                     onconnect: (element: HTMLElement) => {
@@ -787,8 +817,14 @@ export default component<A>(
                         focused = null;
                         schedule();
                     },
+                    ondocumentkeydown: press,
+                    ondocumentkeyup: press,
+                    ondocumentpointercancel: press,
                     // Content re-rendered under a still pointer sends no 'pointerover', so a press claims the item too.
-                    ondocumentpointerdown: enter,
+                    ondocumentpointerdown: (e: PointerEvent) => {
+                        enter(e);
+                        press(e);
+                    },
                     // Crossing gaps between siblings keeps the last one so the highlight glides instead of snapping back.
                     ondocumentpointerout: (e: PointerEvent) => {
                         if (!hover || !parent?.contains(e.target as Node | null) || parent.contains(e.relatedTarget as Node | null)) {
@@ -799,7 +835,9 @@ export default component<A>(
                         schedule();
                     },
                     ondocumentpointerover: enter,
+                    ondocumentpointerup: press,
                     ondocumenttransitionrun: follow,
+                    onwindowblur: press,
                     style: () => geometry(layers.active)
                 }}
             ></div>

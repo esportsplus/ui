@@ -25,8 +25,10 @@
     }
 
     // A tactile button sinks with its group, so the items floating over it go with it; they center by 'translate',
-    // which the button's own would fight. Qualified past the button's own pressed rule so it stays put.
-    &:has(> #{&}-button.button--tactile:is(:active, .--active, .--pressed)) {
+    // which the button's own would fight. Qualified past the button's own pressed rule so it stays put. Held by a class
+    // rather than the pointer, the button's script marks the group '--sunk'.
+    &:has(> #{&}-button.button--tactile:active),
+    &--sunk {
         translate: var(--translate-pressed);
     }
 

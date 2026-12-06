@@ -101,9 +101,9 @@
         --background: var(--background-hover);
 
 
-        // The layer can't see which item it sits on, so the press is read off the container: something held inside
-        // it, bar a disabled item. A press on the container's own gaps leaves no ':active' descendant.
-        :where(:has(:active):not(:has(.--disabled:active))) > & {
+        // While the item under the layer is held; the script reads its ':active' rather than a ':has(:active)' here,
+        // which would restyle every descendant of each layer's container on every press anywhere.
+        &.highlight--pressed {
             --background: var(--background-pressed);
         }
     }

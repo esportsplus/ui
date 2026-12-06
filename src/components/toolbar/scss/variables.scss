@@ -516,30 +516,26 @@
                 --opacity: 0.35;
             }
 
+            &--far {
+                --color: var(--color-text-400);
+                --scale: var(--scale-far);
+            }
+
+            &--near {
+                --color: var(--color-text-400);
+                --scale: var(--scale-near);
+            }
+
             &.--active {
                 --color: var(--color-text-500);
                 --opacity: 1;
                 --scale: var(--scale-peak);
             }
 
-            &:has(+ .toolbar-rail-letter + .toolbar-rail-letter.--active),
-            &.--active + .toolbar-rail-letter + & {
-                --color: var(--color-text-400);
-                --scale: var(--scale-far);
-            }
-
-            &:has(+ .toolbar-rail-letter.--active),
-            &.--active + & {
-                --color: var(--color-text-400);
-                --scale: var(--scale-near);
-            }
-
             // The swell is motion, so it stays still; the colors still follow the pointer.
             @media (prefers-reduced-motion: reduce) {
-                &:has(+ .toolbar-rail-letter + .toolbar-rail-letter.--active),
-                &.--active + .toolbar-rail-letter + &,
-                &:has(+ .toolbar-rail-letter.--active),
-                &.--active + &,
+                &--far,
+                &--near,
                 &.--active {
                     --scale: 1;
                 }

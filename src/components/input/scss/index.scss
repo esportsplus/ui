@@ -7,11 +7,6 @@
 @use 'variables';
 
 
-// Held on the root while any field scrubs, so the resize cursor stays once the pointer leaves the label.
-:root:has(#{tokens.state(active, '.input-scrub')}) {
-    cursor: ew-resize;
-}
-
 // One box with its states, padded so its border sits inside it; a textarea is the same box, as 'input--textarea'.
 .input {
     align-items: center;
@@ -363,4 +358,10 @@
     &[type='number'] {
         appearance: textfield;
     }
+}
+
+// Held on the root while any field scrubs, so the resize cursor stays once the pointer leaves the label. The scrub sets
+// the class: a ':root:has()' on its '--active' would restyle the ancestors of every element that toggles '--active'.
+:root.input-scrubbing {
+    cursor: ew-resize;
 }

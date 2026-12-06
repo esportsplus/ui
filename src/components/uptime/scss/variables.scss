@@ -37,18 +37,15 @@
         }
 
         @media (prefers-reduced-motion: no-preference) {
-            &:has(+ #{&} + #{&}.--active),
-            &.--active + #{&} + #{&} {
+            @include tokens.state(active) {
+                --scale: var(--scale-peak);
+            }
+            &--far {
                 --scale: var(--scale-far);
             }
 
-            &:has(+ #{&}.--active),
-            &.--active + #{&} {
+            &--near {
                 --scale: var(--scale-near);
-            }
-
-            @include tokens.state(active) {
-                --scale: var(--scale-peak);
             }
         }
 

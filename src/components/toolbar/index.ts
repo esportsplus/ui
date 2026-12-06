@@ -524,6 +524,17 @@ const toolbar = ({
         `;
     }
 
+    // The rail letters 'distance' either side of the pointed one mark themselves, so neither a ':has()' nor a run of
+    // sibling combinators has to find them.
+    function beside(index: number, distance: number) {
+        return () => {
+            let after = signal.selector(pointed, index - distance),
+                before = signal.selector(pointed, index + distance);
+
+            return (after || before) && `toolbar-rail-letter--${distance === 1 ? 'near' : 'far'}`;
+        };
+    }
+
     // A group's button. On the bar it opens the group's panel; in a panel, it opens the group in the panel's place.
     function bunch(member: Group, nested: boolean) {
         return html`
@@ -1289,7 +1300,14 @@ const toolbar = ({
                 ${LETTERS.map((letter, index) => html`
                     <span
                         class='toolbar-rail-letter'
-                        ${{ class: [() => !read(letters).has(index) && 'toolbar-rail-letter--empty', () => signal.selector(pointed, index) && '--active'] }}
+                        ${{
+                            class: [
+                                () => !read(letters).has(index) && 'toolbar-rail-letter--empty',
+                                () => signal.selector(pointed, index) && '--active',
+                                beside(index, 1),
+                                beside(index, 2)
+                            ]
+                        }}
                     >
                         ${letter}
                     </span>

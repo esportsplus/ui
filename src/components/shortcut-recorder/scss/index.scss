@@ -12,7 +12,9 @@
         align-self: end;
     }
 
-    &:not(:has(> .shortcut-recorder-field .error-description, > .shortcut-recorder-field > .error.--active)) > .group-label {
+    // The field marks an open error itself; '.error.--active' inside a ':has()' would restyle the ancestors of every
+    // element that toggles '--active'.
+    &:not(:has(> .shortcut-recorder-field .error-description, > .shortcut-recorder-field--error)) > .group-label {
         grid-row: 1 / span 2;
     }
 

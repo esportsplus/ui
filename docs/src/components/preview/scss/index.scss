@@ -129,9 +129,4 @@
         background: var(--preview-background);
     }
 
-
-    // An open selector must paint beyond this card and above the following preview.
-    &:has(.preview-header-select.--active) {
-        z-index: 10;
-    }
 }

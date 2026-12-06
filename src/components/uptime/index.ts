@@ -84,13 +84,25 @@ const uptime = ({ services, state: api = reactive({ day: -1, row: -1 }), ...attr
     services: Service[];
     state?: { day: number; row: number };
 }) => {
-    // A private mirror of the selected bar's key that bars select on, so a move restyles two bars rather than a row.
+    // A private mirror of the selected bar's key that bars select on, so a move restyles the bars either side of the old
+    // and new selection rather than a row.
     let active = signal(''),
         layout = reactive({ days: DAYS }),
         // A narrow container gets half the history so every day stays a real, tappable bar.
         size = observeSize(({ width }) => {
             layout.days = width < COMPACT_WIDTH ? DAYS_COMPACT : DAYS;
         });
+
+    // The bars 'distance' either side of the selection mark themselves, so neither a ':has()' nor a run of sibling
+    // combinators has to find them.
+    function beside(index: number, value: number, distance: number) {
+        return () => {
+            let after = signal.selector(active, `${index}:${value - distance}`),
+                before = signal.selector(active, `${index}:${value + distance}`);
+
+            return (after || before) && `uptime-bar--${distance === 1 ? 'near' : 'far'}`;
+        };
+    }
 
     function bars(index: number, service: Service) {
         let days = layout.days,
@@ -101,7 +113,7 @@ const uptime = ({ services, state: api = reactive({ day: -1, row: -1 }), ...attr
                 incident = find(service, value);
 
             render.push(html`
-                <span class='uptime-bar ${incident && `uptime-bar--${incident.level}`} ${() => signal.selector(active, `${index}:${value}`) && '--active'}'></span>
+                <span class='uptime-bar ${incident && `uptime-bar--${incident.level}`} ${() => signal.selector(active, `${index}:${value}`) && '--active'} ${beside(index, value, 1)} ${beside(index, value, 2)}'></span>
             `);
         }
 

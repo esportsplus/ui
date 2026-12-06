@@ -47,6 +47,9 @@ type State = {
 };
 
 
+// Set on the root while a field scrubs, so the resize cursor stays once the pointer leaves the label.
+const CURSOR = 'input-scrubbing';
+
 // Below this the press is a click on the label (which focuses the field), not the start of a scrub.
 const DRAG_THRESHOLD = 3;
 
@@ -122,6 +125,10 @@ export default component(
             // The click that ends a scrub shouldn't also drop you into typing.
             if (scrub?.moved) {
                 swallow();
+            }
+
+            if (local.scrubbing) {
+                document.documentElement.classList.remove(CURSOR);
             }
 
             scrub = null;
@@ -213,6 +220,7 @@ export default component(
                     s.moved = true;
                     local.scrubbing = true;
                     state.active = true;
+                    document.documentElement.classList.add(CURSOR);
 
                     if (lockPointer && e.pointerType === 'mouse') {
                         s.locked = true;

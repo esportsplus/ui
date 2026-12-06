@@ -276,7 +276,7 @@ export default ({ description, limit, taken, value = '', state = reactive({ erro
 
     // The error slides open on a line of its own in whatever row the recorder sits in.
     return html`
-        <div class='shortcut-recorder-field'>
+        <div class='shortcut-recorder-field ${() => state.error && 'shortcut-recorder-field--error'}'>
             <button
                 aria-pressed='${() => status.recording ? 'true' : 'false'}'
                 class='input shortcut-recorder'
