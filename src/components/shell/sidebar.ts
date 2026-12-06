@@ -194,9 +194,7 @@ const grip = (sidebars: Sidebars, edge: Edge) => {
                 },
                 style: () => `--offset: ${current.offset}px;`
             }}
-        >
-            <span class='shell-edge-handle'></span>
-        </div>
+        ></div>
     `;
 };
 

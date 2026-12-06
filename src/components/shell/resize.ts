@@ -166,9 +166,7 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
                 },
                 style: () => `--offset: ${pointer.offset}px;`
             }}
-        >
-            <span class='shell-handle-pill'></span>
-        </div>
+        ></div>
     `;
 };
 

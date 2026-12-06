@@ -221,6 +221,8 @@ const shell = component(
             // The add menu shows, opened from 'subject.group''s add button.
             added = reactive({ active: false }),
             apple = mac(),
+            // Each group's body, which its active surface's host moves into.
+            bodies = new Map<string, HTMLElement>(),
             // A tab is being dragged, which lights the docks and group halves it can drop onto.
             carrying = signal<Surface | null>(null),
             controller: Controller | undefined,
@@ -231,10 +233,10 @@ const shell = component(
             // Where hosts wait while their surface isn't showing, inside the layout so they stay connected.
             parking: HTMLElement | undefined,
             picks = signal<string[]>([]),
-            // Each region's element, so rebuilding one parks only the hosts inside it.
-            regions: Partial<Record<Region, HTMLElement>> = {},
+            // The main area's and bottom dock's elements, beside the sidebars' frames, so rebuilding a region parks only
+            // the hosts inside it.
+            regions: Partial<Record<'bottom' | 'main', HTMLElement>> = {},
             size = reactive({ height: 0, width: 0 }),
-            slots = new Map<string, HTMLElement>(),
             // Each tab strip's group, so a tab sorted into a strip moves into its group.
             strips = new WeakMap<ReactiveArray<Surface>, string>(),
             subject = reactive({ group: '', surface: '' }),
@@ -392,6 +394,28 @@ const shell = component(
             },
             addable: Object.entries(catalog).filter(([, entry]) => entry.addable !== false),
             adding: (group: string) => added.active && subject.group === group,
+            body: (group: string) => {
+                let body: HTMLElement | undefined;
+
+                return {
+                    onconnect: (element: HTMLElement) => {
+                        let active = findGroup(state.layout.root, group)?.active;
+
+                        body = element;
+                        bodies.set(group, element);
+
+                        if (active) {
+                            ensure(active);
+                            attach(active, element);
+                        }
+                    },
+                    ondisconnect: () => {
+                        if (body && bodies.get(group) === body && !body.isConnected) {
+                            bodies.delete(group);
+                        }
+                    }
+                };
+            },
             catalog,
             choose(e: MouseEvent, group: string) {
                 if (!adding) {
@@ -433,22 +457,6 @@ const shell = component(
             },
             picked: (group: string) => read(picks).includes(group),
             scrollbar: { hidden: true, ...tabs.scrollbar, horizontal: true },
-            slot: (surface: string) => html`
-                <div
-                    class='shell-slot'
-                    ${{
-                        onconnect: (element: HTMLElement) => {
-                            slots.set(surface, element);
-                            attach(surface, element);
-                        },
-                        ondisconnect: () => {
-                            if (slots.get(surface)?.isConnected === false) {
-                                slots.delete(surface);
-                            }
-                        }
-                    }}
-                ></div>
-            `,
             sorting(strip: ReactiveArray<Surface>, group: string) {
                 strips.set(strip, group);
 
@@ -546,20 +554,20 @@ const shell = component(
             switches: () => read(switches)
         };
 
-        function attach(surface: string, slot: HTMLElement) {
+        function attach(surface: string, body: HTMLElement) {
             let host = hosts.get(surface);
 
             if (!host) {
                 return;
             }
 
-            // A slot connects before the rebuilt tree is in the document; the host waits so it is moved, not removed.
-            if (!slot.isConnected) {
-                queueMicrotask(() => slot.isConnected && attach(surface, slot));
+            // A body connects before the rebuilt tree is in the document; the host waits so it is moved, not removed.
+            if (!body.isConnected) {
+                queueMicrotask(() => body.isConnected && attach(surface, body));
                 return;
             }
 
-            move(host.element, slot);
+            move(host.element, body);
         }
 
         function ensure(surface: string) {
@@ -602,7 +610,7 @@ const shell = component(
             }
         }
 
-        function node(current: Node): Renderable<unknown> {
+        function node(current: Node, attributes: Attributes = {}): Renderable<unknown> {
             if (current.kind === 'group') {
                 let id = current.id;
 
@@ -610,10 +618,10 @@ const shell = component(
                     let layout = state.layout;
 
                     return { group: findGroup(layout.root, id) ?? current, layout };
-                });
+                }, attributes);
             }
 
-            return split(current);
+            return split(current, attributes);
         }
 
         // A sidebar makes room while it is open and has groups to show, outside a zoom.
@@ -645,8 +653,10 @@ const shell = component(
                 () => {
                     let key = JSON.stringify(structure(shown(state.layout)[name]));
 
-                    if (key !== last && last !== '' && regions[name]) {
-                        park(regions[name]);
+                    let holder = name === 'left' || name === 'right' ? frames[name].sidebar : regions[name];
+
+                    if (key !== last && last !== '' && holder) {
+                        park(holder);
                     }
 
                     last = key;
@@ -661,16 +671,12 @@ const shell = component(
                     }
 
                     return tree ? html`${node(tree)}${switcher(tree)}` : launcher(context);
-                },
-                {
-                    onconnect: (element: HTMLElement) => {
-                        regions[name] = element;
-                    }
                 }
             );
         }
 
-        function split(current: Split) {
+        // 'attributes' are the parent split's, when this split is one of its panes.
+        function split(current: Split, attributes: Attributes) {
             let axis = current.direction === 'row' ? 'x' as const : 'y' as const,
                 box = reactive({ length: 0 }),
                 host: HTMLElement | null = null,
@@ -710,7 +716,7 @@ const shell = component(
             return html`
                 <div
                     class='shell-split shell-split--${current.direction}'
-                    style='--panes: ${current.children.length};'
+                    ${attributes}
                     ${{
                         onconnect: (element: HTMLElement) => {
                             host = element;
@@ -725,27 +731,25 @@ const shell = component(
                     }}
                 >
                     ${current.children.map((child, index) => html`
-                        <div
-                            class='shell-pane'
-                            ${{
-                                // Holding the main group a narrow layout shows alone.
-                                class: () => state.layout.main !== null && contains(child, state.layout.main) && 'shell-pane--current',
-                                style: () => {
-                                    let maximized = state.layout.maximized;
+                        ${node(child, {
+                            // Holding the main group a narrow layout shows alone.
+                            class: ['shell-pane', () => state.layout.main !== null && contains(child, state.layout.main) && 'shell-pane--current'],
+                            // The count is set on each pane rather than the split, so a split that is itself a pane
+                            // keeps its parent's.
+                            style: () => {
+                                let maximized = state.layout.maximized,
+                                    panes = `--panes: ${current.children.length};`;
 
-                                    if (maximized === null || !contains(current, maximized)) {
-                                        // Shrinkable, so the others give way to a pane held at its minimum width.
-                                        return `--flex: 0 1 ${(sizes()[index] ?? 0) * 100}%;`;
-                                    }
-
-                                    return contains(current.children[index], maximized)
-                                        ? `--flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px); --min-width: 0px;`
-                                        : `--flex: 0 0 ${COLLAPSED}px; --min-width: 0px;`;
+                                if (maximized === null || !contains(current, maximized)) {
+                                    // Shrinkable, so the others give way to a pane held at its minimum width.
+                                    return `${panes} --flex: 0 1 ${(sizes()[index] ?? 0) * 100}%;`;
                                 }
-                            }}
-                        >
-                            ${node(child)}
-                        </div>
+
+                                return contains(current.children[index], maximized)
+                                    ? `${panes} --flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px); --min-width: 0px;`
+                                    : `${panes} --flex: 0 0 ${COLLAPSED}px; --min-width: 0px;`;
+                            }
+                        })}
                         ${index < current.children.length - 1 && separator(axis, () => {
                             let from = sizes(),
                                 length = box.length,
@@ -799,16 +803,15 @@ const shell = component(
                 host.dispose();
                 host.element.remove();
                 hosts.delete(surface);
-                slots.delete(surface);
             }
 
             for (let surface of shown) {
                 ensure(surface);
 
-                let slot = slots.get(surface);
+                let body = attaching && bodies.get(findSurfaceGroup(layout.root, surface)?.id ?? '');
 
-                if (attaching && slot) {
-                    attach(surface, slot);
+                if (body) {
+                    attach(surface, body);
                 }
             }
         }
@@ -837,8 +840,21 @@ const shell = component(
         // Rebuilt when a region appears or goes, the bottom dock opens or closes or the zoom changes; each region
         // rebuilds its own groups. A sidebar named in 'sidebars' shows even without groups, so it can always be opened.
         function tree(): Renderable<unknown> {
-            let trees = shown(state.layout);
+            let trees = shown(state.layout),
+                main = html`
+                    <div
+                        class='shell-main'
+                        ${{
+                            onconnect: (element: HTMLElement) => {
+                                regions.main = element;
+                            }
+                        }}
+                    >
+                        ${region('main')}
+                    </div>
+                `;
 
+            // Without the bottom dock, the main area stands in the frame itself.
             return html`
                 <div class='shell-frame'>
                     ${(['left', 'right'] as const).map((edge) => (trees[edge] || options[edge]) && html`
@@ -847,11 +863,9 @@ const shell = component(
                         ${options[edge]?.resizable && resizer(edges, edge)}
                         ${toggle(edges, edge, attributes[SHELL_TOGGLE])}
                     `)}
-                    <div class='shell-center'>
-                        <div class='shell-main'>
-                            ${region('main')}
-                        </div>
-                        ${trees.bottom && html`
+                    ${trees.bottom ? html`
+                        <div class='shell-center'>
+                            ${main}
                             ${separator(
                                 'y',
                                 () => {
@@ -866,13 +880,16 @@ const shell = component(
                                 class='shell-dock'
                                 ${{
                                     class: () => state.layout.bottom.maximized && 'shell-dock--maximized',
+                                    onconnect: (element: HTMLElement) => {
+                                        regions.bottom = element;
+                                    },
                                     style: () => `--flex: 0 0 ${bounded(state.layout.bottom.size) * 100}%;`
                                 }}
                             >
                                 ${region('bottom')}
                             </div>
-                        `}
-                    </div>
+                        </div>
+                    ` : main}
                 </div>
                 ${targets()}
             `;
@@ -910,8 +927,8 @@ const shell = component(
                 host.dispose();
             }
 
+            bodies.clear();
             hosts.clear();
-            slots.clear();
         });
 
         // Narrow, opening a sidebar closes the other, so both open on turning narrow leaves the left.
@@ -994,8 +1011,7 @@ const shell = component(
 
                         return key;
                     },
-                    tree,
-                    { class: 'shell-tree' }
+                    tree
                 )}
                 ${tooltip.context(
                     {

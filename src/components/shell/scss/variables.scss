@@ -107,23 +107,20 @@
     }
 
     &-edge-grip {
+        --handle-border-radius: var(--border-radius-200);
+        --handle-color: var(--surface-border-hover);
+        --handle-height: 10svh;
+        // Off the layout's edge until the pointer is on the strip.
+        --handle-inset: calc(var(--handle-width) * -1);
+        --handle-width: 3px;
         --width: 24px;
         --z-index: 30;
     }
 
-    &-edge-grip:is(:active, :hover) &-edge-handle {
-        --color: var(--color-primary-400);
+    &-edge-grip:is(:active, :hover) {
+        --handle-color: var(--color-primary-400);
         // Just inside the main area's edge.
-        --inset: 3px;
-    }
-
-    &-edge-handle {
-        --border-radius: var(--border-radius-200);
-        --color: var(--surface-border-hover);
-        --height: 10svh;
-        // Off the layout's edge until the pointer is on the strip.
-        --inset: calc(var(--width) * -1);
-        --width: 3px;
+        --handle-inset: 3px;
     }
 
     &-handle {
@@ -133,23 +130,20 @@
         --background-hover: var(--surface-border-hover);
         --background-pressed: var(--surface-border-pressed);
         --line-width: 1px;
+        --pill-border-radius: var(--border-radius-200);
+        --pill-color: var(--surface-border-pressed);
+        --pill-length: 10svh;
+        --pill-opacity: 0;
+        --pill-scale: 0.8;
+        --pill-thickness: 3px;
         --size: 8px;
         --surface-step: -1;
         --z-index: 1;
     }
 
-    &-handle-pill {
-        --border-radius: var(--border-radius-200);
-        --color: var(--surface-border-pressed);
-        --length: 10svh;
-        --opacity: 0;
-        --scale: 0.8;
-        --thickness: 3px;
-    }
-
-    &-handle:is(:active, :hover) &-handle-pill {
-        --opacity: 1;
-        --scale: 1;
+    &-handle:is(:active, :hover) {
+        --pill-opacity: 1;
+        --pill-scale: 1;
     }
 
     &-header {
