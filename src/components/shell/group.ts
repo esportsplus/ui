@@ -67,8 +67,9 @@ type Kind = {
     addable?: boolean;
     description?: string;
     icon?: string;
-    // The tab menu for this kind's surfaces, in place of the layout's own; 'surface' is the id it opened on.
-    menu?: (surface: () => string) => Item[];
+    // The tab menu for this kind's surfaces, in place of the layout's own; 'subject' reads the group and surface it opened
+    // on, for the state's close actions.
+    menu?: (subject: () => { group: string; surface: string }) => Item[];
     // Each open adds another surface of this kind, rather than showing the one already open.
     multiple?: boolean;
     render: (surface: Surface) => Renderable<unknown>;

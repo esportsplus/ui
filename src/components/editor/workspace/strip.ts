@@ -148,8 +148,8 @@ const strip = ({ isFile, model, remount, reveal }: Options) => {
         },
 
         // A file tab's menu, against the surface it opened on; bulk closes stay in that tab's group.
-        menu(surface: () => string): Item[] {
-            let tab = () => model.find(surface()),
+        menu(subject: () => { group: string; surface: string }): Item[] {
+            let tab = () => model.find(subject().surface),
                 compared = () => !!tab()?.compare,
                 path = () => tab()?.path ?? '',
                 pinned = () => !!tab()?.pinned;

@@ -898,7 +898,7 @@ const shell = component(
                     onselect: () => void state.closeRight(subject.group, subject.surface)
                 },
                 { hidden: own, label: 'Close All', onselect: () => void state.closeGroup(subject.group) },
-                ...Object.entries(catalog).flatMap(([name, entry]) => (entry.menu?.(() => subject.surface) ?? []).map((item) => ({
+                ...Object.entries(catalog).flatMap(([name, entry]) => (entry.menu?.(() => ({ group: subject.group, surface: subject.surface })) ?? []).map((item) => ({
                     ...item,
                     hidden: () => kind() !== name || (typeof item.hidden === 'function' ? !!item.hidden() : !!item.hidden)
                 })))
