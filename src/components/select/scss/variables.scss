@@ -22,7 +22,7 @@
     }
 
 
-    // Open is its active state, which thickens the edge inward, so the panel laid over it still covers it.
+    // Open is its active state, which the panel laid over it covers, so its edge holds its resting color.
     &--border {
         --border-color-active: var(--border-color-default);
         --border-color-default: var(--surface-border-default);
@@ -30,12 +30,6 @@
         --border-color-pressed: var(--surface-border-pressed);
         --border-style: solid;
         --border-width: var(--border-width-400);
-        --border-width-active: var(--border-width-500);
-        --outline-width: 0px;
-
-        @include tokens.state(active) {
-            --outline-width: max(0px, calc(var(--border-width-active) - var(--border-width)));
-        }
     }
 
     // An 'input--compact' height and inset. Qualified by the trigger so its padding wins over the trigger's own

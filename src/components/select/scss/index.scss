@@ -17,8 +17,6 @@
     // Its padding gives the border back, as an input's does, so the value stays put.
     &--border > #{&}-menu-trigger {
         border: var(--border-width) var(--border-style) var(--border-color);
-        outline: var(--outline-width) solid var(--border-color);
-        outline-offset: calc((var(--border-width) + var(--outline-width)) * -1);
         padding-inline: calc(var(--padding-start) - var(--border-width)) calc(var(--padding-end) - var(--border-width));
     }
 
