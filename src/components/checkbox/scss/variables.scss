@@ -120,15 +120,6 @@
 
     // Pressed after hover, so a press, which is always hovered too, wins.
     &:not(:has(input:checked, input:indeterminate)) {
-        &:active,
-        label:active & {
-            --background: var(--background-pressed);
-            --border-color: var(--border-color-pressed);
-            --box-shadow: var(--box-shadow-pressed);
-            --indicator-color: var(--indicator-color-pressed);
-            --scale: var(--scale-pressed);
-        }
-
         &:hover,
         label:hover & {
             --background: var(--background-hover);
@@ -137,6 +128,15 @@
             --box-shadow: var(--box-shadow-hover);
             --indicator-color: var(--indicator-color-hover);
             --scale: var(--scale-hover);
+
+        &:active,
+        label:active & {
+            --background: var(--background-pressed);
+            --border-color: var(--border-color-pressed);
+            --box-shadow: var(--box-shadow-pressed);
+            --indicator-color: var(--indicator-color-pressed);
+            --scale: var(--scale-pressed);
+        }
         }
     }
 

@@ -100,6 +100,36 @@
         --font-size: inherit;
         --width: 384px;
 
+        // Chained through '.group', as is each variant's gap, so they win over the group's own regardless of
+        // stylesheet order; ahead of the variants, which match with the same specificity.
+        &.group {
+            --gap-horizontal: var(--size-400);
+            --gap-vertical: var(--size-200);
+        }
+
+        // Ahead of the variants, which match with the same specificity and override these by coming later.
+        .range {
+            // Between the thumbs, clipped square by the track's own rounding.
+            &-fill {
+                --border-radius: 0px;
+                --left: calc(var(--low) * 100%);
+                --right: calc((1 - var(--high)) * 100%);
+            }
+
+            // A bar across the track from the selection's nearer edge to the pointer, on whichever side it hovers.
+            &-ghost {
+                --border-radius: 999px;
+                --end: max(var(--preview), var(--low));
+                --height: var(--thickness);
+                --left: calc(var(--start) * 100%);
+                --start: min(var(--preview), var(--high));
+                --thickness: var(--size-200);
+                --top: 50%;
+                --translate: 0 -50%;
+                --width: calc((var(--end) - var(--start)) * 100%);
+            }
+        }
+
 
         @include tokens.state(disabled) {
             .range {
@@ -382,35 +412,6 @@
             --overflow: hidden;
             --thickness: var(--size-200);
         }
-
-        // Chained through '.group', as is each variant's gap, so they win over the group's own regardless of
-        // stylesheet order.
-        &.group {
-            --gap-horizontal: var(--size-400);
-            --gap-vertical: var(--size-200);
-        }
-
-        .range {
-            // Between the thumbs, clipped square by the track's own rounding.
-            &-fill {
-                --border-radius: 0px;
-                --left: calc(var(--low) * 100%);
-                --right: calc((1 - var(--high)) * 100%);
-            }
-
-            // A bar across the track from the selection's nearer edge to the pointer, on whichever side it hovers.
-            &-ghost {
-                --border-radius: 999px;
-                --end: max(var(--preview), var(--low));
-                --height: var(--thickness);
-                --left: calc(var(--start) * 100%);
-                --start: min(var(--preview), var(--high));
-                --thickness: var(--size-200);
-                --top: 50%;
-                --translate: 0 -50%;
-                --width: calc((var(--end) - var(--start)) * 100%);
-            }
-        }
     }
 
     // Filling its box from the start edge by default.
@@ -501,14 +502,14 @@
             --tick-minor-height: 5px;
             --tick-width: 1px;
 
+            &:has(> .range-surface-input:hover) > .range-surface-handle {
+                --opacity-behind: 0.6;
+            }
+
 
             // Last, so held outranks pointed at.
             &:has(> .range-surface-input:active) > .range-surface-handle {
                 --opacity-behind: 1;
-            }
-
-            &:has(> .range-surface-input:hover) > .range-surface-handle {
-                --opacity-behind: 0.6;
             }
         }
 

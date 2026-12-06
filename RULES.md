@@ -145,9 +145,12 @@ Within a block, in this order. Two blank lines separate each group; one blank li
   ahead of the first `&-*` / `&--*` rule in the same selector. `@media` wrapping nested selectors stays put. A grouped
   rule whose every part is `&` or `&-element`, optionally followed by pseudo-classes, pseudo-elements or attributes
   (`&-link, &-trigger`, `&:hover, &[aria-expanded]`), sorts after the `&--*` modifiers and ahead of the first single
-  `&-*` rule. Beyond that it
-  sorts by raw selector text and knows neither the other groups nor the cascade exception. Don't run `--write` on
-  components until it does.
+  `&-*` rule. Beyond that it sorts by raw selector text and doesn't know the other groups. It keeps the cascade
+  exception approximately: siblings that set one property to different values on one element at one specificity keep
+  their order, and a hoisted block that would pass such a sibling stays put. It compares elements without
+  pseudo-classes, attributes, modifiers or compounded classes, and treats any `@include` other than
+  `tokens.state(...)` as setting everything. It doesn't see conflicts between rules in different parents or files, so
+  review a `--write` diff before committing it.
 
 
 ## SCSS style

@@ -425,16 +425,16 @@
             width: 100%;
 
 
+            // Doubled so it outranks a class paired onto the item, such as '.link'.
+            &.tooltip-menu-item--danger {
+                color: var(--color-danger);
+            }
+
+
             &:disabled,
             &[aria-disabled='true'] {
                 color: var(--color-disabled);
                 cursor: not-allowed;
-            }
-
-
-            // Doubled so it outranks a class paired onto the item, such as '.link'.
-            &.tooltip-menu-item--danger {
-                color: var(--color-danger);
             }
         }
 

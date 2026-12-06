@@ -11,7 +11,9 @@ Alphabetize sibling selectors and declaration properties recursively.
 Group sibling .prefix-* classes into .prefix { &-* { ... } } blocks.
 Move declaration-only @media, then @include tokens.state(...), ahead of the first &-* / &--* sibling rule.
 Sort grouped rules (&-a, &-b / &:hover, &[open]) after &--* modifiers and ahead of the first single &-* rule.
-Sorting is strict and may change the cascade or Sass evaluation behavior.
+Siblings setting one property on one element to different values keep their order, as does a block
+that would pass one; elements are compared without pseudo classes, attributes, modifiers or compounded
+classes. Sorting may still change Sass evaluation behavior.
 At-rules, Sass assignments, and interpolated names remain ordering boundaries.
 Duplicate properties retain their relative order. Keyframe steps stay in place.
 Directories are recursive; .git and node_modules are excluded.
@@ -32,6 +34,98 @@ function selectorKey(selector) {
   const text = selector.trim();
   const parts = text.split(",");
   return parts.length > 1 && parts.every((part) => GROUPED_PART.test(part.trim())) ? "&--￿" + text : text;
+}
+
+// The element a selector lands on, relative to its block's `&`: pseudo classes, attributes, `&--modifier`
+// and `.x--modifier` suffixes and compounded classes dropped, so `&:hover`, `&.--active`, `&--slider.group`
+// and `:where([data-theme]) &` all key as `&`.
+function elementKey(selector) {
+  let text = selector.replace(/::([\w-]+)/g, "\u0000$1");
+  for (let previous; previous !== text; ) {
+    previous = text;
+    text = text.replace(/:[\w-]+\((?:[^()]|\([^()]*\))*\)/g, "");
+  }
+  text = text.replace(/:[\w-]+/g, "").replace(/\[[^\]]*\]/g, "");
+  return text.trim().split(/\s*[>+~\s]\s*/).map((compound) => {
+    const head = /^(?:&[\w-]*|\.[\w-]+|[a-zA-Z*][\w-]*)?/.exec(compound)[0].replace(/(?<=[\w&])--[\w-]*$/, "");
+    const pseudo = /\u0000([\w-]+)/.exec(compound);
+    return head + (pseudo ? "::" + pseudo[1] : "");
+  }).filter(Boolean).join(" ");
+}
+
+// A selector's specificity as one number, `&` adding nothing, since every sibling shares it.
+function specificity(selector) {
+  let nested = 0;
+  const text = selector
+    .replace(/:where\((?:[^()]|\([^()]*\))*\)/g, "")
+    .replace(/:(?:has|is|not)\(((?:[^()]|\([^()]*\))*)\)/g, (_, list) => {
+      nested += Math.max(...list.split(/,(?![^()]*\))/).map(specificity));
+      return "";
+    });
+  const ids = (text.match(/#[\w-]+/g) ?? []).length;
+  const classes = (text.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):[\w-]+(?:\([^()]*\))?/g) ?? []).length;
+  const types = (text.match(/(?:^|[\s>+~])[a-zA-Z][\w-]*|::[\w-]+/g) ?? []).length;
+  return nested + ids * 1e6 + classes * 1e3 + types;
+}
+
+// The selectors `@include tokens.state(...)` writes, as src/tokens/scss/state.scss defines them.
+const STATE_SELECTORS = {
+  active: "&.--active",
+  default: "&:not(.--active):not(:hover, .--hover)",
+  disabled: "&.--disabled",
+  enabled: "&:not(.--disabled)",
+  hover: "&:not(.--active):is(:hover, .--hover)",
+  inactive: "&:not(.--active)",
+  pressed: "&:not(.--active):is(:active, .--pressed)",
+};
+
+// What a statement sets, as element/specificity/property/value facts. A mixin other than `tokens.state` may
+// set anything.
+function factsOf(node, path = "&", facts = []) {
+  const nest = (parts) => {
+    for (const part of parts) {
+      const resolved = part.includes("&") ? part.replaceAll("&", path) : `${path} ${part}`;
+      for (const child of node.nodes ?? []) factsOf(child, resolved, facts);
+    }
+  };
+  if (node.type === "decl") {
+    facts.push({ key: elementKey(path), prop: node.prop, specificity: specificity(path), value: node.value });
+  }
+  else if (node.type === "rule") {
+    nest(node.selectors);
+  }
+  else if (node.type === "atrule" && node.name === "include" && /^tokens\.state\s*\(/.test(node.params)) {
+    const names = /\(([^)]*)\)/.exec(node.params)?.[1].match(/[\w-]+/g) ?? [];
+    nest(names.map((name) => STATE_SELECTORS[name] ?? "&"));
+  }
+  else if (node.type === "atrule") {
+    if (node.name === "include") {
+      facts.push({ key: elementKey(path), prop: "*", specificity: specificity(path), value: node.params });
+    }
+    for (const child of node.nodes ?? []) factsOf(child, path, facts);
+  }
+  return facts;
+}
+
+// Whether swapping two siblings could change a value: both set one property on one element at one
+// specificity, differently.
+function conflicts(left, right) {
+  return left.some((a) => right.some((b) => a.key === b.key && a.specificity === b.specificity
+    && (a.prop === "*" || b.prop === "*" || (a.prop === b.prop && a.value !== b.value))));
+}
+
+// Sorted by key, except that siblings in conflict keep their order.
+function sortUnits(units, key) {
+  const facts = units.map((unit) => factsOf(unit.node));
+  const left = units.map((_, index) => index);
+  const sorted = [];
+  while (left.length) {
+    const ready = left.filter((index) => !left.some((other) => other < index && conflicts(facts[other], facts[index])));
+    ready.sort((a, b) => compare(key(units[a]), key(units[b])) || a - b);
+    sorted.push(units[ready[0]]);
+    left.splice(left.indexOf(ready[0]), 1);
+  }
+  return sorted;
 }
 
 function sortableKind(node, keyframes) {
@@ -84,12 +178,9 @@ function sortContainer(container) {
     )
       end++;
     const original = units.slice(start, end);
-    const sorted = original.toSorted((a, b) =>
-      compare(
-        kind === "decl" ? a.node.prop : selectorKey(a.node.selector),
-        kind === "decl" ? b.node.prop : selectorKey(b.node.selector),
-      ),
-    );
+    const sorted = kind === "decl"
+      ? original.toSorted((a, b) => compare(a.node.prop, b.node.prop))
+      : sortUnits(original, (unit) => selectorKey(unit.node.selector));
     if (sorted.some((unit, index) => unit !== original[index])) {
       // Keep spacing at each position while moving comments with their owner.
       const spacing = original.map((unit) => unit.nodes[0].raws.before);
@@ -139,12 +230,15 @@ function hoistBlockAtRules(container, newline) {
     && unit.node.nodes.every((child) => child.type === "decl" || child.type === "comment");
   const isState = (unit) => unit.node?.type === "atrule" && unit.node.name === "include"
     && /^tokens\.state\s*\(/.test(unit.node.params);
-  const original = units.filter((unit) => isMedia(unit) || isState(unit));
+  const anchor = units.findIndex((unit) => unit.node?.type === "rule"
+    && /^&-/.test(unit.node.selector.trim()));
+  // One that would pass a sibling setting the same property on the same element stays put, so the cascade holds.
+  const blocked = (unit) => anchor !== -1 && units.slice(anchor, units.indexOf(unit))
+    .some((other) => other.node && conflicts(factsOf(other.node), factsOf(unit.node)));
+  const original = units.filter((unit) => (isMedia(unit) || isState(unit)) && !blocked(unit));
   if (!original.length) return;
 
   const moving = [...original.filter(isMedia), ...original.filter(isState)];
-  const anchor = units.findIndex((unit) => unit.node?.type === "rule"
-    && /^&-/.test(unit.node.selector.trim()));
 
   if (anchor === -1 || units.indexOf(original.at(-1)) < anchor) {
     // Already ahead of every modifier/element: only put @media before states, keeping each slot's spacing.

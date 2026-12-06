@@ -225,14 +225,6 @@
             z-index: 2;
 
 
-            // Last, so a held thumb keeps its press look while hovered or focused, its growth standing in for the ring.
-            @include tokens.state(active) {
-                cursor: var(--cursor-active);
-                outline-width: 0;
-                scale: var(--scale-active);
-            }
-
-
             &--stacked,
             #{tokens.state(active)} {
                 z-index: 3;
@@ -245,6 +237,13 @@
 
             &:hover {
                 scale: var(--scale-hover);
+            }
+
+            // Last, so a held thumb keeps its press look while hovered or focused, its growth standing in for the ring.
+            @include tokens.state(active) {
+                cursor: var(--cursor-active);
+                outline-width: 0;
+                scale: var(--scale-active);
             }
         }
 

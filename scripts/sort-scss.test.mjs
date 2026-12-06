@@ -33,6 +33,19 @@ NodeTest.test("sorts grouped element rules after modifiers and ahead of single e
   NodeAssert.equal(sortScss(output), output);
 });
 
+NodeTest.test("keeps the order of siblings that set one property on one element", () => {
+  const input = `.b {\n  &:hover { --x: 1; }\n  &:active { --x: 2; }\n  &:focus { --y: 1; }\n  &--v.group { --gap: 1; }\n  &.group { --gap: 2; }\n  &.--on.x { --x: 3; }\n}\n.c {\n  &-a { color: red; }\n  &:hover { scale: 1; }\n\n  @include tokens.state(active) { scale: 2; }\n}\n`;
+  const output = sortScss(input);
+  const selectors = (block) => block.nodes.map((n) => n.selector ?? n.params);
+  const [b, c] = scss.parse(output).nodes;
+  // Hover before active and the modifier's gap before the base's hold; another property or a higher specificity
+  // frees a rule to sort.
+  NodeAssert.deepEqual(selectors(b), ["&--v.group", "&.--on.x", "&.group", "&:focus", "&:hover", "&:active"]);
+  // A state block that would pass a rule setting the same property at its specificity stays put.
+  NodeAssert.deepEqual(selectors(c), ["&-a", "&:hover", "tokens.state(active)"]);
+  NodeAssert.equal(sortScss(output), output);
+});
+
 NodeTest.test("prefix grouping respects scopes, complex selectors and Sass boundaries", () => {
   const input = `.spec-a { color: red; }\n$gap: 1px;\n.spec-b { color: blue; }\n.spec-c:hover { color: red; }\n.spec-d { color: green; }\n@media (width > 1px) { .item-a { color: red; } .item-b { color: blue; } }`;
   const output = sortScss(input);

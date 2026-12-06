@@ -56,9 +56,16 @@ transitions between declarations and nested rules divide sorting runs. Statement
 never move across these boundaries. Contents of at-rules are processed recursively;
 keyframe steps retain their order while properties inside each step are sorted.
 
-Sorting is strict within each run: overlapping selectors and shorthand/longhand
-properties are alphabetized even when this changes the cascade. Sass function
-evaluation order can also change. Duplicate declarations retain fallback order.
+Sibling rules that set one property to different values on one element at one
+specificity keep their relative order, so `&:hover` stays ahead of `&:active`
+and a base rule ahead of the modifier overriding it; the rest of the run sorts
+around them. A hoisted `@media` or `tokens.state(...)` block that would pass such
+a sibling stays where it is. Elements are compared without pseudo classes,
+attributes, `--modifier` suffixes or compounded classes, and an `@include` other
+than `tokens.state(...)` counts as setting every property. Conflicts across
+different parents or files, and shorthand/longhand pairs, aren't detected. Sass
+function evaluation order can also change. Duplicate declarations retain
+fallback order.
 
 Directory traversal skips `.git`, `node_modules`, and symlinks. Explicit symlink
 targets and non-SCSS file targets are rejected. All inputs are parsed before any
