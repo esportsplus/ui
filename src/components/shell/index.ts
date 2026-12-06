@@ -610,7 +610,7 @@ const shell = component(
             }
         }
 
-        function node(current: Node): Renderable<unknown> {
+        function node(current: Node, attributes: Attributes = {}): Renderable<unknown> {
             if (current.kind === 'group') {
                 let id = current.id;
 
@@ -618,10 +618,10 @@ const shell = component(
                     let layout = state.layout;
 
                     return { group: findGroup(layout.root, id) ?? current, layout };
-                });
+                }, attributes);
             }
 
-            return split(current);
+            return split(current, attributes);
         }
 
         // A sidebar makes room while it is open and has groups to show, outside a zoom.
@@ -675,7 +675,8 @@ const shell = component(
             );
         }
 
-        function split(current: Split) {
+        // 'attributes' are the parent split's, when this split is one of its panes.
+        function split(current: Split, attributes: Attributes) {
             let axis = current.direction === 'row' ? 'x' as const : 'y' as const,
                 box = reactive({ length: 0 }),
                 host: HTMLElement | null = null,
@@ -715,7 +716,7 @@ const shell = component(
             return html`
                 <div
                     class='shell-split shell-split--${current.direction}'
-                    style='--panes: ${current.children.length};'
+                    ${attributes}
                     ${{
                         onconnect: (element: HTMLElement) => {
                             host = element;
@@ -730,27 +731,25 @@ const shell = component(
                     }}
                 >
                     ${current.children.map((child, index) => html`
-                        <div
-                            class='shell-pane'
-                            ${{
-                                // Holding the main group a narrow layout shows alone.
-                                class: () => state.layout.main !== null && contains(child, state.layout.main) && 'shell-pane--current',
-                                style: () => {
-                                    let maximized = state.layout.maximized;
+                        ${node(child, {
+                            // Holding the main group a narrow layout shows alone.
+                            class: ['shell-pane', () => state.layout.main !== null && contains(child, state.layout.main) && 'shell-pane--current'],
+                            // The count is set on each pane rather than the split, so a split that is itself a pane
+                            // keeps its parent's.
+                            style: () => {
+                                let maximized = state.layout.maximized,
+                                    panes = `--panes: ${current.children.length};`;
 
-                                    if (maximized === null || !contains(current, maximized)) {
-                                        // Shrinkable, so the others give way to a pane held at its minimum width.
-                                        return `--flex: 0 1 ${(sizes()[index] ?? 0) * 100}%;`;
-                                    }
-
-                                    return contains(current.children[index], maximized)
-                                        ? `--flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px); --min-width: 0px;`
-                                        : `--flex: 0 0 ${COLLAPSED}px; --min-width: 0px;`;
+                                if (maximized === null || !contains(current, maximized)) {
+                                    // Shrinkable, so the others give way to a pane held at its minimum width.
+                                    return `${panes} --flex: 0 1 ${(sizes()[index] ?? 0) * 100}%;`;
                                 }
-                            }}
-                        >
-                            ${node(child)}
-                        </div>
+
+                                return contains(current.children[index], maximized)
+                                    ? `${panes} --flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px); --min-width: 0px;`
+                                    : `${panes} --flex: 0 0 ${COLLAPSED}px; --min-width: 0px;`;
+                            }
+                        })}
                         ${index < current.children.length - 1 && separator(axis, () => {
                             let from = sizes(),
                                 length = box.length,
@@ -841,8 +840,21 @@ const shell = component(
         // Rebuilt when a region appears or goes, the bottom dock opens or closes or the zoom changes; each region
         // rebuilds its own groups. A sidebar named in 'sidebars' shows even without groups, so it can always be opened.
         function tree(): Renderable<unknown> {
-            let trees = shown(state.layout);
+            let trees = shown(state.layout),
+                main = html`
+                    <div
+                        class='shell-main'
+                        ${{
+                            onconnect: (element: HTMLElement) => {
+                                regions.main = element;
+                            }
+                        }}
+                    >
+                        ${region('main')}
+                    </div>
+                `;
 
+            // Without the bottom dock, the main area stands in the frame itself.
             return html`
                 <div class='shell-frame'>
                     ${(['left', 'right'] as const).map((edge) => (trees[edge] || options[edge]) && html`
@@ -851,18 +863,9 @@ const shell = component(
                         ${options[edge]?.resizable && resizer(edges, edge)}
                         ${toggle(edges, edge, attributes[SHELL_TOGGLE])}
                     `)}
-                    <div class='shell-center'>
-                        <div
-                            class='shell-main'
-                            ${{
-                                onconnect: (element: HTMLElement) => {
-                                    regions.main = element;
-                                }
-                            }}
-                        >
-                            ${region('main')}
-                        </div>
-                        ${trees.bottom && html`
+                    ${trees.bottom ? html`
+                        <div class='shell-center'>
+                            ${main}
                             ${separator(
                                 'y',
                                 () => {
@@ -885,8 +888,8 @@ const shell = component(
                             >
                                 ${region('bottom')}
                             </div>
-                        `}
-                    </div>
+                        </div>
+                    ` : main}
                 </div>
                 ${targets()}
             `;

@@ -48,26 +48,29 @@
     &--narrow > &-frame {
         grid-template-columns: var(--left) 100% 0px;
 
-        > .shell-center {
+        > .shell-center,
+        > .shell-main {
             translate: calc(var(--right) * -1) 0;
+        }
 
-            > .shell-main {
-                .shell-handle,
-                .shell-pane {
-                    display: none;
-                }
+        > .shell-center > .shell-main,
+        > .shell-main {
+            .shell-handle,
+            .shell-pane {
+                display: none;
+            }
 
-                .shell-pane--current {
-                    display: flex;
-                    flex: 1 1 100%;
-                }
+            .shell-pane--current {
+                display: flex;
+                flex: 1 1 100%;
             }
         }
     }
 
     // A dragged sidebar sets the space beside the main area itself, which follows it without easing.
     &--sliding > &-frame,
-    &--sliding > &-frame > &-center {
+    &--sliding > &-frame > &-center,
+    &--sliding > &-frame > &-main {
         transition: none;
     }
 
@@ -115,11 +118,9 @@
     &-center {
         display: flex;
         flex-direction: column;
-        grid-column: 2;
         min-height: 0;
         min-width: 0;
         position: relative;
-        transition: translate var(--slide-duration) var(--slide-timing-function);
     }
 
     &-dock {
@@ -245,6 +246,13 @@
         overflow: clip;
         position: relative;
         transition: grid-template-columns var(--slide-duration) var(--slide-timing-function);
+
+        // The column between the sidebars: the center, or the main area alone without the bottom dock.
+        > .shell-center,
+        > .shell-main {
+            grid-column: 2;
+            transition: translate var(--slide-duration) var(--slide-timing-function);
+        }
     }
 
     // A section: the normalize wraps sections' flex lines, which would stop the body stretching across the group.

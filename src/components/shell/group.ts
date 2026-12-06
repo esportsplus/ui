@@ -273,7 +273,8 @@ const launcher = (context: Context, group?: string) => {
 
 // One group: its tabs, the add menu and group actions, then the active surface, with a drop zone on each half while a
 // tab is dragged. A static group shows its surface alone, without a header; in a sidebar it takes no drops at all.
-const group = (context: Context, live: Live) => {
+// 'attributes' are a split's, when the group is one of its panes.
+const group = (context: Context, live: Live, attributes: Attributes = {}) => {
     // Tabs and placement render once from this snapshot: a change to either is structural and rebuilds the tree,
     // whereas reading the live layout would rebuild every tab when a press focuses the group, mid-press.
     let { group } = live(),
@@ -310,6 +311,7 @@ const group = (context: Context, live: Live) => {
         <section
             class='shell-group'
             data-group='${group.id}'
+            ${attributes}
             ${{
                 class: [
                     () => context.state.layout.active === group.id && '--active',
