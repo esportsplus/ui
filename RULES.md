@@ -203,11 +203,24 @@ result must behave identically, and the gate (`tsc --noEmit`, build) must stay c
   `:has()`, `:is()`/`:where()`, `inset`, logical properties (`padding-inline`, `margin-block`), `gap` instead of margin
   hacks, `light-dark()`, `@container`, `@layer`, `@property`, `@starting-style` with
   `transition-behavior: allow-discrete`, `popover`, `aspect-ratio`, `clamp()`/`min()`/`max()`, `color-mix()`,
-  `text-wrap: balance`, `dvh` units, anchor positioning (`anchor-name`, `position-anchor`, `anchor()`,
-  `position-area`). Features above the floor are only allowed as progressive enhancement where the
+  `text-wrap: balance`, `dvh` units. Features above the floor are only allowed as progressive enhancement where the
   fallback is still correct, never to gate layout or visibility. Check caniuse against the floor before using anything
   not listed. Replace JS that only exists because CSS once couldn't: hover/focus/open state, entry/exit transitions,
   measuring for simple layout, resize listeners for things `@container` handles.
+- Don't use CSS anchor positioning (`anchor-name`, `position-anchor`, `anchor()`, `anchor-size()`, `position-area`,
+  `position-try`). Floating surfaces and the highlight are placed by script (`shared/placement.ts`,
+  `shared/follow.ts`). The floor supports anchors, but a full refactor to them was measured in Chromium and dropped
+  for its layout cost, which no structural change removed:
+  - A box in the page positioned with `anchor()`/`anchor-size()` under flex or grid ancestors makes every layout of
+    the page lay those ancestors out again: about 1.8ms per box per layout in the docs shell. Anchoring the highlight
+    layers took a forced layout after one padding change from 0.1–0.4ms to 4–31ms (editor page 30.7ms).
+  - An open popover anchored to the trigger it sits in costs 2–6ms per layout while open (0.1ms placed by script),
+    and a click tooltip took 44–65ms to its first frame instead of 22–30ms. A unique anchor name per tooltip didn't
+    help; moving the content out of the trigger, beside it or under `<body>`, doubled the cost.
+  - Only menus, selects, the code editor's cards and the markdown toolbar (top-layer popovers beside their trigger)
+    stayed at script cost, and splitting placement across two systems for them wasn't worth it.
+  - Re-measure before reconsidering: a padding change on one element, then `document.body.offsetHeight`, with a
+    surface open and closed, against the script version.
 - Reduce lines of code wherever it keeps behavior and readability: collapse selectors into `&-`/`&--` nesting, replace
   hand-written rules with `css-utilities` placeholders, fold symmetric variants into `@each`, turn repeated
   `calc()`s into one variable, use shorthands only when every value is being set on purpose.
