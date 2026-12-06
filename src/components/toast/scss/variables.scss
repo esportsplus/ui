@@ -29,7 +29,7 @@ $close-button-size: var(--size-500);
         --background-default: var(--surface-background-default);
         --background-hover: var(--surface-background-hover);
         --border-radius: 999px;
-        --box-shadow-default: 0 0 0 var(--border-width-400) var(--surface-border-hover);
+        --box-shadow-default: 0 0 0 var(--border-width-400) var(--surface-border-pressed);
         --offset: calc((#{$close-button-size} / 2) * -1);
         --padding-horizontal: 0px;
         --padding-vertical: 0px;
