@@ -9,7 +9,6 @@
 // buttons are transparent; a tactile one rises off its parent with the surface's shadow.
 .button {
     @extend %background-state, %border-state, %box-shadow-state, %color-state;
-
     --surface-step: 1;
 
 
@@ -43,6 +42,7 @@
         --box-shadow-default:
             0 0 0 var(--border-width-400) var(--border-color-default),
             inset 0 calc(var(--border-width-400) * -1) 0 var(--border-color-default);
+        --font-size: var(--font-size-300);
         --line-height: 1;
         --padding-horizontal: var(--size-200);
         --padding-vertical: var(--size-200);
