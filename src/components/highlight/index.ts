@@ -1,5 +1,5 @@
 import { reactive } from '@esportsplus/reactivity';
-import { component, html, on, type Attributes } from '@esportsplus/template';
+import { component, html, type Attributes } from '@esportsplus/template';
 import { ms } from '~/shared/animation';
 import { observer, type Observer } from '~/shared/resize';
 import './scss/index.scss';
@@ -27,13 +27,6 @@ type A = Attributes & {
     onwindowblur?: never;
     // Selector for nested items to track; by default the highlight tracks its parent's direct children.
     target?: string;
-};
-
-// Styles a move would otherwise read again each time: every item's corners, and each layer's glide tokens.
-type Cache = {
-    epoch: number;
-    radii: WeakMap<Element, string>;
-    tokens: Partial<Record<Name, Tokens>>;
 };
 
 type Glide = {
@@ -74,17 +67,8 @@ type Timing = {
     tail: number;
 };
 
-type Tokens = Timing & {
-    // The easing for a glide onto the first or last item.
-    edge: string;
-};
-
 // Whether a parent lays its children out from its start, read once per parent: alignment is set up, not toggled.
 const ANCHORED = new WeakMap<Element, boolean>();
-
-// How long a resizing container keeps its cache: shell drags and scale animations resize it every frame, and re-reading
-// styles each time would bring the per-move reads back.
-const EXPIRY = 150;
 
 // Every highlight's layers, so one nested in another's container doesn't wake it with its own motion or class flips.
 const LAYERS = new WeakSet<Element>();
@@ -98,12 +82,9 @@ const pending = new Set<() => VoidFunction | undefined>();
 
 // Something besides input is queued: connecting, a mutation, a resize or a motion followed frame by frame.
 let eager = false,
-    // Bumped whenever the root's theme, classes or motion preference change, any of which can restyle every highlight.
-    epoch = 0,
     frame = 0,
     // The post-paint measure for a queue only input filled.
-    settle: ReturnType<typeof setTimeout> | 0 = 0,
-    watching = false;
+    settle: ReturnType<typeof setTimeout> | 0 = 0;
 
 
 // Laid out from the start, a change past an item can't shift it; centered, end-aligned or reversed, it can.
@@ -173,10 +154,6 @@ function boundary(parent: Element, self: Element[], item: Element, target?: stri
     }
 
     return item === first || item === last;
-}
-
-function cache(): Cache {
-    return { epoch, radii: new WeakMap(), tokens: {} };
 }
 
 // Inside a collapsed group, like a closed tree folder, an item keeps a box but can't be seen.
@@ -359,25 +336,6 @@ function sibling(parent: Element, self: Element[], node: EventTarget | null, tar
     return element;
 }
 
-// One watcher for every highlight: a theme switch or a class on the root can change any corner radius or glide token,
-// and the reduced-motion preference zeroes the glides. No template binding reaches the root's attributes or a media
-// query's changes from a component.
-function watch() {
-    if (watching) {
-        return;
-    }
-
-    watching = true;
-
-    new MutationObserver(() => {
-        epoch++;
-    }).observe(document.documentElement, { attributeFilter: ['class', 'data-theme', 'style'], attributes: true });
-
-    on(matchMedia('(prefers-reduced-motion: reduce)'), 'change', () => {
-        epoch++;
-    });
-}
-
 
 // Two layers: one rests on the '--active' item in '--background-active', the other follows hover and keyboard focus
 // in '--background-hover' ('--background-pressed' while its item is held), so the pointer never takes the selection's place.
@@ -390,9 +348,7 @@ function watch() {
 // '--glide-tail', so a longer tail stretches the layer toward the new item before it gathers there.
 export default component<A>(
     ({ border, fill = true, hover = true, target, ...attributes }) => {
-        let cached = cache(),
-            expiry: ReturnType<typeof setTimeout> | 0 = 0,
-            focused: Element | null = null,
+        let focused: Element | null = null,
             following = false,
             // Just observed after a mutation added them; their first size report is the insertion, already weighed.
             fresh = new WeakSet<Element>(),
@@ -405,15 +361,6 @@ export default component<A>(
             parent: HTMLElement | null = null,
             resize: Observer | undefined,
             self: Element[] = [];
-
-        // The cache, emptied if the root changed since it filled.
-        function current() {
-            if (cached.epoch !== epoch) {
-                cached = cache();
-            }
-
-            return cached;
-        }
 
         // Over an item, the pointer layer follows it. Off one but still within the group, it keeps the last item across a
         // gap between two, and lets it go once the pointer is past the items' ends.
@@ -435,15 +382,6 @@ export default component<A>(
 
             hovered = item;
             schedule(true);
-        }
-
-        // A resized container may have crossed a breakpoint or switched variant, so its cache expires, but at most once
-        // per 'EXPIRY' while the resizing goes on.
-        function expire() {
-            expiry ||= setTimeout(() => {
-                cached = cache();
-                expiry = 0;
-            }, EXPIRY);
         }
 
         // Animations and transitions near the items, a folder opening or a dialog scaling in, can move them without
@@ -504,12 +442,13 @@ export default component<A>(
                 let node = nodes[name];
 
                 if (node) {
-                    let glide = tokens(name, node);
+                    let style = getComputedStyle(node),
+                        easing = boundary(parent, self, item, target) ? '--glide-timing-function-edge' : '--glide-timing-function';
 
                     timing = {
-                        easing: boundary(parent, self, item, target) ? glide.edge : glide.easing,
-                        lead: glide.lead,
-                        tail: glide.tail
+                        easing: style.getPropertyValue(easing).trim() || 'ease',
+                        lead: ms(style.getPropertyValue('--glide')),
+                        tail: ms(style.getPropertyValue('--glide-tail'))
                     };
                 }
             }
@@ -520,7 +459,7 @@ export default component<A>(
                 layer: {
                     height,
                     pressed: name === 'pointer' && item.matches(':active'),
-                    radius: radius(item),
+                    radius: getComputedStyle(item).borderRadius,
                     variant,
                     visible: true,
                     width,
@@ -589,17 +528,6 @@ export default component<A>(
             if (layers.pointer.pressed || (parent.contains(e.target as Node | null) && (!(e instanceof KeyboardEvent) || e.key === ' '))) {
                 schedule(true);
             }
-        }
-
-        function radius(item: Element) {
-            let radii = current().radii,
-                value = radii.get(item);
-
-            if (value === undefined) {
-                radii.set(item, value = getComputedStyle(item).borderRadius);
-            }
-
-            return value;
         }
 
         function relevant(record: MutationRecord, items: Element[]) {
@@ -693,25 +621,6 @@ export default component<A>(
                     from: offset
                 });
             }
-        }
-
-        // Read once the layer has been placed, so its variant class, and with it the active layer's durations, applies.
-        function tokens(name: Name, node: HTMLElement) {
-            let memo = current().tokens,
-                value = memo[name];
-
-            if (!value) {
-                let style = getComputedStyle(node);
-
-                value = memo[name] = {
-                    easing: style.getPropertyValue('--glide-timing-function').trim() || 'ease',
-                    edge: style.getPropertyValue('--glide-timing-function-edge').trim() || 'ease',
-                    lead: ms(style.getPropertyValue('--glide')),
-                    tail: ms(style.getPropertyValue('--glide-tail'))
-                };
-            }
-
-            return value;
         }
 
         // What a change has to reach to matter: the items the layers rest on or are headed for, and the active one.
@@ -814,7 +723,6 @@ export default component<A>(
                         }
 
                         parent = container;
-                        watch();
 
                         mutations = new MutationObserver((records) => {
                             let changed = false,
@@ -826,17 +734,6 @@ export default component<A>(
                                 // Layers' class flips are mutations too; reacting to our own would loop.
                                 if (LAYERS.has(record.target as Element)) {
                                     continue;
-                                }
-
-                                // A class on the container, a variant switch, can restyle every item and both layers;
-                                // one on an item, its selection say, only that item's corners.
-                                if (record.type === 'attributes') {
-                                    if (record.target === container) {
-                                        cached = cache();
-                                    }
-                                    else {
-                                        cached.radii.delete(record.target as Element);
-                                    }
                                 }
 
                                 // Only items and the container's children, as on connect; anything deeper that moves
@@ -872,10 +769,6 @@ export default component<A>(
                         // resting highlight don't.
                         resize = observer((entries) => {
                             let items: Element[] | undefined;
-
-                            if (entries.some((entry) => entry.target === container)) {
-                                expire();
-                            }
 
                             for (let i = 0, n = entries.length; i < n; i++) {
                                 let node = entries[i].target,
@@ -919,10 +812,7 @@ export default component<A>(
                         resize?.disconnect();
                         resize = undefined;
 
-                        clearTimeout(expiry);
-                        cached = cache();
                         dequeue(update);
-                        expiry = 0;
                         following = false;
                         motions.clear();
 
