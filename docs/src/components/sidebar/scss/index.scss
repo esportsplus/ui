@@ -28,8 +28,10 @@
         color: var(--color-text-500);
         display: flex;
         flex-shrink: 0;
-        font-size: var(--font-size-500);
+        font-size: var(--font-size-400);
         font-weight: var(--font-weight-500);
+        // Sets the header row's height, which '.sidebar-toggle' centres on.
+        line-height: 1.5;
         white-space: nowrap;
 
         &-ui {
@@ -62,7 +64,7 @@
         display: flex;
         flex-shrink: 0;
         gap: var(--size-200);
-        padding: var(--size-400) var(--size-300) 0 46px;
+        padding: calc(var(--size-400) + 1px) var(--size-300) 0 46px;
     }
 
     &-scrollport {
@@ -81,16 +83,17 @@
         --gap-vertical: var(--size-400);
     }
 
-    // The layout's toggle, rendered outside '.sidebar', centred on the header row rather than the layout's corner.
+    // The layout's toggle, rendered outside '.sidebar', centred on the header row rather than the layout's corner. The
+    // row is the brand's line box: its font size at its line height, below the header's top padding.
     @at-root .shell &-toggle {
-        --top: calc(var(--size-400) + (var(--size-500) - var(--size)) / 2);
+        --top: calc(var(--size-400) + (var(--font-size-500) * 1.5 - var(--size)) / 2);
     }
 
     &-version {
         @extend %border-surface, %color-text;
         --border-radius: var(--border-radius-300);
         --font-size: var(--font-size-200);
-        --font-weight: var(--font-weight-500);
+        --font-weight: var(--font-weight-600);
         border: 1px solid var(--border-color);
         flex-shrink: 0;
         padding: var(--size-50) calc(var(--size-300) / 2);
