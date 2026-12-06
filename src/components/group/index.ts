@@ -61,7 +61,9 @@ export default component(
                 ${this?.attributes}
                 ${attributes}
                 ${{
-                    // Measured only when an item floats, so a plain group never observes anything.
+                    // Measured only when an item floats, so a plain group never observes anything. The observer's
+                    // first delivery measures it, after layout and before the first paint, so connecting reads no
+                    // layout the page has yet to lay out.
                     onconnect: (el: HTMLElement) => {
                         let items = el.querySelectorAll(`:scope > .${OVERLAY}`);
 
@@ -73,7 +75,6 @@ export default component(
 
                         element = el;
                         overlay.enabled = true;
-                        measure();
                         resize.observe(el);
 
                         for (let i = 0, n = items.length; i < n; i++) {
