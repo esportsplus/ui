@@ -1,19 +1,12 @@
 @use '/tokens';
 @use 'css-utilities/disabled';
-@use 'sass:list';
-@use 'sass:math';
 @use 'variables';
 
 
-// '$count' evenly spaced marks across the box, the first and last on its edges.
+// '$count' evenly spaced marks across the box, the first and last on its edges: one mark per period, a period being
+// the box less one mark's width, split '$count' ways, so the last lands flush with the right edge.
 @function ticks($count, $color, $height) {
-    $layers: ();
-
-    @for $i from 0 through $count {
-        $layers: list.append($layers, linear-gradient($color, $color) math.percentage(math.div($i, $count)) 50% / var(--tick-width) $height no-repeat, comma);
-    }
-
-    @return $layers;
+    @return repeating-linear-gradient(to right, $color 0 var(--tick-width), transparent 0 calc((100% - var(--tick-width)) / $count)) 0 50% / 100% $height no-repeat;
 }
 
 @mixin thumb {
@@ -364,12 +357,6 @@
             position: relative;
 
 
-            &--ticks-all::before {
-                background:
-                    ticks(10, var(--tick-major-color), var(--tick-major-height)),
-                    ticks(50, var(--tick-minor-color), var(--tick-minor-height));
-            }
-
             // Spans the thumb's travel, so each mark sits where the thumb's centre lands on that value.
             &--ticks::before {
                 background: ticks(10, var(--tick-major-color), var(--tick-major-height));
@@ -378,6 +365,13 @@
                 pointer-events: none;
                 position: absolute;
                 width: calc(var(--travel) + var(--tick-width));
+            }
+
+            // After '--ticks', which it's always paired with and matches with the same specificity.
+            &--ticks-all::before {
+                background:
+                    ticks(10, var(--tick-major-color), var(--tick-major-height)),
+                    ticks(50, var(--tick-minor-color), var(--tick-minor-height));
             }
 
 
