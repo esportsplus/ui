@@ -176,23 +176,32 @@ const map = (scss: string | undefined, name: string): Node | null => {
     return out;
 };
 
-// Each color variable as a mode computes it, read through a probe pinned to that mode, so it shows exactly what the
-// stylesheet ships. A token reads back as its unresolved 'light-dark()', so each resolves through the probe's own color.
+// Each color variable as a mode computes it, read through probes inside a host pinned to that mode, so it shows exactly
+// what the stylesheet ships. A token reads back as its unresolved 'light-dark()', so each resolves through its probe's
+// own color. Every probe is written before the host attaches, so all reads share one style pass.
 const themeColors = (mode: string, names: string[]) => {
-    let out: Record<string, string> = {},
-        probe = document.createElement('div');
+    let host = document.createElement('div'),
+        n = names.length,
+        out: Record<string, string> = {},
+        styles: CSSStyleDeclaration[] = new Array(n);
 
-    probe.dataset.theme = mode;
-    document.body.append(probe);
+    host.dataset.theme = mode;
 
-    let style = getComputedStyle(probe);
+    for (let i = 0; i < n; i++) {
+        let probe = document.createElement('div');
 
-    for (let i = 0, n = names.length; i < n; i++) {
         probe.style.color = `var(${names[i]})`;
-        out[names[i]] = style.color;
+        host.append(probe);
+        styles[i] = getComputedStyle(probe);
     }
 
-    probe.remove();
+    document.body.append(host);
+
+    for (let i = 0; i < n; i++) {
+        out[names[i]] = styles[i].color;
+    }
+
+    host.remove();
 
     return out;
 };
