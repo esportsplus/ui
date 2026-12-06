@@ -39,13 +39,6 @@
             max-width: 100%;
             text-transform: none;
 
-
-            &.select {
-                background: transparent;
-                border: var(--border-width-400) solid var(--border-color);
-                border-radius: var(--border-radius-400);
-            }
-
             // The select exposes no trigger width, so its trigger is capped directly.
             .select-menu-trigger {
                 max-width: 100%;

@@ -74,13 +74,13 @@ function example(variant: Variant, index: number, id: string) {
         preview({ anchors: options.map((option) => option.id), id, selection, state }, [
             preview.header({ index: index + 1, title: variant.title }, [
                 options.length > 1 && select({
-                    class: 'preview-header-select --surface',
+                    class: 'preview-header-select select--border --surface',
                     label: `${variant.title} variant`,
                     options: options.map((option) => ({ label: option.label, value: option.id })),
                     state: selection
                 }),
                 styles.length > 1 && select({
-                    class: 'preview-header-select --surface',
+                    class: 'preview-header-select select--border --surface',
                     label: `${variant.title} style`,
                     options: styles.map((style, position) => ({ label: style.label, value: String(position) })),
                     state: styling

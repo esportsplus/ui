@@ -27,7 +27,8 @@
         &-select.select {
             @extend %border-surface, %box-shadow-surface;
             --font-size: var(--font-size-300);
-            --height: 28px;
+            // 28px inside its 'select--border' edge.
+            --height: calc(28px + var(--border-width-400) * 2);
             --width: auto;
 
 
