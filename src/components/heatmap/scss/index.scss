@@ -21,18 +21,9 @@
         border-radius: var(--border-radius);
         flex-shrink: 0;
         height: var(--cell-size);
-        opacity: var(--opacity);
+        opacity: 0;
         outline: none;
-        scale: var(--scale);
-        transition:
-            opacity var(--transition-duration) var(--transition-timing-function) calc(var(--column) * var(--stagger)),
-            scale var(--transition-duration) var(--transition-timing-function) calc(var(--column) * var(--stagger));
         width: var(--cell-size);
-
-        @media (prefers-reduced-motion: reduce) {
-            scale: 1;
-            transition: none;
-        }
 
 
         &--empty {
@@ -76,6 +67,24 @@
         display: flex;
         flex-direction: column;
         gap: calc(var(--pitch) - var(--cell-size));
+    }
+
+    // Chromium restyles every running animation on the main thread whenever any of them starts or ends, so a
+    // delay per column would restyle the whole grid on every frame of the sweep. Instead every cell starts at
+    // once on a timeline 100 entrances long that eases over its middle 1%: a negative delay skips less of the
+    // hold before it the later the column, and a fractional iteration count stops every cell together once
+    // the last column has settled. tan(atan2()) is the stagger over the duration as a plain number.
+    &-grid--shown &-cell {
+        animation-delay: calc(var(--column) * var(--stagger) - var(--entrance-duration) * 49.5);
+        animation-duration: calc(var(--entrance-duration) * 100);
+        animation-iteration-count: calc(0.495 + (1 + (var(--columns) - 1 - var(--column)) * tan(atan2(var(--stagger), var(--entrance-duration)))) / 100);
+        animation-name: heatmap-cell-entrance;
+        animation-timing-function: var(--entrance-timing-function);
+        opacity: 1;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation-name: none;
+        }
     }
 
     &-legend {
@@ -128,5 +137,22 @@
     // Tabular figures, so the tooltip holds its width as the counts change cell to cell.
     .tooltip-shared {
         font-variant-numeric: tabular-nums;
+    }
+}
+
+
+// Settles from 0.6, not 0: a square growing from nothing reads as a pop, one settling from slightly small reads as
+// arriving. A literal rather than a variable, which every cell would resolve again on each restyle of the entrance.
+@keyframes heatmap-cell-entrance {
+    0%,
+    49.5% {
+        opacity: 0;
+        scale: 0.6;
+    }
+
+    50.5%,
+    100% {
+        opacity: 1;
+        scale: 1;
     }
 }

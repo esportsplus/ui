@@ -166,6 +166,7 @@ function template(this: { attributes?: Partial<A> } | void, { data, describe = s
                         aria-readonly='true'
                         class='heatmap-grid'
                         role='grid'
+                        style='--columns: ${weeks}'
                         ${onceVisible(() => view.shown = true, { threshold: 0.4 })}
                         ${{
                             'aria-label': label ?? `Activity over the last ${weeks} weeks`,
@@ -210,7 +211,7 @@ function template(this: { attributes?: Partial<A> } | void, { data, describe = s
                                     let i = week * 7 + day;
 
                                     if (i >= data.length) {
-                                        return html`<div class='heatmap-cell heatmap-cell--empty' role='presentation'></div>`;
+                                        return html`<div class='heatmap-cell heatmap-cell--empty' role='presentation' style='--column: ${week}'></div>`;
                                     }
 
                                     return html`

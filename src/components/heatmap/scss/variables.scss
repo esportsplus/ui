@@ -1,4 +1,6 @@
 .heatmap {
+    --entrance-duration: 0.16s;
+    --entrance-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --font-weight: var(--font-weight-500);
     --months-height: var(--size-400);
     --outline-color: var(--color-primary-500);
@@ -6,8 +8,6 @@
     --pitch: var(--size-300);
     // Per column, so the whole year sweeps in under half a second and reads as one gesture.
     --stagger: 8ms;
-    --transition-duration: 0.3s;
-    --transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 
 
     &--blue,
@@ -31,23 +31,14 @@
     }
 
 
-    // Settles from 0.6, not 0: a square growing from nothing reads as a pop, one settling from slightly small
-    // reads as arriving.
     &-cell {
         --border-radius: var(--border-radius-100);
-        --opacity: 0;
         --outline-offset: 1px;
         --outline-width: 2px;
-        --scale: 0.6;
     }
 
     &-days {
         --spacer: calc(var(--cell-size) / 2);
-    }
-
-    &-grid--shown &-cell {
-        --opacity: 1;
-        --scale: 1;
     }
 
     &-legend {
