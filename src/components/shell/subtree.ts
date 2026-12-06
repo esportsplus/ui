@@ -1,63 +1,38 @@
-import { effect, onCleanup, root, untrack } from '@esportsplus/reactivity';
-import { html, render, type Renderable } from '@esportsplus/template';
+import { owner, root } from '@esportsplus/reactivity';
+import type { Renderable } from '@esportsplus/template';
 
 
 const UNSET = Symbol();
 
 
-// A host whose content renders again only when 'key' returns something new, so bindings inside it that read other
-// values update in place instead of rebuilding it and everything mounted within.
-const subtree = (key: () => unknown, content: () => Renderable<unknown>, attributes?: Record<string, unknown>) => {
-    let disposed = false,
+// Content in place, with no element of its own, that renders again only when 'key' returns something new, so bindings
+// inside it that read other values update in place instead of rebuilding it and everything mounted within. The slot
+// reruns with every change 'key' reads; handing back the content already shown leaves the DOM alone.
+const subtree = (key: () => unknown, content: () => Renderable<unknown>) => {
+    let last: unknown = UNSET,
+        // What builds the subtree owns each content root, which goes with it, and keeps the slots inside the content
+        // nested under the slots around it. The slot's own run must not: its next run, for an unchanged key, would
+        // dispose the bindings of content it keeps in place.
+        parent = owner(),
         release: VoidFunction | undefined,
-        stop: VoidFunction | undefined;
+        shown: Renderable<unknown>;
 
-    function dispose() {
-        if (disposed) {
-            return;
+    return () => {
+        let next = key();
+
+        if (last !== UNSET && Object.is(next, last)) {
+            return shown;
         }
 
-        disposed = true;
+        last = next;
         release?.();
-        stop?.();
-    }
 
-    onCleanup(dispose);
+        return shown = root((dispose) => {
+            release = dispose;
 
-    return html`
-        <div
-            class='shell-subtree'
-            ${attributes}
-            ${{
-                onconnect: (host: HTMLElement) => {
-                    if (disposed || stop) {
-                        return;
-                    }
-
-                    let last: unknown = UNSET;
-
-                    stop = root((dispose) => {
-                        effect(() => {
-                            let next = key();
-
-                            if (release && Object.is(next, last)) {
-                                return;
-                            }
-
-                            last = next;
-                            release?.();
-                            // A root of its own, so the content isn't owned by this effect: a re-run for an
-                            // unchanged key would otherwise dispose the bindings of content it keeps in place.
-                            release = untrack(() => root(() => render(host, content)));
-                        });
-
-                        return dispose;
-                    });
-                },
-                ondisconnect: dispose
-            }}
-        ></div>
-    `;
+            return content();
+        }, parent);
+    };
 };
 
 

@@ -27,6 +27,8 @@ type Context = {
     addable: [string, Kind][];
     // Whether the add menu is open from the group's add button.
     adding: (group: string) => boolean;
+    // Binds the group's body, which the active surface's long-lived host moves into while it shows.
+    body: (group: string) => Attributes;
     catalog: Catalog;
     // Opens the add menu under the pressed button, adding to the group.
     choose: (e: MouseEvent, group: string) => void;
@@ -49,8 +51,6 @@ type Context = {
     picked: (group: string) => boolean;
     // Each tab strip's scrollbar.
     scrollbar: ScrollbarOptions;
-    // The slot a surface's long-lived host moves into while it shows.
-    slot: (surface: string) => Renderable<unknown>;
     // How a group's tab strip sorts, shared by every strip so tabs move between them; 'strip' is the group's tabs.
     sorting: (strip: ReactiveArray<Surface>, group: string) => SortableOptions<Surface>;
     state: ReturnType<typeof state>;
@@ -421,18 +421,10 @@ const group = (context: Context, live: Live) => {
                     ${icon({ 'aria-hidden': 'true' }, close)}
                 </button>
             </div>`}
-            <div class='shell-body'>
+            <div class='shell-body' ${context.body(group.id)}>
                 ${subtree(
-                    () => live().group.active ?? '',
-                    () => {
-                        let { active, surfaces } = live().group;
-
-                        if (surfaces.length === 0) {
-                            return launcher(context, group.id);
-                        }
-
-                        return active === null ? '' : context.slot(active);
-                    }
+                    () => live().group.surfaces.length === 0,
+                    () => live().group.surfaces.length === 0 && launcher(context, group.id)
                 )}
                 ${() => {
                     let { group: current, layout } = live();
