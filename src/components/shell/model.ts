@@ -24,22 +24,31 @@ type Layout = {
     active: string | null;
     bottom: Dock & { maximized: boolean; size: number };
     left: Dock;
-    // The main group a narrow layout shows alone: the focused one, or the last focused while a dock holds focus.
+    // The focused main group, or the last focused while a dock holds focus.
     main: string | null;
     maximized: string | null;
+    // Which of the two trees 'root' shows: mobile's once it has one of its own, otherwise desktop's.
+    mode: Mode;
     right: Dock;
     root: Node | null;
     // Each zoom narrows the view to a set of groups, the last one showing; leaving a zoom returns to the one before.
     zoom: Zoom[];
 };
 
+// A narrow layout is mobile. Mobile shows the desktop tree until it is rearranged there, which gives it a tree of its own
+// from then on; picking a tab is no rearrangement.
+type Mode = 'desktop' | 'mobile';
+
 type Node = Group | Split;
 
 type Options = {
     // Asked before a close takes surfaces away, with those surfaces: false, or a promise of false, keeps them.
     closing?: (surfaces: Surface[]) => boolean | Promise<boolean>;
+    // The mobile tree, unless a saved one reads back; without either, mobile shows the desktop tree.
+    mobile?: Node | null;
     // Which docks start open; each does unless set false.
     open?: Partial<Record<Placement, boolean>>;
+    // The desktop tree.
     root?: Node | null;
     // Which areas trade surfaces with which; moves within an area are always allowed.
     sharing?: Sharing;
@@ -49,8 +58,8 @@ type Options = {
 
 type Placement = 'bottom' | 'left' | 'right';
 
-// What the store keeps: the tree of groups, splits and surfaces.
-type Saved = { root: Node | null };
+// What the store keeps: the desktop tree of groups, splits and surfaces, and the mobile one once it has its own.
+type Saved = { mobile?: Node | null; root: Node | null };
 
 // The areas each area trades surfaces with, 'all' by default: the main area (bottom dock included) with every other
 // area or none; each sidebar with every other area, only the other sidebar, or none. A move between two areas needs
@@ -306,6 +315,10 @@ function normalizeSizes(sizes: readonly number[], count: number) {
     return values.map((value) => minimum + remainder * (total === 0 ? 1 / count : value / total));
 }
 
+function rearranged(a: Node | null, b: Node | null) {
+    return JSON.stringify(shape(a)) !== JSON.stringify(shape(b));
+}
+
 // A sidebar's last group is emptied rather than removed, so the sidebar shows its empty state instead of going.
 function release(root: Node | null, group: Group) {
     return lastInSidebar(root, group) ? emptyGroup(root, group.id) : removeLeaf(root, group.id);
@@ -330,6 +343,20 @@ function removeLeaf(node: Node | null, id: string): Node | null {
     });
 }
 
+// What rearranging a tree changes: its groups, their tabs and placement, and its splits with their sizes; not which tab
+// each group shows.
+function shape(node: Node | null): unknown {
+    if (node === null) {
+        return null;
+    }
+
+    if (node.kind === 'group') {
+        return [node.id, node.placement ?? '', node.surfaces.map((surface) => surface.id)];
+    }
+
+    return [node.id, node.direction, node.sizes, node.children.map(shape)];
+}
+
 // A sidebar given a single static surface, which takes nothing else.
 function stationary(root: Node | null, placement: Placement) {
     let groups = allGroups(root).filter((group) => docked(group, placement));
@@ -352,6 +379,12 @@ function take(root: Node | null, source: Group, id: string) {
         active: group.active === id ? surfaces[Math.min(index, surfaces.length - 1)].id : group.active,
         surfaces
     }));
+}
+
+function tree(value: unknown): value is Node {
+    let kind = (value as Partial<Node> | null | undefined)?.kind;
+
+    return kind === 'group' || kind === 'split';
 }
 
 function updateGroup(node: Node | null, id: string, update: (group: Group) => Group): Node | null {
@@ -397,32 +430,38 @@ function zoomed(previous: Layout, next: Layout) {
 
 // The layout's one source of truth: an immutable tree in a signal, replaced whole by each operation. Structural
 // operations restore a maximized group first, as moving panes around under it would leave it covering the wrong one.
-const state = ({ closing, open = {}, root = null, sharing = {}, store }: Options = {}) => {
+const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, store }: Options = {}) => {
     let counter = 1,
         touched = false,
+        // Each mode's tree, mobile's null while it shows desktop's.
+        trees: Record<Mode, Node | null> = { desktop: normalize(root), mobile: normalize(mobile) },
         layout = signal<Layout>(normalizeLayout({
             active: null,
             bottom: { maximized: false, open: open.bottom ?? true, size: BOTTOM_SIZE },
             left: { open: open.left ?? true, size: null },
             main: null,
             maximized: null,
+            mode: 'desktop',
             right: { open: open.right ?? true, size: null },
-            root,
+            root: trees.desktop,
             zoom: []
         }));
 
-    advance(read(layout).root);
+    advance(trees.desktop);
+    advance(trees.mobile);
 
     store?.get(KEY).then(
         (value) => {
-            let saved = (value as Partial<Saved> | null | undefined)?.root;
+            let saved = value as Partial<Saved> | null | undefined;
 
-            if (touched || !saved || (saved.kind !== 'group' && saved.kind !== 'split')) {
+            if (touched || !tree(saved?.root)) {
                 return;
             }
 
-            advance(saved);
-            write(layout, normalizeLayout({ ...read(layout), root: saved }));
+            trees = { desktop: normalize(saved.root), mobile: tree(saved.mobile) ? normalize(saved.mobile) : trees.mobile };
+            advance(trees.desktop);
+            advance(trees.mobile);
+            write(layout, normalizeLayout({ ...read(layout), root: shows(read(layout).mode) }));
         },
         () => {}
     );
@@ -481,6 +520,10 @@ const state = ({ closing, open = {}, root = null, sharing = {}, store }: Options
         return a === b || (allows(a, b) && allows(b, a));
     }
 
+    function shows(mode: Mode) {
+        return mode === 'mobile' ? trees.mobile ?? trees.desktop : trees.desktop;
+    }
+
     // A tree changed before the store reads back keeps its change rather than the saved one.
     function structural(change: (current: Layout) => Layout) {
         touched = true;
@@ -511,8 +554,16 @@ const state = ({ closing, open = {}, root = null, sharing = {}, store }: Options
             next = { ...next, zoom: zoomed(previous, next) };
         }
 
+        // Mobile takes a tree of its own on its first rearrangement; until then its tab picks are desktop's.
+        if (next.mode === 'mobile' && (trees.mobile !== null || rearranged(trees.desktop, next.root))) {
+            trees.mobile = next.root;
+        }
+        else {
+            trees.desktop = next.root;
+        }
+
         write(layout, next);
-        void store?.set(KEY, { root: next.root });
+        void store?.set(KEY, { mobile: trees.mobile, root: trees.desktop });
     }
 
     function visible(group: Group, current: Layout): Layout {
@@ -679,10 +730,12 @@ const state = ({ closing, open = {}, root = null, sharing = {}, store }: Options
             return read(layout);
         },
 
-        // Takes a whole tree in place of the current one, as a restored session does.
+        // Takes a whole tree in place of the current one, as a restored session does: it becomes desktop's, and mobile
+        // shows it too until rearranged there.
         load(root: Node | null) {
             advance(root);
-            structural((current) => ({ ...current, root }));
+            trees = { desktop: normalize(root), mobile: null };
+            structural((current) => ({ ...current, root: trees.desktop }));
         },
 
         // The bottom dock fills the main area; a main group fills its splits while its siblings collapse to a strip.
@@ -706,6 +759,25 @@ const state = ({ closing, open = {}, root = null, sharing = {}, store }: Options
                     maximized: current.maximized === group ? null : group
                 };
             });
+        },
+
+        // Shows the mode's tree, out of any maximized group or zoom, whose groups the other tree may not hold. Nothing
+        // changes in either tree, so nothing is saved.
+        mode(mode: Mode) {
+            let current = read(layout);
+
+            if (current.mode === mode) {
+                return;
+            }
+
+            write(layout, normalizeLayout({
+                ...current,
+                bottom: { ...current.bottom, maximized: false },
+                maximized: null,
+                mode,
+                root: shows(mode),
+                zoom: []
+            }));
         },
 
         // Into the group at 'index' among its tabs, or at the end; within its own group it reorders. Only a move into
@@ -961,4 +1033,4 @@ const state = ({ closing, open = {}, root = null, sharing = {}, store }: Options
 
 export default state;
 export { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, fixed, MIN_FRACTION, stationary };
-export type { Area, Direction, Dock, Group, Layout, Node, Placement, Saved, Sharing, Side, Split, Store, Surface, Zoom };
+export type { Area, Direction, Dock, Group, Layout, Mode, Node, Placement, Saved, Sharing, Side, Split, Store, Surface, Zoom };

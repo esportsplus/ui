@@ -12,8 +12,9 @@ import subtree from './subtree';
 import close from '@esportsplus/ui/svg/close.svg';
 import collapse from '@esportsplus/ui/svg/collapse.svg';
 import expand from '@esportsplus/ui/svg/expand.svg';
+import monitor from '@esportsplus/ui/svg/monitor.svg';
+import phone from '@esportsplus/ui/svg/phone.svg';
 import plus from '@esportsplus/ui/svg/plus.svg';
-import stack from '@esportsplus/ui/svg/stack.svg';
 
 
 type Catalog = Record<string, Kind>;
@@ -32,6 +33,8 @@ type Context = {
     catalog: Catalog;
     // Opens the add menu under the pressed button, adding to the group.
     choose: (e: MouseEvent, group: string) => void;
+    // Whether the group's header shows the layout's mode: the main area's top right group's does.
+    corner: (group: string) => boolean;
     // What an empty group or main area shows in place of the launcher.
     empty: ((group?: string) => Renderable<unknown>) | undefined;
     // Whether the press holds the modifier that picks tabs to zoom to: ⌘ on Apple platforms, Ctrl elsewhere.
@@ -56,10 +59,6 @@ type Context = {
     state: ReturnType<typeof state>;
     // Starts a modifier-held press that picks every group it sweeps across, zooming to them when let go.
     sweep: (e: PointerEvent, group: string) => void;
-    // Opens the menu of main groups under the pressed button, for a narrow layout showing one at a time.
-    switcher: (e: MouseEvent) => void;
-    // Whether the main area holds more than one group to switch between.
-    switches: () => boolean;
 };
 
 type Kind = {
@@ -118,6 +117,20 @@ function glyph(context: Context, surface: Surface) {
     let kind = context.catalog[surface.kind];
 
     return kind?.icon && icon({ 'aria-hidden': 'true', class: 'shell-tab-icon' }, kind.icon);
+}
+
+function mode(context: Context) {
+    let label = () => context.state.layout.mode === 'mobile' ? 'Mobile layout' : 'Desktop layout',
+        hover = tooltip.onhover.trigger({
+            content: () => html`<span class='tooltip-message --surface' role='tooltip'>${label}</span>`
+        });
+
+    return html`
+        <span class='shell-mode tooltip' role='img' tabindex='0' ${hover.attributes} ${{ 'aria-label': label }}>
+            ${() => icon({ 'aria-hidden': 'true' }, context.state.layout.mode === 'mobile' ? phone : monitor)}
+            ${hover.surface}
+        </span>
+    `;
 }
 
 function tab(context: Context, live: Live, surface: Surface, attributes: Attributes) {
@@ -388,18 +401,7 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
                         </button>
                     `}
                 </div>
-                ${group.placement === undefined && (() => context.switches() && html`
-                    <button
-                        aria-haspopup='menu'
-                        aria-label='Switch group'
-                        class='button --surface shell-action shell-switch'
-                        title='Switch group'
-                        type='button'
-                        ${{ onclick: context.switcher }}
-                    >
-                        ${icon({ 'aria-hidden': 'true' }, stack)}
-                    </button>
-                `)}
+                ${group.placement === undefined && (() => context.corner(group.id) && mode(context))}
                 ${group.placement === 'bottom' && html`
                     <button
                         class='button --surface shell-action'
@@ -414,15 +416,6 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
                         ${() => icon({ 'aria-hidden': 'true' }, live().layout.bottom.maximized ? collapse : expand)}
                     </button>
                 `}
-                <button
-                    aria-label='Close group'
-                    class='button --surface shell-action'
-                    title='Close group'
-                    type='button'
-                    ${{ onclick: () => void context.state.closeGroup(group.id) }}
-                >
-                    ${icon({ 'aria-hidden': 'true' }, close)}
-                </button>
             </div>`}
             <div class='shell-body' ${context.body(group.id)}>
                 ${subtree(
@@ -447,5 +440,5 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
 };
 
 
-export { group, launcher, title };
+export { group, launcher };
 export type { Catalog, Context, Kind };

@@ -64,7 +64,7 @@ const catalog: Catalog = {
     }
 };
 
-// The demos' frames are narrower than an app's, so they turn narrow only at a phone's width and show their splits.
+// The demos' frames are narrower than an app's, so they turn mobile only at a phone's width.
 const NARROW = 480;
 
 

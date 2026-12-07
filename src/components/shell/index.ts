@@ -1,4 +1,4 @@
-import { computed, effect, flush, onCleanup, reactive, read, root, signal, untrack, write, type ReactiveArray } from '@esportsplus/reactivity';
+import { effect, flush, onCleanup, reactive, read, root, signal, untrack, write, type ReactiveArray } from '@esportsplus/reactivity';
 import { component, html, render, type Attributes, type Renderable } from '@esportsplus/template';
 import icon from '~/components/icon';
 import tooltip from '~/components/tooltip';
@@ -6,7 +6,7 @@ import type { Controller, Item, Row } from '~/components/tooltip/menu';
 import type { Options as Scrollbar } from '~/modifiers/scrollbar';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
-import { group, launcher, title, type Catalog, type Context, type Kind } from './group';
+import { group, launcher, type Catalog, type Context, type Kind } from './group';
 import state, { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, MIN_FRACTION, stationary, type Group, type Layout, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Surface } from './model';
 import { resized, separator } from './resize';
 import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle } from './sidebar';
@@ -33,8 +33,8 @@ type A = Attributes & {
     held?: 'hide' | 'move' | 'show';
     // Tabs show their kind's icon alone, closing from their menu.
     icons?: boolean;
-    // At or below this width (px) of the layout, an open sidebar pushes the main area aside, one at a time, and the
-    // main area shows one group.
+    // At or below this width (px) of the layout, it is mobile: an open sidebar pushes the main area aside, one at a time,
+    // and the main area shows the mobile tree.
     narrow?: number;
     onconnect?: never;
     // Each sidebar's label, whether it peeks while the pointer rests on its edge, and whether it resizes.
@@ -211,8 +211,9 @@ function under(workspace: HTMLElement, x: number, y: number) {
 // of. An empty group offers the catalog. A surface's content is rendered once and moved, never rebuilt, so it keeps
 // its state across every layout change until its tab closes.
 //
-// A sidebar slides over the main area's edge and makes room as it opens; in a narrow layout it pushes the main area
-// aside, one at a time, and the main area shows one group, switched from its header. Its toggle sits in its top
+// A sidebar slides over the main area's edge and makes room as it opens; in a narrow layout, which is mobile, it pushes
+// the main area aside, one at a time. The main area's top right header shows whether the layout is desktop or mobile,
+// each remembering its own arrangement once mobile is rearranged. Its toggle sits in its top
 // corner, and a closed sidebar's edge holds a handle to drag it out by. A sidebar holding a single unsortable surface
 // is static: it shows the surface without tabs, takes no drops, and swipes closed toward its edge.
 const shell = component(
@@ -240,10 +241,6 @@ const shell = component(
             // Each tab strip's group, so a tab sorted into a strip moves into its group.
             strips = new WeakMap<ReactiveArray<Surface>, string>(),
             subject = reactive({ group: '', surface: '' }),
-            // Every layout write (a resize rewrites the sizes) reruns the condition, but a header only rebuilds its
-            // switch button when the answer flips.
-            switches = computed(() => allGroups(shown(state.layout).main).length > 1),
-            switching: Controller | undefined,
             unobserve: VoidFunction | undefined,
             workspace: HTMLElement | undefined;
 
@@ -426,6 +423,7 @@ const shell = component(
                 flush();
                 adding.open(e.currentTarget as HTMLElement);
             },
+            corner: (group: string) => corner(shown(state.layout).main, 'right')?.id === group,
             empty,
             held: (e: MouseEvent) => apple ? e.metaKey : e.ctrlKey,
             icons,
@@ -547,11 +545,7 @@ const shell = component(
                 window.addEventListener('pointercancel', end);
                 window.addEventListener('pointermove', move);
                 window.addEventListener('pointerup', end);
-            },
-            switcher(e: MouseEvent) {
-                switching?.open(e.currentTarget as HTMLElement);
-            },
-            switches: () => read(switches)
+            }
         };
 
         function attach(surface: string, body: HTMLElement) {
@@ -670,7 +664,7 @@ const shell = component(
                         return tree ? node(tree) : '';
                     }
 
-                    return tree ? html`${node(tree)}${switcher(tree)}` : launcher(context);
+                    return tree ? node(tree) : launcher(context);
                 }
             );
         }
@@ -732,8 +726,7 @@ const shell = component(
                 >
                     ${current.children.map((child, index) => html`
                         ${node(child, {
-                            // Holding the main group a narrow layout shows alone.
-                            class: ['shell-pane', () => state.layout.main !== null && contains(child, state.layout.main) && 'shell-pane--current'],
+                            class: 'shell-pane',
                             // The count is set on each pane rather than the split, so a split that is itself a pane
                             // keeps its parent's.
                             style: () => {
@@ -760,31 +753,6 @@ const shell = component(
                     `)}
                 </div>
             `;
-        }
-
-        // The menu of main groups a narrow layout switches between.
-        function switcher(main: Node) {
-            let groups = allGroups(main);
-
-            return groups.length > 1 && tooltip.context(
-                {
-                    class: 'shell-menu',
-                    controller: (value: Controller) => {
-                        switching = value;
-                    },
-                    items: groups.map((entry) => ({
-                        label: () => {
-                            let found = findGroup(state.layout.root, entry.id),
-                                surface = found?.surfaces.find((item) => item.id === found.active);
-
-                            return surface ? title(context, surface) : 'Empty group';
-                        },
-                        onselect: () => state.focus(entry.id)
-                    })),
-                    [tooltip.context.panel]: { 'aria-label': 'Switch group' }
-                },
-                ''
-            );
         }
 
         // Hiding a surface or picking another tab keeps its host parked; only closing it releases its content.
@@ -931,6 +899,12 @@ const shell = component(
 
             bodies.clear();
             hosts.clear();
+        });
+
+        effect(() => {
+            let mode = narrow() ? 'mobile' as const : 'desktop' as const;
+
+            untrack(() => state.mode(mode));
         });
 
         // Narrow, one sidebar opens at a time, however it was opened: the one opening last stays and the other closes.

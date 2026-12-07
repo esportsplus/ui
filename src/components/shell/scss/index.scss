@@ -43,27 +43,13 @@
         }
     }
 
-    // Narrow, the left sidebar pushes the main area aside and the right one slides it over, keeping it readable; the
-    // main area shows the one group its header switches between, rather than splits too thin to use.
+    // Narrow, the left sidebar pushes the main area aside and the right one slides it over, keeping it readable.
     &--narrow > &-frame {
         grid-template-columns: var(--left) 100% 0px;
 
         > .shell-center,
         > .shell-main {
             translate: calc(var(--right) * -1) 0;
-        }
-
-        > .shell-center > .shell-main,
-        > .shell-main {
-            .shell-handle,
-            .shell-pane {
-                display: none;
-            }
-
-            .shell-pane--current {
-                display: flex;
-                flex: 1 1 100%;
-            }
         }
     }
 
@@ -408,6 +394,16 @@
         width: 0;
     }
 
+    &-mode {
+        align-items: center;
+        color: var(--color);
+        display: flex;
+        flex: none;
+        height: var(--size);
+        justify-content: center;
+        width: var(--size);
+    }
+
     &-pane {
         display: flex;
         flex: var(--flex);
@@ -559,11 +555,6 @@
             outline: var(--focus-width) solid var(--focus-color);
             outline-offset: var(--focus-offset);
         }
-    }
-
-
-    &:not(&--narrow) &-switch {
-        display: none;
     }
 }
 
