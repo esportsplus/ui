@@ -71,8 +71,8 @@ const COMMANDS = {
         }
     },
     peek: {
-        help: 'peek <path>... [--head <n>] [--lines <a>,<b>] [--json]\n  List dirs (files with line counts) and print files (optionally a line range) in one call.',
-        replaces: 'ls <path> (10 threads/98 calls)',
+        help: 'peek <path>[:<a>-<b>]... [--head <n>] [--lines <a>,<b>] [--json]\n  List dirs (files with line counts) and print files (optional per-path line range, * globs) in one call.',
+        replaces: 'ls <path> (22 threads/359 calls), cat <path> + ls <path> (45 back-to-back calls), ls <path> + cat <path> | head -<n> (39 back-to-back calls), ls <path> + sed -n <arg> <path> (30 back-to-back calls), ls <path> + cat <path> (24 back-to-back calls), sed -n <arg> <path> + ls <path> (23 back-to-back calls)',
         run(args) {
             let { flags, paths } = parse(args, ['head', 'lines']),
                 out = [];
@@ -84,7 +84,17 @@ const COMMANDS = {
             let range = window(flags);
 
             for (let i = 0, n = paths.length; i < n; i++) {
-                out.push(inspect(paths[i], range));
+                let { path, span } = split(paths[i], range),
+                    matches = expand(path);
+
+                if (!matches.length) {
+                    out.push({ error: 'ENOENT', path });
+                    continue;
+                }
+
+                for (let j = 0, m = matches.length; j < m; j++) {
+                    out.push(inspect(matches[j], span));
+                }
             }
 
             if (flags.json) {
@@ -142,6 +152,50 @@ function countLines(file) {
     catch {
         return '?';
     }
+}
+
+// Expand `*` / `?` wildcards per path segment (shells like PowerShell pass them through literally).
+function expand(path) {
+    if (!/[*?]/.test(path)) {
+        return [path];
+    }
+
+    let parts = path.replace(/\\/g, '/').split('/'),
+        bases = [parts[0] === '' ? '/' : ''];
+
+    for (let i = parts[0] === '' ? 1 : 0, n = parts.length; i < n; i++) {
+        let part = parts[i],
+            next = [];
+
+        if (!/[*?]/.test(part)) {
+            for (let j = 0, m = bases.length; j < m; j++) {
+                next.push(bases[j] + (bases[j] && !bases[j].endsWith('/') ? '/' : '') + part);
+            }
+        }
+        else {
+            let re = new RegExp('^' + part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+
+            for (let j = 0, m = bases.length; j < m; j++) {
+                let dir = bases[j] || '.',
+                    names;
+
+                try {
+                    names = readdirSync(dir).filter((x) => re.test(x) && (part.startsWith('.') || !x.startsWith('.'))).sort();
+                }
+                catch {
+                    continue;
+                }
+
+                for (let k = 0, l = names.length; k < l; k++) {
+                    next.push(bases[j] + (bases[j] && !bases[j].endsWith('/') ? '/' : '') + names[k]);
+                }
+            }
+        }
+
+        bases = next;
+    }
+
+    return bases.filter((p) => p !== '');
 }
 
 function git(cwd, args) {
@@ -273,6 +327,17 @@ function repo(path, limit, max, status) {
 
         return { error: msg, path: rel };
     }
+}
+
+// `file.ts:10-40` / `file.ts:10,40` / `file.ts:-60` override the global range for that path.
+function split(arg, range) {
+    let m = /^(.+?):(\d*)[-,](\d*)$/.exec(arg);
+
+    if (!m || (!m[2] && !m[3])) {
+        return { path: arg, span: range };
+    }
+
+    return { path: m[1], span: { from: Number(m[2]) || 1, to: Number(m[3]) || Infinity } };
 }
 
 function usage(name) {
