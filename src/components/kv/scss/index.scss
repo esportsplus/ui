@@ -1,3 +1,4 @@
+@use 'css-utilities/text';
 @use 'variables';
 
 // A stack of lines ('.kv-row'), each held to its capitals with a line-height of 1, so '--gap-vertical' is the whole space
@@ -31,8 +32,8 @@
 
         > .kv-row {
             align-items: center;
+            column-gap: var(--gap-horizontal);
             display: flex;
-            gap: var(--size-200);
             height: auto;
             justify-content: space-between;
             line-height: inherit;
@@ -48,41 +49,31 @@
         align-items: stretch;
     }
 
+    // Pointed at it lightens through '%color-state'; focused by keyboard, it lightens the same and rings.
     &-hint.icon {
         border-radius: 50%;
-        color: var(--color-default);
         cursor: help;
         outline: none;
         transition: color var(--transition-duration) var(--transition-timing-function);
 
-        &:focus-visible,
-        &:hover {
-            color: var(--color-hover);
-        }
-
         &:focus-visible {
+            --color: var(--color-hover);
             outline: var(--focus-width) solid var(--focus-color);
         }
     }
 
     &-label {
+        @extend %text;
         align-items: center;
-        color: var(--color);
-        display: flex;
         flex: 1;
-        gap: var(--size-100);
         white-space: nowrap;
 
         &::after {
             border-top: var(--leader-width) var(--leader-style) var(--leader-color);
             content: '';
             flex: 1;
-            margin-left: var(--size-100);
-            min-width: var(--size-300);
-        }
-
-        .icon {
-            --size: var(--icon-size);
+            margin-inline-start: var(--leader-margin-horizontal);
+            min-width: var(--leader-min-width);
         }
     }
 
@@ -110,22 +101,15 @@
 
         &:has(> .kv-row-item) {
             align-items: center;
+            column-gap: var(--gap-horizontal);
             display: flex;
-            gap: var(--size-200);
         }
     }
 
     &-value {
+        @extend %text;
         align-items: center;
-        color: var(--color);
-        display: flex;
-        font-weight: var(--font-weight);
-        gap: var(--size-100);
         margin: 0;
         white-space: nowrap;
-
-        .icon {
-            --size: var(--icon-size);
-        }
     }
 }

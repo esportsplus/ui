@@ -1,4 +1,5 @@
 @use '/tokens';
+@use 'css-utilities/color';
 
 .kv {
     --font-size: var(--font-size-400);
@@ -6,43 +7,55 @@
 
 
     &--row {
-        --font-size: var(--font-size-300);
+        --font-size: var(--font-size-200);
         --gap-vertical: var(--size-200);
     }
 
 
+    &-label,
+    &-value {
+        .icon {
+            --size: 12px;
+        }
+    }
+
     &-hint.icon {
+        @extend %color-state;
         --color-default: var(--color-text-300);
         --color-hover: var(--color-text-500);
         --focus-color: var(--color-primary-400);
         --focus-width: var(--border-width-500);
-        --transition-duration: 0.15s;
-        --transition-timing-function: ease;
     }
 
     &-label {
-        --color: var(--color-text-300);
-        --icon-size: 12px;
+        --color-default: var(--color-text-300);
+        --gap-horizontal: var(--size-100);
         --leader-color: var(--surface-border-default);
+        --leader-margin-horizontal: var(--size-100);
+        --leader-min-width: var(--size-300);
         --leader-style: dashed;
         --leader-width: var(--border-width-400);
     }
 
+    &-row {
+        --gap-horizontal: var(--size-200);
+    }
+
     &-value {
-        --color: currentColor;
+        --color-default: currentColor;
         --font-weight: var(--font-weight-500);
-        --icon-size: 12px;
+        --gap-horizontal: var(--size-100);
 
         &--down {
-            --color: var(--color-red-400);
+            --color-default: var(--color-red-400);
         }
 
         &--up {
-            --color: var(--color-green-400);
+            --color-default: var(--color-green-400);
         }
 
         &--warn {
-            --color: var(--color-yellow-400);
+            --color-default: var(--color-yellow-400);
         }
     }
 }
