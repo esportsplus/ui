@@ -49,7 +49,7 @@ type Toggle = Attributes & {
 type Sidebars = {
     frames: Record<Edge, Frame>;
     id: string;
-    // Whether an open sidebar pushes the main area aside rather than narrowing it, so only one opens at a time.
+    // Whether an open sidebar pushes the main area aside rather than narrowing it.
     narrow: () => boolean;
     options: Partial<Record<Edge, Options>>;
     // Whether the edge's dock holds a single static surface: only then does the sidebar itself swipe closed.
@@ -94,11 +94,8 @@ function leave(sidebars: Sidebars, edge: Edge, e: PointerEvent) {
     frame.peeking = false;
 }
 
+// A narrow layout closes the other sidebar itself, whatever opened this one.
 function open(sidebars: Sidebars, edge: Edge) {
-    if (sidebars.narrow()) {
-        close(sidebars, edge === 'left' ? 'right' : 'left');
-    }
-
     sidebars.frames[edge].peeking = false;
     sidebars.state.toggle(edge, true);
 }

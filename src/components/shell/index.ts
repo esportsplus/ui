@@ -920,7 +920,9 @@ const shell = component(
                     hidden: () => kind() !== name || (typeof item.hidden === 'function' ? !!item.hidden() : !!item.hidden)
                 })))
             ],
-            last = '';
+            last = '',
+            // Which sidebars were open on the previous layout write, so the narrow rule knows which one just opened.
+            was = { left: state.layout.left.open, right: state.layout.right.open };
 
         onCleanup(() => {
             for (let host of hosts.values()) {
@@ -931,10 +933,16 @@ const shell = component(
             hosts.clear();
         });
 
-        // Narrow, opening a sidebar closes the other, so both open on turning narrow leaves the left.
+        // Narrow, one sidebar opens at a time, however it was opened: the one opening last stays and the other closes.
+        // Both open on turning narrow, or opened together, leaves the left.
         effect(() => {
-            if (narrow() && state.layout.left.open && state.layout.right.open) {
-                untrack(() => state.toggle('right', false));
+            let { left, right } = state.layout,
+                before = was;
+
+            was = { left: left.open, right: right.open };
+
+            if (narrow() && left.open && right.open) {
+                untrack(() => state.toggle(before.left && !before.right ? 'left' : 'right', false));
             }
         });
 
