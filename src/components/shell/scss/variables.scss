@@ -63,7 +63,7 @@
         --z-index: 2;
     }
 
-    &-action.button {
+    &-action {
         --background-active: var(--surface-background-active);
         --background-hover: var(--surface-background-hover);
         --background-pressed: var(--surface-background-pressed);
@@ -73,18 +73,18 @@
     // Both are buttons, whose own state variables sit at the same weight and are emitted again by every component that
     // pulls the button in, so a later copy would reset them. Chained through '.button' so these win regardless of
     // stylesheet order.
-    &-action.button,
-    &-add.button {
+    &-action,
+    &-add {
         @extend %color-text;
         --background-default: transparent;
         --border-radius: var(--border-radius-300);
-        --padding-horizontal: 0px;
-        --padding-vertical: 0px;
+        --padding-horizontal: var(--size-50);
+        --padding-vertical: 0;
     }
 
     // Lit by the tab strip's highlight, as the tabs are, so it stays transparent itself; the strip's active layer stays
     // on the current tab, so while its menu is open it fills itself.
-    &-add.button {
+    &-add {
         --background-active: var(--surface-background-active);
         --background-hover: transparent;
         --background-pressed: transparent;
@@ -98,34 +98,34 @@
         --background: var(--surface-background-default);
         --min-height: 80px;
         --z-index: 3;
+
+        &-target {
+            --size: 48px;
+            --z-index: 45;
+        }
     }
 
-    // Over the sidebars and their toggles.
-    &-dock-target {
-        --size: 48px;
-        --z-index: 45;
-    }
+    &-edge {
+        &-grip {
+            --handle-border-radius: var(--border-radius-200);
+            --handle-color: var(--surface-border-hover);
+            --handle-height: 10svh;
+            // Off the layout's edge until the pointer is on the strip.
+            --handle-inset: calc(var(--handle-width) * -1);
+            --handle-width: 3px;
+            --width: 24px;
+            --z-index: 30;
+        }
 
-    &-edge-grip {
-        --handle-border-radius: var(--border-radius-200);
-        --handle-color: var(--surface-border-hover);
-        --handle-height: 10svh;
-        // Off the layout's edge until the pointer is on the strip.
-        --handle-inset: calc(var(--handle-width) * -1);
-        --handle-width: 3px;
-        --width: 24px;
-        --z-index: 30;
-    }
-
-    &-edge-grip:is(:active, :hover) {
-        --handle-color: var(--color-primary-400);
-        // Just inside the main area's edge.
-        --handle-inset: 3px;
+        :is(:active, :hover) {
+            --handle-color: var(--color-primary-400);
+            // Just inside the main area's edge.
+            --handle-inset: 3px;
+        }
     }
 
     &-handle {
         @extend %background-state;
-
         --background-default: var(--surface-border-default);
         --background-hover: var(--surface-border-hover);
         --background-pressed: var(--surface-border-pressed);
@@ -234,8 +234,8 @@
         }
 
         // Chained through '.icon' so it wins over the icon's own size regardless of stylesheet order.
-        &-icon.icon {
-            --size: 12px;
+        &-icon {
+            --size: 14px;
         }
 
         // Room above and below the letters it trims to, so the truncation's clip leaves descenders whole.
@@ -247,12 +247,12 @@
     &-tabs {
         --gap-horizontal: calc(var(--size-300) / 4);
         --gap-vertical: calc(var(--size-300) / 4);
-    }
 
-    &-tabs-highlight {
-        --background-active: var(--surface-background-active);
-        --background-hover: var(--surface-background-hover);
-        --background-pressed: var(--surface-background-pressed);
+        &-highlight {
+            --background-active: var(--surface-background-active);
+            --background-hover: var(--surface-background-hover);
+            --background-pressed: var(--surface-background-pressed);
+        }
     }
 
     &-toggle {
