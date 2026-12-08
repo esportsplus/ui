@@ -26,20 +26,20 @@
     syntax: '*';
 }
 
-// The layer's shadow weight, registered so the shadows read it as a number rather than re-expanding its formula at each
-// use, and so a subtree inherits it as computed where it sits.
-@property --surface-weight {
-    inherits: true;
-    initial-value: 0;
-    syntax: '<number>';
-}
-
 // How many levels a layer moves from its parent's, or from 0 for '.--surface-root'. Not inherited, so a layer nested
 // in a stepped one counts from its parent's level, not its step.
 @property --surface-step {
     inherits: false;
     initial-value: 0;
     syntax: '<integer>';
+}
+
+// The layer's shadow weight, registered so the shadows read it as a number rather than re-expanding its formula at each
+// use, and so a subtree inherits it as computed where it sits.
+@property --surface-weight {
+    inherits: true;
+    initial-value: 0;
+    syntax: '<number>';
 }
 
 
@@ -59,13 +59,13 @@
             --surface-level: clamp(#{surface.$level-min}, #{$level} + var(--surface-step), #{surface.$level-max});
         }
     }
-}
 
-// A fresh stack above everything, for dialogs: level 0, moved by its step, wherever it opens, so whatever opens inside
-// counts up from it, with the heaviest shadow since nothing sits above it.
-.--surface-root {
-    --surface-level: clamp(#{surface.$level-min}, var(--surface-step), #{surface.$level-max});
-    --surface-weight: var(--surface-shadow-weight, #{surface.$shadow-weight-max});
+    // A fresh stack above everything, for dialogs: level 0, moved by its step, wherever it opens, so whatever opens inside
+    // counts up from it, with the heaviest shadow since nothing sits above it.
+    &-root {
+        --surface-level: clamp(#{surface.$level-min}, var(--surface-step), #{surface.$level-max});
+        --surface-weight: var(--surface-shadow-weight, #{surface.$shadow-weight-max});
+    }
 }
 
 // Only a layer moved up casts a shadow, at its new level's weight.
@@ -83,7 +83,6 @@
 // var(--surface-shadow-color) l c h / calc(alpha * 2))'. The registered background resolves 'light-dark()' where it is
 // declared, so a subtree pinned to a mode by '[data-theme]' declares them all again in its own mode.
 :root,
-[data-theme],
 .--surface,
 .--surface-root {
     --surface-background-active: #{surface.shift('active')};
