@@ -1,14 +1,32 @@
 @use 'sass:list';
+@use 'sass:map';
 @use 'functions' as surface;
 
 
-// The level's background, registered so each layer computes it once, into the color every other surface token steps
-// from; read unregistered, its formula would be substituted into each of them and parsed again wherever they are used.
-// The rest stay unregistered, so a layer pays for them only where they are read.
+// Every token a layer declares is resolved on that layer, registered or not: an unregistered one has each 'var()' in it
+// substituted there, at a cost that grows with the text it resolves to, and again wherever a component copies it into
+// a token of its own. So each value the tokens share is registered and computed once, and the tokens read it rather
+// than repeating its formula: the level's lightness in each mode, its primary fill's, the background, the shadow color
+// and the ramps the resting shadow blends by. A registered value costs more than the same text unregistered, so only
+// those read many times are.
+
+// The level's background, into the color the states, borders and shadow color step from.
 @property --surface-background-default {
     inherits: true;
     initial-value: transparent;
     syntax: '<color>';
+}
+
+// The level's lightness in each mode, and its primary fill's, for the background and the primary fills, which are
+// written from them without relative color syntax.
+@each $mode in (dark, light) {
+    @each $primary in (false, true) {
+        @property #{surface.lightness($mode, $primary)} {
+            inherits: true;
+            initial-value: 0;
+            syntax: '<number>';
+        }
+    }
 }
 
 // The surface counter. Registered as an integer so a level is always whole, starts at 0, the page, and matches the
@@ -17,6 +35,47 @@
     inherits: true;
     initial-value: 0;
     syntax: '<integer>';
+}
+
+// How far the weight runs into each whole step, 0 to 1, for the shadow terms that blend by a whole step. Not inherited:
+// the shadows are resolved where they are declared, so only that layer reads them.
+@each $offset in surface.ramps() {
+    @property #{surface.ramp-name($offset)} {
+        inherits: false;
+        initial-value: 0;
+        syntax: '<number>';
+    }
+}
+
+// Each shadow list's layers, part by part, where registered: offset, blur and spread as lengths, opacity as a share of a
+// 10% step. Not inherited: each layer computes its own from its weight.
+@each $name, $shift, $mode in surface.shadow-lists() {
+    @for $layer from 1 through list.length(list.nth(surface.$shadow-steps, 1)) {
+        @if surface.$register-lengths {
+            @each $key in (blur, spread, y) {
+                @property #{surface.shadow-part-name($name, $key, $layer)} {
+                    inherits: false;
+                    initial-value: 0px;
+                    syntax: '<length>';
+                }
+            }
+        }
+
+        @if surface.$register-alpha {
+            @property #{surface.shadow-part-name($name, alpha, $layer)} {
+                inherits: false;
+                initial-value: 0;
+                syntax: '<number>';
+            }
+        }
+    }
+}
+
+// The shadow color, registered so each layer of each shadow steps from one computed color.
+@property --surface-shadow-color {
+    inherits: true;
+    initial-value: transparent;
+    syntax: '<color>';
 }
 
 // A shadow weight a layer sets to replace its level's. Not inherited and without an initial value, so a layer that
@@ -80,35 +139,59 @@
 // state moving it by 'shadow-shift()'; where the two modes move it alike their layers share one shadow, and where they
 // differ each mode's layers stack. '--surface-shadow-color' is the color a shadow falling on the layer takes at a 10%
 // step's opacity, for components' own shadows and scrims, which scale its alpha: 'oklch(from
-// var(--surface-shadow-color) l c h / calc(alpha * 2))'. The registered background resolves 'light-dark()' where it is
+// var(--surface-shadow-color) l c h / calc(alpha * 2))'. The registered colors resolve 'light-dark()' where they are
 // declared, so a subtree pinned to a mode by '[data-theme]' declares them all again in its own mode.
 :root,
 .--surface,
 .--surface-root {
     --surface-background-active: #{surface.shift('active')};
-    --surface-background-default: #{surface.background('var(--surface-level)')};
+    --surface-background-default: #{surface.background()};
     --surface-background-hover: #{surface.shift('hover')};
     --surface-background-pressed: #{surface.shift('pressed')};
     --surface-border-active: #{surface.border('active')};
     --surface-border-default: #{surface.border('default')};
     --surface-border-hover: #{surface.border('hover')};
     --surface-border-pressed: #{surface.border('pressed')};
-    --surface-primary-active: #{surface.shift('active', 'var(--surface-primary-default)')};
+    --surface-lightness-dark: #{surface.background-lightness(dark)};
+    --surface-lightness-light: #{surface.background-lightness(light)};
+    --surface-primary-active: #{surface.primary('active')};
     --surface-primary-default: #{surface.primary()};
-    --surface-primary-hover: #{surface.shift('hover', 'var(--surface-primary-default)')};
-    --surface-primary-pressed: #{surface.shift('pressed', 'var(--surface-primary-default)')};
+    --surface-primary-hover: #{surface.primary('hover')};
+    --surface-primary-lightness-dark: #{surface.primary-lightness(dark)};
+    --surface-primary-lightness-light: #{surface.primary-lightness(light)};
+    --surface-primary-pressed: #{surface.primary('pressed')};
     --surface-shadow-color: #{surface.shadow-color()};
-    --surface-shadow-default:#{surface.shadow-at(0)};
+    --surface-shadow-default: #{surface.shadow-at(0, null, default)};
+
+    @each $offset in surface.ramps() {
+        #{surface.ramp-name($offset)}: #{surface.ramp-value($offset)};
+    }
+
+    @each $name, $shift, $mode in surface.shadow-lists() {
+        @for $layer from 1 through list.length(list.nth(surface.$shadow-steps, 1)) {
+            $parts: surface.shadow-layer($shift, $layer);
+
+            @if surface.$register-lengths {
+                @each $key in (blur, spread, y) {
+                    #{surface.shadow-part-name($name, $key, $layer)}: #{map.get($parts, $key)};
+                }
+            }
+
+            @if surface.$register-alpha {
+                #{surface.shadow-part-name($name, alpha, $layer)}: #{map.get($parts, alpha)};
+            }
+        }
+    }
 
     @each $state in (active, hover, pressed) {
         $dark: surface.shadow-shift($state, dark);
         $light: surface.shadow-shift($state, light);
 
         @if $light == $dark {
-            --surface-shadow-#{$state}: #{surface.shadow-at($light)};
+            --surface-shadow-#{$state}: #{surface.shadow-at($light, null, $state)};
         }
         @else {
-            --surface-shadow-#{$state}: #{list.join(surface.shadow-at($light, light), surface.shadow-at($dark, dark), $separator: comma)};
+            --surface-shadow-#{$state}: #{list.join(surface.shadow-at($light, light, '#{$state}-light'), surface.shadow-at($dark, dark, '#{$state}-dark'), $separator: comma)};
         }
     }
 }
