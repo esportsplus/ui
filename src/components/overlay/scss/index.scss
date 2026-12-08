@@ -5,6 +5,14 @@
 @use 'variables';
 
 
+// How many overlays cover a host, written on it by the script. Not inherited, as on <body> each change would restyle
+// the whole page; the host's receding page takes it explicitly.
+@property --overlay-depth {
+    inherits: false;
+    initial-value: 0;
+    syntax: '<number>';
+}
+
 // Open at its widest: the most it may take, clear of its margins either side.
 $expanded: min(var(--max-width), calc(100% - (var(--margin-horizontal) * 2)));
 
@@ -337,6 +345,7 @@ $placed: ();
             translate var(--transition-duration) var(--transition-timing-function);
 
         .overlay-host--active > & {
+            --overlay-depth: inherit;
             filter: brightness(calc(1 - min(var(--overlay-depth), 1) * var(--dim)));
             scale: calc(1 - min(var(--overlay-depth), 1) * (1 - var(--scale)));
             translate: 0 calc(min(var(--overlay-depth), 1) * var(--peek));
