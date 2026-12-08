@@ -109,9 +109,10 @@ const tree = ({ [NAV_TREE_HIGHLIGHT]: layer, active, current = 'page', sections,
             ${attributes}
         >
             ${highlighting && highlight({
+                surface: !border,
                 target: '.nav-tree-link:not([hidden])',
                 ...highlighting,
-                class: ['nav-tree-highlight', border ? 'highlight--rail' : 'highlight--surface --surface', ...[highlighting.class ?? []].flat()]
+                class: ['nav-tree-highlight', border && 'highlight--rail', ...[highlighting.class ?? []].flat()]
             })}
             ${sections.map((section) => html`
                 <div

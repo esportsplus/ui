@@ -1,29 +1,13 @@
 @use 'variables';
 
+// Boxless, so the layers stay positioned and stacked against the container, and inherit what it declares.
 .highlight {
-    border-radius: var(--border-radius);
-    display: none;
-    height: calc(var(--height) - var(--inset-vertical) * 2 + var(--slide-height));
-    inset: 0 auto auto 0;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    scale: var(--scale-default);
-    // Position and size sit on the item at all times; gliding between items is an offset the script adds on top.
-    transition:
-        background var(--transition-duration) var(--transition-timing-function),
-        border-radius var(--glide) var(--glide-timing-function),
-        display var(--fade-duration) allow-discrete,
-        opacity var(--fade-duration) var(--transition-timing-function),
-        scale var(--fade-duration) var(--transition-timing-function);
-    translate: calc(var(--x) + var(--inset-horizontal) + var(--slide-x)) calc(var(--y) + var(--inset-vertical) + var(--slide-y));
-    width: calc(var(--width) - var(--inset-horizontal) * 2 + var(--slide-width));
-    z-index: -1;
+    display: contents;
 
 
-    // The border runs along the item's own edge, so it reaches back out past the inset.
+    // The border runs along the item's own edge, so it reaches back out past the inset. Only the active layer draws it.
     &--border {
-        &::after {
+        > .highlight-active::after {
             background: var(--border-color);
             border-radius: var(--border-cap-radius);
             content: '';
@@ -32,7 +16,7 @@
 
 
         @each $side in bottom top {
-            &-#{$side}::after {
+            &-#{$side} > .highlight-active::after {
                 #{$side}: calc(var(--border-offset) - var(--inset-vertical));
                 height: var(--border-width);
                 inset-inline: calc(var(--inset-horizontal) * -1);
@@ -40,7 +24,7 @@
         }
 
         @each $side in left right {
-            &-#{$side}::after {
+            &-#{$side} > .highlight-active::after {
                 #{$side}: calc(var(--border-offset) - var(--inset-horizontal));
                 inset-block: calc(var(--inset-vertical) * -1);
                 width: var(--border-width);
@@ -48,11 +32,42 @@
         }
     }
 
-    &--fill {
+
+    &-active,
+    &-hover {
+        border-radius: var(--border-radius);
+        display: none;
+        height: calc(var(--height) - var(--inset-vertical) * 2 + var(--slide-height));
+        inset: 0 auto auto 0;
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+        scale: var(--scale-default);
+        // Position and size sit on the item at all times; gliding between items is an offset the script adds on top.
+        transition:
+            background var(--transition-duration) var(--transition-timing-function),
+            border-radius var(--glide) var(--glide-timing-function),
+            display var(--fade-duration) allow-discrete,
+            opacity var(--fade-duration) var(--transition-timing-function),
+            scale var(--fade-duration) var(--transition-timing-function);
+        translate: calc(var(--x) + var(--inset-horizontal) + var(--slide-x)) calc(var(--y) + var(--inset-vertical) + var(--slide-y));
+        width: calc(var(--width) - var(--inset-horizontal) * 2 + var(--slide-width));
+        z-index: -1;
+    }
+
+    // Hover always fills; 'fill' decides the active layer.
+    &-active--fill,
+    &-hover {
         background: color-mix(in srgb, var(--background) var(--background-opacity), transparent);
     }
 
-    &--visible {
+    // The chosen item's layer lifts off the track.
+    &.--surface > &-active {
+        box-shadow: var(--surface-shadow-hover);
+    }
+
+    &-active--visible,
+    &-hover--visible {
         display: block;
         opacity: 1;
         scale: 1;
@@ -66,7 +81,7 @@
     }
 }
 
-// Modifiers for the container a 'highlight--rail' layer rides, not the layer itself.
+// Modifiers for the container a 'highlight--rail' rides, not the highlight itself.
 @each $side in (bottom, left, right, top) {
     .--highlight-rail-#{$side} {
         border-#{$side}: var(--rail-width) solid var(--rail-color);

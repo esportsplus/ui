@@ -19,7 +19,7 @@ export default component(
     function({ state, ...attributes }: A, views: View[]) {
         return group(
             {
-                [group.highlight]: { class: 'highlight--surface --surface' },
+                [group.highlight]: { surface: true },
                 class: 'group--surface --surface preview-view',
                 role: 'group',
                 ...attributes

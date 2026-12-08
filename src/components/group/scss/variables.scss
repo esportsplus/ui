@@ -19,7 +19,7 @@
     }
 
     // Qualified through the group so the buttons' sizes win over their own, whatever order the stylesheets load in. Its
-    // highlight takes 'highlight--surface'.
+    // highlight takes 'surface: true'.
     &--surface {
         --background: var(--surface-background-default);
         --border-radius: var(--border-radius-600);

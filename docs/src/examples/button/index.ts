@@ -29,7 +29,7 @@ function segmented(glide: boolean, track = false, reveal = false) {
 
     return group(
         {
-            [group.highlight]: glide ? { class: track ? 'highlight--surface --surface' : 'highlight--surface-primary' } : undefined,
+            [group.highlight]: glide ? (track ? { surface: true } : { class: 'highlight--primary' }) : undefined,
             'aria-label': 'View',
             class: [track && 'group--surface --surface', !glide && 'button-demo-group--static'],
             role: 'group'

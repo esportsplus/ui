@@ -567,7 +567,7 @@ function template(
                             }
                         }}
                     >
-                        ${highlight({ class: 'highlight--surface-primary', hover: false, target: '.select-menu-option' })}
+                        ${highlight({ class: 'highlight--primary', hover: false, target: '.select-menu-option' })}
                         <div aria-labelledby='${id}-label' id='${id}-list' role='listbox'>
                             ${options.map((option, index) => html`
                                 <div

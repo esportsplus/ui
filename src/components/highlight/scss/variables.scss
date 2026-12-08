@@ -27,18 +27,20 @@
     syntax: '<length>';
 }
 
-// The rail a 'highlight--rail' layer rides, along the edge its side modifier names; the layer's 'border' names the
-// same. Its own names, since the layer inherits them alongside its border's.
+// The rail a 'highlight--rail' rides, along the edge its side modifier names; the highlight's 'border' names the same.
+// Its own names, since the layers inherit them alongside their border's.
 .--highlight-rail {
     --rail-color: var(--surface-border-default);
     --rail-width: var(--border-width-400);
 }
 
+// Everything that holds still is declared on the box holding the layers, which they inherit resolved once: the layers
+// restyle on every glide frame, so each property declared on them is resolved again each frame.
 .highlight {
     @extend %background-state;
     // Applied over every fill, opaque surface tokens included, so whatever the layers overlap still shows through.
     --background-opacity: 90%;
-    // '--border-radius' is the layer's own corner, measured off its item; this rounds the border's ends.
+    // '--border-radius' is each layer's own corner, measured off its item; this rounds the border's ends.
     --border-cap-radius: calc(var(--border-width) / 2);
     --border-color: currentColor;
     // How far the fills keep clear of the border's side, and the one across from it.
@@ -48,39 +50,23 @@
     --border-offset: 0px;
     --border-width: var(--border-width-500);
     --fade-duration: 0.16s;
-    // What each layer glides with: the active layer takes '--glide-duration-active', so a selection can jump ('0s')
-    // while hover still glides.
-    --glide: var(--glide-duration);
+    // The active layer glides with the '-active' durations, so a selection can jump ('0s') while hover still glides.
     --glide-duration: 0.16s;
     --glide-duration-active: var(--glide-duration);
-    // What the edge trailing a glide takes; longer than '--glide' stretches the layer toward the new item.
-    --glide-tail: var(--glide-tail-duration);
+    // What the edge trailing a glide takes; longer than the glide stretches the layer toward the new item.
     --glide-tail-duration: var(--glide-duration);
     --glide-tail-duration-active: var(--glide-duration-active);
     --glide-timing-function: linear(0, 0.035, 0.123, 0.239, 0.367, 0.494, 0.611, 0.715, 0.803, 0.874, 0.929, 0.971, 1, 1.02, 1.032, 1.037, 1.038, 1.037, 1.033, 1.028, 1.024, 1.019, 1.014, 1.01, 1);
     --glide-timing-function-edge: cubic-bezier(0.22, 1, 0.36, 1);
-    // Pulls the layer in from its item's box, left and right or top and bottom.
+    // Pulls the layers in from their item's box, left and right or top and bottom.
     --inset-horizontal: 0px;
     --inset-vertical: 0px;
     --scale-default: 0.92;
 
 
-    // The layer jumps to its item and only fades in and out.
+    // The layers jump to their item and only fade in and out.
     @media (prefers-reduced-motion: reduce) {
-        --glide: 0s;
-        --glide-tail: 0s;
         --scale-default: 1;
-    }
-
-    @include tokens.state(active) {
-        --glide: var(--glide-duration-active);
-        --glide-tail: var(--glide-tail-duration-active);
-
-
-        @media (prefers-reduced-motion: reduce) {
-            --glide: 0s;
-            --glide-tail: 0s;
-        }
     }
 
 
@@ -97,19 +83,12 @@
         }
     }
 
-    &--hover {
-        --background: var(--background-hover);
-
-
-        // While the item under the layer is held; the script reads its ':active' rather than a ':has(:active)' here,
-        // which would restyle every descendant of each layer's container on every press anywhere.
-        &.highlight--pressed {
-            --background: var(--background-pressed);
-        }
+    &--primary {
+        @extend %background-surface-primary;
     }
 
-    // A layer riding a rail, as tabs: surface fills, and a border pulled out by the rail's '--rail-width' to lie over
-    // it, so the active item marks its part of the rail. 'fill' and 'border' pick the background, the border or both.
+    // Riding a rail, as tabs: surface fills, and a border pulled out by the rail's '--rail-width' to lie over it, so the
+    // active item marks its part of the rail. 'fill' and 'border' pick the background, the border or both.
     &--rail {
         --background-active: var(--surface-background-active);
         --background-hover: var(--surface-background-hover);
@@ -119,29 +98,52 @@
         --scale-default: 1;
     }
 
-    // Steps measured from the container it rides, as a group--surface track.
-    &--surface {
+
+    // Each layer's own reduced-motion override, after its glide so it wins at the same specificity.
+    &-active {
+        --background: var(--background-active);
+        --glide: var(--glide-duration-active);
+        --glide-tail: var(--glide-tail-duration-active);
+
+
+        @media (prefers-reduced-motion: reduce) {
+            --glide: 0s;
+            --glide-tail: 0s;
+        }
+    }
+
+    &-hover {
+        --background: var(--background-hover);
+        --glide: var(--glide-duration);
+        --glide-tail: var(--glide-tail-duration);
+
+
+        @media (prefers-reduced-motion: reduce) {
+            --glide: 0s;
+            --glide-tail: 0s;
+        }
+
+
+        // While the item under the layer is held; the script reads its ':active' rather than a ':has(:active)' here,
+        // which would restyle every descendant of each container on every press anywhere.
+        &--pressed {
+            --background: var(--background-pressed);
+        }
+    }
+
+
+    // A surface stepped from the container it sits in, as a group--surface track. One level for both layers, so it
+    // takes the active layer's, which shows at rest; the hover layer fills from it too.
+    &.--surface {
         @extend %background-surface;
 
 
-        &-primary {
-            @extend %background-surface-primary;
-        }
-
         :where([data-theme='dark']) & {
-
-            @include tokens.state(active) {
-                --surface-step: 4;
-            }
+            --surface-step: 4;
         }
-
 
         :where([data-theme='light']) & {
-            --surface-step: -2;
-
-            @include tokens.state(active) {
-                --surface-step: 2;
-            }
+            --surface-step: 2;
         }
     }
 }

@@ -303,7 +303,7 @@
             --scrollbar-gutter: auto;
 
 
-            // With 'highlight', its layer takes the items' hover and pressed fills, so the items keep none of their own.
+            // With 'highlight', its layers take the items' hover and pressed fills, so the items keep none of their own.
             &:has(> .highlight) > .tooltip-menu-entry > .tooltip-menu-item {
                 --background-hover: var(--background-default);
                 --background-pressed: var(--background-default);

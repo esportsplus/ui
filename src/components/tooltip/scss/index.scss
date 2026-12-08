@@ -541,7 +541,7 @@
 
             // The highlight writes the row's own rounding to '--border-radius'; rows are measured whole, so the layer
             // takes the items' rounding instead.
-            > .highlight {
+            > .highlight > :is(.highlight-active, .highlight-hover) {
                 border-radius: var(--item-border-radius);
             }
         }

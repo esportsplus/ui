@@ -13,7 +13,10 @@
     }
 
     &-highlight {
-        border-radius: var(--border-radius-300);
+        > .highlight-active,
+        > .highlight-hover {
+            border-radius: var(--border-radius-300);
+        }
     }
 
     &-link.link {

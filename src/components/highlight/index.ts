@@ -25,6 +25,8 @@ type A = Attributes & {
     ondocumentpointerup?: never;
     ondocumenttransitionrun?: never;
     onwindowblur?: never;
+    // Fills both layers from one surface stepped up from the container's, as on a group--surface track.
+    surface?: boolean;
     // Selector for nested items to track; by default the highlight tracks its parent's direct children.
     target?: string;
 };
@@ -39,7 +41,6 @@ type Layer = {
     // The pointer layer's item is held: pressed, or its key down.
     pressed: boolean;
     radius: string;
-    variant: string;
     visible: boolean;
     width: number;
     x: number;
@@ -70,7 +71,8 @@ type Timing = {
 // Whether a parent lays its children out from its start, read once per parent: alignment is set up, not toggled.
 const ANCHORED = new WeakMap<Element, boolean>();
 
-// Every highlight's layers, so one nested in another's container doesn't wake it with its own motion or class flips.
+// Every highlight's layers and the box holding them, so one nested in another's container doesn't wake it with its own
+// motion or class flips.
 const LAYERS = new WeakSet<Element>();
 
 // Transitions that only repaint can't move an item, so they never start following.
@@ -111,7 +113,7 @@ function before(node: Node, item: Element) {
 
 // Whether a point lies outside the box around every item: past the first or last of them rather than in a gap between
 // two, such as the empty end of a tab strip that runs wider than its tabs.
-function beyond(parent: Element, self: Element[], x: number, y: number, target?: string) {
+function beyond(parent: Element, self: Element | null, x: number, y: number, target?: string) {
     let items = target ? parent.querySelectorAll(target) : parent.children,
         bottom = -Infinity,
         left = Infinity,
@@ -121,7 +123,7 @@ function beyond(parent: Element, self: Element[], x: number, y: number, target?:
     for (let i = 0, n = items.length; i < n; i++) {
         let item = items[i];
 
-        if (self.includes(item)) {
+        if (item === self) {
             continue;
         }
 
@@ -140,14 +142,14 @@ function beyond(parent: Element, self: Element[], x: number, y: number, target?:
     return x < left || x > right || y < top || y > bottom;
 }
 
-// The highlight's own layers are siblings too; only tracked items define the group's ends.
-function boundary(parent: Element, self: Element[], item: Element, target?: string) {
+// The box holding the highlight's layers is a sibling too; only tracked items define the group's ends.
+function boundary(parent: Element, self: Element | null, item: Element, target?: string) {
     let items = target ? parent.querySelectorAll(target) : parent.children,
         first: Element | undefined,
         last: Element | undefined;
 
     for (let candidate of items) {
-        if (!self.includes(candidate)) {
+        if (candidate !== self) {
             first ??= candidate;
             last = candidate;
         }
@@ -211,7 +213,7 @@ function easing(value: string, distance: number, limit = 8) {
 }
 
 function empty(): Layer {
-    return { height: 0, pressed: false, radius: '0px', variant: '', visible: false, width: 0, x: 0, y: 0 };
+    return { height: 0, pressed: false, radius: '0px', visible: false, width: 0, x: 0, y: 0 };
 }
 
 // A queue only input filled ('late') is measured once the frame has painted. Input restyles ':hover', so reading
@@ -270,7 +272,7 @@ function halt(glide: Glide) {
 
 // The item a state class marks: '--active' for the selection, '--hover' for what a script points at in place of the
 // pointer, such as a listbox's keyboard highlight while focus stays on its combobox.
-function marked(parent: Element, self: Element[], state: '--active' | '--hover', target?: string) {
+function marked(parent: Element, self: Element | null, state: '--active' | '--hover', target?: string) {
     if (target) {
         return parent.querySelector(`${target}.${state}`);
     }
@@ -280,7 +282,7 @@ function marked(parent: Element, self: Element[], state: '--active' | '--hover',
     for (let i = 0, n = children.length; i < n; i++) {
         let child = children[i];
 
-        if (!self.includes(child) && child.classList.contains(state)) {
+        if (child !== self && child.classList.contains(state)) {
             return child;
         }
     }
@@ -308,7 +310,7 @@ function remaining(glide: Glide) {
     return left;
 }
 
-function sibling(parent: Element, self: Element[], node: EventTarget | null, target?: string) {
+function sibling(parent: Element, self: Element | null, node: EventTarget | null, target?: string) {
     // Every highlight sees every document event; most land outside it, and one native check skips their ancestry.
     if (!(node instanceof Element) || !parent.contains(node)) {
         return null;
@@ -329,7 +331,7 @@ function sibling(parent: Element, self: Element[], node: EventTarget | null, tar
         }
     }
 
-    if (!element || self.includes(element) || element.classList.contains('--disabled')) {
+    if (!element || element === self || element.classList.contains('--disabled')) {
         return null;
     }
 
@@ -347,7 +349,7 @@ function sibling(parent: Element, self: Element[], node: EventTarget | null, tar
 // Each edge glides on its own: the edge facing the move leads with '--glide' and the one behind trails with
 // '--glide-tail', so a longer tail stretches the layer toward the new item before it gathers there.
 export default component<A>(
-    ({ border, fill = true, hover = true, target, ...attributes }) => {
+    ({ border, fill = true, hover = true, surface, target, ...attributes }) => {
         let focused: Element | null = null,
             following = false,
             // Just observed after a mutation added them; their first size report is the insertion, already weighed.
@@ -360,7 +362,7 @@ export default component<A>(
             nodes: Record<Name, HTMLElement | null> = { active: null, pointer: null },
             parent: HTMLElement | null = null,
             resize: Observer | undefined,
-            self: Element[] = [];
+            self: Element | null = null;
 
         // Over an item, the pointer layer follows it. Off one but still within the group, it keeps the last item across a
         // gap between two, and lets it go once the pointer is past the items' ends.
@@ -413,7 +415,7 @@ export default component<A>(
             }
         }
 
-        function measure(name: Name, item: Element | null, box: DOMRect, variant: string): Placement | null {
+        function measure(name: Name, item: Element | null, box: DOMRect): Placement | null {
             let glide = glides[name],
                 layer = layers[name];
 
@@ -460,7 +462,6 @@ export default component<A>(
                     height,
                     pressed: name === 'pointer' && item.matches(':active'),
                     radius: getComputedStyle(item).borderRadius,
-                    variant,
                     visible: true,
                     width,
                     x,
@@ -658,8 +659,8 @@ export default component<A>(
                 container = parent,
                 current = marked(parent, self, '--active', target),
                 item = hovered || focused || marked(parent, self, '--hover', target),
-                pointer = measure('pointer', item, box, 'highlight--hover'),
-                selected = measure('active', current, box, '--active');
+                pointer = measure('pointer', item, box),
+                selected = measure('active', current, box);
 
             return () => {
                 if (parent !== container) {
@@ -676,47 +677,20 @@ export default component<A>(
             };
         }
 
-        // Both layers sit at the same z-index, so the pointer layer comes first to paint beneath the active one. Both
-        // know the border's edge, so the hover fill keeps clear of it just as the active fill does. Hover always fills;
+        // The layers restyle on every glide frame, so everything that holds still (the caller's classes and attributes,
+        // the surface, the border's edge) sits on the box holding them, which they inherit resolved once. Both layers
+        // sit at the same z-index, so the hover layer comes first to paint beneath the active one; hover always fills,
         // 'fill' only decides the active layer.
         return html`
             <div
-                aria-hidden='true'
-                class='highlight highlight--fill'
+                class='highlight ${surface && '--surface'} ${border && `highlight--border highlight--border-${border}`}'
                 ${attributes}
                 ${{
-                    class: [
-                        () => layers.pointer.variant,
-                        border && `highlight--border-${border}`,
-                        () => layers.pointer.pressed && 'highlight--pressed',
-                        () => layers.pointer.visible && 'highlight--visible'
-                    ],
-                    onconnect: (element: HTMLElement) => {
-                        LAYERS.add(element);
-                        nodes.pointer = element;
-                        self.push(element);
-                    },
-                    style: () => geometry(layers.pointer)
-                }}
-            ></div>
-            <div
-                aria-hidden='true'
-                class='highlight'
-                ${attributes}
-                ${{
-                    class: [
-                        () => layers.active.variant,
-                        border && 'highlight--border',
-                        border && `highlight--border-${border}`,
-                        fill && 'highlight--fill',
-                        () => layers.active.visible && 'highlight--visible'
-                    ],
                     onconnect: (element: HTMLElement) => {
                         let container = element.parentElement;
 
                         LAYERS.add(element);
-                        nodes.active = element;
-                        self.push(element);
+                        self = element;
 
                         if (!container) {
                             return;
@@ -792,7 +766,7 @@ export default component<A>(
                         resize.observe(container);
 
                         for (let child of container.children) {
-                            if (!self.includes(child)) {
+                            if (child !== element) {
                                 resize.observe(child);
                             }
                         }
@@ -862,10 +836,37 @@ export default component<A>(
                     ondocumentpointerover: enter,
                     ondocumentpointerup: press,
                     ondocumenttransitionrun: follow,
-                    onwindowblur: press,
-                    style: () => geometry(layers.active)
+                    onwindowblur: press
                 }}
-            ></div>
+            >
+                <div
+                    aria-hidden='true'
+                    class='highlight-hover'
+                    ${{
+                        class: [
+                            () => layers.pointer.pressed && 'highlight-hover--pressed',
+                            () => layers.pointer.visible && 'highlight-hover--visible'
+                        ],
+                        onconnect: (element: HTMLElement) => {
+                            LAYERS.add(element);
+                            nodes.pointer = element;
+                        },
+                        style: () => geometry(layers.pointer)
+                    }}
+                ></div>
+                <div
+                    aria-hidden='true'
+                    class='highlight-active ${fill && 'highlight-active--fill'}'
+                    ${{
+                        class: () => layers.active.visible && 'highlight-active--visible',
+                        onconnect: (element: HTMLElement) => {
+                            LAYERS.add(element);
+                            nodes.active = element;
+                        },
+                        style: () => geometry(layers.active)
+                    }}
+                ></div>
+            </div>
         `;
     }
 );

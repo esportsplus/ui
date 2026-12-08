@@ -773,7 +773,7 @@ export default component(
 
                                 ${views.length > 1 && group(
                                     {
-                                        [group.highlight]: { class: 'highlight--surface --surface' },
+                                        [group.highlight]: { surface: true },
                                         'aria-label': 'Views',
                                         class: 'group--surface --surface command-tabs',
                                         role: 'tablist'
