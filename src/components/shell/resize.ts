@@ -1,5 +1,5 @@
-import { onCleanup, reactive, root } from '@esportsplus/reactivity';
-import { html, setProperties, type Attributes, type Element as Bound } from '@esportsplus/template';
+import { onCleanup, reactive } from '@esportsplus/reactivity';
+import { html, type Attributes } from '@esportsplus/template';
 
 
 type Axis = 'x' | 'y';
@@ -13,31 +13,6 @@ type Drag = {
     target: HTMLElement;
     update: (delta: number) => void;
 };
-
-// Separators being dragged along each axis, counted across every shell instance.
-type Resizing = Record<Axis, number>;
-
-
-const RESIZE_STATE = Symbol('shell.resize.root');
-
-
-function page() {
-    let element = document.documentElement as HTMLElement & { [RESIZE_STATE]?: Resizing };
-
-    return element[RESIZE_STATE] ??= root(() => {
-        let state: Resizing = reactive({ x: 0, y: 0 });
-
-        setProperties(element as Bound, {
-            class: () => [
-                (state.x > 0 || state.y > 0) && 'shell-resizing',
-                state.x > 0 && 'shell-resizing--x',
-                state.y > 0 && 'shell-resizing--y'
-            ]
-        });
-
-        return state;
-    });
-}
 
 
 // The fractions after dragging the separator after 'index' by 'delta' pixels, trading space with the next pane only
@@ -60,11 +35,12 @@ const resized = (sizes: readonly number[], index: number, delta: number, length:
 };
 
 // A separator dragged along 'axis', its pill following the pointer along it. 'start' reads the sizes the drag starts
-// from and returns what applies each delta, at most once a frame; while it runs the whole page takes the resize cursor
-// and selects nothing.
+// from and returns what applies each delta, at most once a frame. The drag holds the pointer, so the page keeps the
+// separator's cursor and selects nothing without a page-wide rule, which would restyle every element on press and on
+// release.
 const separator = (axis: Axis, start: () => ((delta: number) => void) | null, attributes?: Attributes) => {
     let drag: Drag | null = null,
-        pointer = reactive({ offset: 0 });
+        pointer = reactive({ dragging: false, offset: 0 });
 
     function commit() {
         if (!drag?.dirty) {
@@ -89,7 +65,7 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
             current.target.releasePointerCapture(current.pointer);
         }
 
-        page()[axis]--;
+        pointer.dragging = false;
     }
 
     function stop(e: PointerEvent) {
@@ -107,6 +83,7 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
             role='separator'
             ${attributes}
             ${{
+                class: () => pointer.dragging && 'shell-handle--dragging',
                 onlostpointercapture: stop,
                 onpointercancel: stop,
                 onpointerdown: function(this: HTMLElement, e: PointerEvent) {
@@ -132,8 +109,7 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
                         target: this,
                         update
                     };
-                    // On the root, so the cursor holds wherever the pointer goes.
-                    page()[axis]++;
+                    pointer.dragging = true;
                 },
                 onpointermove: function(this: HTMLElement, e: PointerEvent) {
                     let bounds = this.getBoundingClientRect();

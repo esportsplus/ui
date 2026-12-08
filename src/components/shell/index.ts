@@ -1,10 +1,9 @@
 import { flush, onCleanup, reactive, read, root, signal, untrack, write, type ReactiveArray } from '@esportsplus/reactivity';
-import { component, html, render, setProperties, type Attributes, type Renderable } from '@esportsplus/template';
+import { component, html, render, type Attributes, type Renderable } from '@esportsplus/template';
 import icon from '~/components/icon';
 import tooltip from '~/components/tooltip';
 import type { Controller, Item, Row } from '~/components/tooltip/menu';
 import type { Options as Scrollbar } from '~/modifiers/scrollbar';
-import { bound } from '~/shared/bound';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
 import { group, launcher, type Catalog, type Context, type Kind } from './group';
@@ -58,8 +57,6 @@ type Side = 'bottom' | 'left' | 'right' | 'top';
 
 // A collapsed sibling of a maximized group keeps this much (px) to click back into.
 const COLLAPSED = 80;
-
-const SWEEP_STATE = Symbol('shell.sweep.root');
 
 // How long (ms) the layout's width waits for a resize to settle before the state takes it.
 const SETTLE = 100;
@@ -132,17 +129,6 @@ function mounted(layout: Layout) {
     }
 
     return ids;
-}
-
-// Sweeps under way, counted across every shell; the root selects nothing while there are any.
-function page() {
-    return bound(document.documentElement, SWEEP_STATE, (element) => {
-        let state = reactive({ sweeping: 0 });
-
-        setProperties(element, { class: () => state.sweeping > 0 && 'shell-sweeping' });
-
-        return state;
-    });
 }
 
 // What the layout shows: under a zoom, its groups fill the main area together, docked or not; otherwise the main
@@ -507,15 +493,16 @@ const shell = component(
             state,
             // Held down with the modifier, a press sweeps: every group the pointer crosses into is picked, and letting go
             // after leaving the first zooms to every pick at once. A press that stays in its group is a click, which
-            // picks or unpicks it instead.
+            // picks or unpicks it instead. Nothing it passes over is selected: the selection is refused as it starts,
+            // since a rule over the whole page would restyle every element as the sweep begins and ends.
             sweep(e: PointerEvent, group: string) {
                 let swept = [group];
 
                 function end(event: PointerEvent) {
-                    page().sweeping--;
                     window.removeEventListener('pointercancel', end);
                     window.removeEventListener('pointermove', move);
                     window.removeEventListener('pointerup', end);
+                    window.removeEventListener('selectstart', still);
 
                     if (swept.length < 2) {
                         return;
@@ -549,14 +536,18 @@ const shell = component(
                     write(picks, [...new Set([...read(picks), ...swept])]);
                 }
 
+                function still(event: Event) {
+                    event.preventDefault();
+                }
+
                 if (e.button !== 0) {
                     return;
                 }
 
-                page().sweeping++;
                 window.addEventListener('pointercancel', end);
                 window.addEventListener('pointermove', move);
                 window.addEventListener('pointerup', end);
+                window.addEventListener('selectstart', still);
             }
         };
 

@@ -23,6 +23,12 @@
     syntax: '*';
 }
 
+// The sidebars' sizes and the space they take, which the script and the state classes change on the layout itself.
+$sidebar-space: (
+    '--left', '--left-keep', '--left-push', '--left-room', '--left-size', '--left-width',
+    '--right', '--right-claim', '--right-keep', '--right-push', '--right-room', '--right-size', '--right-width'
+);
+
 // Sized by what holds it: the groups' minimum widths would otherwise widen a grid or flex parent past its own width.
 .shell {
     contain: inline-size;
@@ -587,33 +593,16 @@
     }
 }
 
-// The page takes the separator's cursor for the length of a resize, selects nothing it sweeps over, and the frame
-// follows a sidebar's border without easing.
-:root.shell-resizing {
-    &,
-    * {
-        user-select: none;
-    }
-
-    &--x,
-    &--x * {
-        cursor: col-resize;
-    }
-
-    &--y,
-    &--y * {
-        cursor: row-resize;
-    }
-
-    .shell-frame {
-        transition: none;
+// Custom properties inherit, so a sidebar's size changing on the layout would restyle every element in it on each frame
+// of a resize or a swipe. Only the frame and its children read the sizes, so they stop at whatever those hold. Without
+// weight, so a layout nested right there still sets its own.
+:where(.shell-parking, .shell-frame > .shell-center > *, .shell-frame > .shell-main > *, .shell-frame > .shell-sidebar > *) {
+    @each $property in $sidebar-space {
+        #{$property}: initial;
     }
 }
 
-// A modifier-held sweep across groups selects nothing it passes over.
-:root.shell-sweeping {
-    &,
-    * {
-        user-select: none;
-    }
+// The frame follows a sidebar's border without easing for the length of its resize.
+.shell-frame:has(> .shell-handle--dragging) {
+    transition: none;
 }
