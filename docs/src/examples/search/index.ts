@@ -1,4 +1,4 @@
-import { command, search } from '@esportsplus/ui/components';
+import { button, command, nav, search } from '@esportsplus/ui/components';
 import { reactive } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
 import type { Tab } from '@esportsplus/ui/components/command';
@@ -18,6 +18,8 @@ const INPUT_STYLES: Style[] = [
     { class: 'input--surface', label: 'Surface' },
     { class: 'input--surface-primary', label: 'Surface primary' }
 ];
+
+const PAGES = ['Accordion', 'Button', 'Card', 'Command', 'Input', 'Search', 'Shell', 'Tooltip'];
 
 const WIDTH = 'width: min(100%, 320px);';
 
@@ -90,6 +92,56 @@ export default {
             },
             styles: BUTTON_STYLES,
             title: 'button · opens a dialog'
+        },
+        {
+            render: (style: string) => {
+                let filter = reactive({ query: '' }),
+                    state = reactive({ active: false });
+
+                return html`
+                    <div style='${WIDTH} min-height: 340px;'>
+                        ${search.drawer(
+                            {
+                                [search.drawer.field]: {
+                                    class: style,
+                                    oninput: (e: Event) => {
+                                        filter.query = (e.currentTarget as HTMLInputElement).value.trim().toLowerCase();
+                                    },
+                                    placeholder: 'Search components…'
+                                },
+                                glass: true,
+                                hints: [
+                                    { keys: ['escape'], label: 'Close' },
+                                    { keys: ['up', 'down'], label: 'Navigate' },
+                                    { keys: ['enter'], label: 'Select' }
+                                ],
+                                legend: () => state.active ? button.kbd({ key: 'escape' }) : button.kbd({ key: '/' }),
+                                state
+                            },
+                            html`
+                                <div style='padding: var(--size-100);'>
+                                    ${nav.tree({
+                                        sections: [{
+                                            groups: [{
+                                                links: PAGES.map((page) => ({
+                                                    label: page,
+                                                    onclick: () => {
+                                                        state.active = false;
+                                                    },
+                                                    visible: () => page.toLowerCase().includes(filter.query)
+                                                }))
+                                            }],
+                                            label: 'Components'
+                                        }]
+                                    })}
+                                </div>
+                            `
+                        )}
+                    </div>
+                `;
+            },
+            styles: INPUT_STYLES,
+            title: 'drawer · opens around the field, glass + hints'
         }
     ]
 } satisfies Entry;
