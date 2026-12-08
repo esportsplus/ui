@@ -9,17 +9,26 @@
     // How far the tab strip and the sidebar toggles sit in from the layout's edges; the headers take their height from
     // their tabs and this, rather than a set height.
     --inset: 6px;
-    // The room each sidebar makes beside the main area: none while it is closed.
+    // The space each sidebar takes at its edge: none while it is closed.
     --left: 0px;
+    // What a shrinking sidebar holds the main area to; one that shifts or overlays leaves it its width.
+    --left-keep: 0px;
+    // How far a shifting sidebar moves the main area.
+    --left-push: 0px;
+    // The column a shrinking sidebar takes beside the main area.
+    --left-room: 0px;
     // Each sidebar's width: '--space' until a resize sets '--{side}-size', held between the bounds and short of leaving
-    // the main area less than '--main-min-width'. The left yields to the right's claim and the right takes what
-    // remains, so neither depends on the other in a cycle.
-    --left-width: clamp(var(--sidebar-min-width), var(--left-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--main-min-width) - var(--right-claim)));
+    // the main area less than its '--{side}-keep'. The left yields to the right's claim and the right takes what remains,
+    // so neither depends on the other in a cycle.
+    --left-width: clamp(var(--sidebar-min-width), var(--left-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--left-keep) - var(--right-claim)));
     --main-min-width: 320px;
     --right: 0px;
-    // The right sidebar's width before the left's, which the left makes room for: none while it is closed.
+    // The width an open, shrinking right sidebar takes before the left's, which the left makes room for.
     --right-claim: 0px;
-    --right-width: clamp(var(--sidebar-min-width), var(--right-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--main-min-width) - var(--left)));
+    --right-keep: 0px;
+    --right-push: 0px;
+    --right-room: 0px;
+    --right-width: clamp(var(--sidebar-min-width), var(--right-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--right-keep) - var(--left-room)));
     --sidebar-max-width: calc(100% - 88px);
     --sidebar-min-width: 200px;
     --slide-duration: 300ms;
@@ -39,14 +48,24 @@
         --left: var(--left-width);
     }
 
-    // An open sidebar pushes the main area aside here rather than narrowing it.
-    &--narrow {
-        --main-min-width: 0px;
-    }
-
     &--right-open {
         --right: var(--right-width);
+    }
+
+    &--right-open#{&}--right-shrink {
         --right-claim: clamp(var(--sidebar-min-width), var(--right-size, var(--space)), var(--sidebar-max-width));
+    }
+
+    // Each sidebar's style turns its space into a column beside the main area, or a shift of the main area.
+    @each $side in 'left' 'right' {
+        &--#{$side}-shift {
+            --#{$side}-push: var(--#{$side});
+        }
+
+        &--#{$side}-shrink {
+            --#{$side}-keep: var(--main-min-width);
+            --#{$side}-room: var(--#{$side});
+        }
     }
 
     &-dock-target,
@@ -117,7 +136,7 @@
             --z-index: 30;
         }
 
-        :is(:active, :hover) {
+        &-grip:is(:active, :hover) {
             --handle-color: var(--color-primary-400);
             // Just inside the main area's edge.
             --handle-inset: 3px;

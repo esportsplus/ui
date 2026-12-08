@@ -55,20 +55,9 @@
         // The sidebar renders ahead of its resize handle, so the peek is read off the sibling. As ':has()' on the frame
         // it made the frame, which holds the whole layout, an anchor: every state class changed or node added anywhere
         // inside it then restyled all of it.
-        &--#{$side}-open:not(&--narrow) > &-frame > &-sidebar-resize--#{$side},
-        &:not(&--narrow) > &-frame > &-sidebar--#{$side}.--peek ~ &-sidebar-resize--#{$side} {
+        &--#{$side}-open > &-frame > &-sidebar-resize--#{$side},
+        & > &-frame > &-sidebar--#{$side}.--peek ~ &-sidebar-resize--#{$side} {
             display: block;
-        }
-    }
-
-    // Narrow, the left sidebar pushes the main area aside and the right one slides it over, keeping it readable. Moved
-    // rather than laid out again, as it keeps its width.
-    &--narrow > &-frame {
-        grid-template-columns: 0px 100% 0px;
-
-        > .shell-center,
-        > .shell-main {
-            translate: calc(var(--left) - var(--right)) 0;
         }
     }
 
@@ -240,12 +229,13 @@
         z-index: var(--z-index);
     }
 
-    // The sidebars either side of the center, each column the room its sidebar makes. Clipped, so a closed sidebar
-    // waits off its edge. The columns step rather than ease, so the main area is laid out once for a slide instead of
-    // on each of its frames: as a sidebar starts to close, and once it has slid in over the main area as it opens.
+    // The sidebars either side of the center, each column the room a shrinking sidebar makes. Clipped, so a closed
+    // sidebar waits off its edge. The columns step rather than ease, so the main area is laid out once for a slide
+    // instead of on each of its frames: as a sidebar starts to close, and once it has slid in over the main area as it
+    // opens. A shifting sidebar moves the main area instead, which keeps its width, so it is moved rather than laid out.
     &-frame {
-        --left-column: var(--left);
-        --right-column: var(--right);
+        --left-column: var(--left-room);
+        --right-column: var(--right-room);
         display: grid;
         flex: 1;
         grid-template-columns: var(--left-column) minmax(0, 1fr) var(--right-column);
@@ -262,6 +252,7 @@
         > .shell-main {
             grid-column: 2;
             transition: translate var(--slide-duration) var(--slide-timing-function);
+            translate: calc(var(--left-push) - var(--right-push)) 0;
         }
     }
 
@@ -440,7 +431,8 @@
         display: none;
     }
 
-    // A sidebar over its column, sliding in from its edge; peeking shows it over the main area, which keeps its place.
+    // A sidebar over its column, sliding in from its edge; overlaying or peeking, it shows over the main area, which keeps
+    // its place.
     &-sidebar {
         background-color: var(--background);
         display: flex;
@@ -470,8 +462,7 @@
             }
         }
 
-        // A separator straddling an open or peeking sidebar's inner border, only where the sidebar narrows or covers
-        // the main area rather than pushing it.
+        // A separator straddling an open or peeking sidebar's inner border.
         &-resize {
             display: none;
             inset-block: 0;

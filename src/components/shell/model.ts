@@ -20,23 +20,25 @@ type Group = {
     surfaces: Surface[];
 };
 
+type Edge = 'left' | 'right';
+
 type Layout = {
     active: string | null;
     bottom: Dock & { maximized: boolean; size: number };
-    left: Dock;
+    left: Sidebar;
     // The focused main group, or the last focused while a dock holds focus.
     main: string | null;
     maximized: string | null;
     // Which of the two trees 'root' shows: mobile's once it has one of its own, otherwise desktop's.
     mode: Mode;
-    right: Dock;
+    right: Sidebar;
     root: Node | null;
     // Each zoom narrows the view to a set of groups, the last one showing; leaving a zoom returns to the one before.
     zoom: Zoom[];
 };
 
-// A narrow layout is mobile. Mobile shows the desktop tree until it is rearranged there, which gives it a tree of its own
-// from then on; picking a tab is no rearrangement.
+// Which tree the app shows, as it decides from the layout's width. Mobile shows the desktop tree until it is rearranged
+// there, which gives it a tree of its own from then on; picking a tab is no rearrangement.
 type Mode = 'desktop' | 'mobile';
 
 type Node = Group | Split;
@@ -54,6 +56,8 @@ type Options = {
     sharing?: Sharing;
     // Restores the layout's tree once it reads back, unless the tree changed first, and saves it after each change.
     store?: Store;
+    // How each sidebar makes room as it opens; each overlays unless set.
+    style?: Partial<Record<Edge, Style>>;
 };
 
 type Placement = 'bottom' | 'left' | 'right';
@@ -71,6 +75,9 @@ type Sharing = {
 
 type Side = 'after' | 'before';
 
+// A sidebar's dock, and how it makes room as it opens.
+type Sidebar = Dock & { style: Style };
+
 type Split = {
     children: Node[];
     direction: Direction;
@@ -79,6 +86,10 @@ type Split = {
     // Fractions of the split, one per child, summing to 1.
     sizes: number[];
 };
+
+// How an open sidebar makes room: 'overlay' covers the layout and closes on a click outside it, 'shift' slides the main
+// area aside at its full width, 'shrink' narrows the main area beside it.
+type Style = 'overlay' | 'shift' | 'shrink';
 
 // What a tab shows: 'kind' names the catalog entry that titles and renders it. An unsortable surface stays in its
 // group; alone there, the group is static and shows it without a tab strip.
@@ -97,6 +108,9 @@ type Zoom = { groups: string[]; maximized: string | null };
 const BOTTOM_SIZE = 0.25;
 
 const KEY = 'shell';
+
+// Writes the layout's measured width; only the shell holds it, so apps read 'width' but never set it.
+const MEASURE = Symbol('shell.measure');
 
 // A pane never shrinks below this share of its split.
 const MIN_FRACTION = 0.1;
@@ -430,7 +444,7 @@ function zoomed(previous: Layout, next: Layout) {
 
 // The layout's one source of truth: an immutable tree in a signal, replaced whole by each operation. Structural
 // operations restore a maximized group first, as moving panes around under it would leave it covering the wrong one.
-const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, store }: Options = {}) => {
+const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, store, style = {} }: Options = {}) => {
     let counter = 1,
         touched = false,
         // Each mode's tree, mobile's null while it shows desktop's.
@@ -438,14 +452,16 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
         layout = signal<Layout>(normalizeLayout({
             active: null,
             bottom: { maximized: false, open: open.bottom ?? true, size: BOTTOM_SIZE },
-            left: { open: open.left ?? true, size: null },
+            left: { open: open.left ?? true, size: null, style: style.left ?? 'overlay' },
             main: null,
             maximized: null,
             mode: 'desktop',
-            right: { open: open.right ?? true, size: null },
+            right: { open: open.right ?? true, size: null, style: style.right ?? 'overlay' },
             root: trees.desktop,
             zoom: []
-        }));
+        })),
+        // Whole pixels, 0 until the shell has measured itself.
+        width = signal(0);
 
     advance(trees.desktop);
     advance(trees.mobile);
@@ -970,6 +986,17 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
             });
         },
 
+        // How the sidebar makes room as it opens. Not a tree change, so nothing is saved.
+        style(edge: Edge, value: Style) {
+            let current = read(layout);
+
+            if (current[edge].style === value) {
+                return;
+            }
+
+            write(layout, { ...current, [edge]: { ...current[edge], style: value } });
+        },
+
         // Shows or hides the dock, flipping it unless 'open' says which; a dock without groups counts as hidden. One
         // opening without a group gets an empty one, so its empty state has somewhere to render.
         toggle(placement: Placement, open?: boolean) {
@@ -1007,6 +1034,11 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
         // Returns to the view before the current zoom, with the group it had maximized.
         unzoom,
 
+        // The layout's width in whole pixels as the shell last measured it, settled after a resize; 0 until measured.
+        get width() {
+            return read(width);
+        },
+
         // Narrows the view to these groups, filling the layout with them in their arrangement. Stepping back out
         // restores the group maximized before it.
         zoom(groups: string[]) {
@@ -1026,11 +1058,15 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
                     zoom: [...current.zoom, { groups: level, maximized: current.maximized }]
                 };
             });
+        },
+
+        [MEASURE](value: number) {
+            write(width, Math.round(value));
         }
     };
 };
 
 
 export default state;
-export { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, fixed, MIN_FRACTION, stationary };
-export type { Area, Direction, Dock, Group, Layout, Mode, Node, Placement, Saved, Sharing, Side, Split, Store, Surface, Zoom };
+export { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, fixed, MEASURE, MIN_FRACTION, stationary };
+export type { Area, Direction, Dock, Edge, Group, Layout, Mode, Node, Placement, Saved, Sharing, Side, Sidebar, Split, Store, Style, Surface, Zoom };

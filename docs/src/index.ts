@@ -1,6 +1,7 @@
 // Declares the library's layer order before any layered stylesheet can claim a place in it.
 import '@esportsplus/ui/layer.scss';
 import './ui';
+import { effect, untrack } from '@esportsplus/reactivity';
 import { fallback, html, middleware, render } from 'docs/app';
 import { toaster } from 'docs/components/toaster';
 import { themeSwitcher } from 'docs/components/theme-switcher';
@@ -12,10 +13,15 @@ import redirect from 'docs/middleware/redirect/index';
 import 'docs/data/theme';
 
 
+// At or below this width (px) the navigation shifts the page aside and the mobile tree shows; above it, the navigation
+// narrows the page.
+const NARROW = 1024;
+
+
 // The navigation as a static left sidebar beside the routed page, each a single surface that stays where it is. The
 // navigation starts open on desktop and closed on small screens.
 let layout = shell.state({
-    open: { left: !matchMedia('(max-width: 1024px)').matches },
+    open: { left: !matchMedia(`(max-width: ${NARROW}px)`).matches },
     root: {
         children: [
             {
@@ -36,7 +42,23 @@ let layout = shell.state({
         id: 'split-1',
         kind: 'split',
         sizes: [0.25, 0.75]
+    },
+    style: { left: matchMedia(`(max-width: ${NARROW}px)`).matches ? 'shift' : 'shrink' }
+});
+
+effect(() => {
+    let width = layout.width;
+
+    if (width === 0) {
+        return;
     }
+
+    let narrow = width <= NARROW;
+
+    untrack(() => {
+        layout.mode(narrow ? 'mobile' : 'desktop');
+        layout.style('left', narrow ? 'shift' : 'shrink');
+    });
 });
 
 

@@ -137,7 +137,8 @@ type WorkspaceEditorContext = {
 type WorkspaceEditorController = Pick<EditorController, 'dispose' | 'document' | 'focus' | 'host' | 'scroller' | 'select'>;
 
 
-// At or below this width the explorer pushes the editors aside as it opens, rather than narrowing them.
+// At or below this width (px) the explorer shifts the editors aside as it opens and the mobile tree shows; above it, the
+// explorer narrows them.
 const NARROW = 520;
 
 
@@ -506,6 +507,23 @@ const workspace = ({
 
                 untrack(() => {
                     treeState.selected = path;
+                });
+            });
+
+            effect(() => {
+                let width = model.layout.width;
+
+                if (width === 0) {
+                    return;
+                }
+
+                let narrow = width <= NARROW,
+                    style = narrow ? 'shift' as const : 'shrink' as const;
+
+                untrack(() => {
+                    model.layout.mode(narrow ? 'mobile' : 'desktop');
+                    model.layout.style('left', style);
+                    model.layout.style('right', style);
                 });
             });
 
@@ -1223,7 +1241,6 @@ const workspace = ({
                         </span>
                     </div>
                 `,
-                narrow: NARROW,
                 sidebars: {
                     left: { hover: true, label: 'File explorer', resizable: true },
                     right: { hover: true, label: 'File explorer', resizable: true }

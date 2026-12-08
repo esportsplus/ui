@@ -1,4 +1,4 @@
-import { effect, flush, reactive } from '@esportsplus/reactivity';
+import { effect, flush, onCleanup, reactive } from '@esportsplus/reactivity';
 import { html, type Attributes, type Renderable } from '@esportsplus/template';
 import button from '~/components/button';
 import { drag } from '~/shared/drag';
@@ -49,8 +49,6 @@ type Toggle = Attributes & {
 type Sidebars = {
     frames: Record<Edge, Frame>;
     id: string;
-    // Whether an open sidebar pushes the main area aside rather than narrowing it.
-    narrow: () => boolean;
     options: Partial<Record<Edge, Options>>;
     // Whether the edge's dock holds a single static surface: only then does the sidebar itself swipe closed.
     stationary: (edge: Edge) => boolean;
@@ -94,20 +92,19 @@ function leave(sidebars: Sidebars, edge: Edge, e: PointerEvent) {
     frame.peeking = false;
 }
 
-// A narrow layout closes the other sidebar itself, whatever opened this one.
 function open(sidebars: Sidebars, edge: Edge) {
     sidebars.frames[edge].peeking = false;
     sidebars.state.toggle(edge, true);
 }
 
-// Shows 'shown' pixels of a sidebar 'width' wide. In a narrow layout the main area slides with it, so the space beside it
-// follows the pointer; elsewhere the sidebar passes over the main area, which keeps its layout until the sidebar
+// Shows 'shown' pixels of a sidebar 'width' wide. A shifting sidebar slides the main area with it, so the space beside
+// it follows the pointer; otherwise the sidebar passes over the main area, which keeps its layout until the sidebar
 // settles.
 function reveal(sidebars: Sidebars, edge: Edge, width: number, shown: number) {
     let clamped = Math.max(0, Math.min(width, shown)),
         frame = sidebars.frames[edge];
 
-    frame.space = sidebars.narrow() ? `${clamped}px` : undefined;
+    frame.space = sidebars.state.layout[edge].style === 'shift' ? `${clamped}px` : undefined;
     frame.translate = `${(clamped - width) * direction(edge)}px 0`;
 }
 
@@ -215,7 +212,8 @@ const resizer = (sidebars: Sidebars, edge: Edge) => separator(
 
 // The sidebar around its dock's groups. A static one drags toward its edge to close: past a quarter of its width or
 // flicked it closes, otherwise it slides back; a tabbed one leaves its presses to the tabs. Closing it with focus
-// inside hands focus to its toggle.
+// inside hands focus to its toggle. An open overlay closes on a click anywhere outside it, toggles included, and the
+// click goes no further; menus and tooltips in the top layer, and its own separator, count as inside.
 const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) => {
     let current = sidebars.frames[edge],
         gesture = drag({
@@ -274,6 +272,36 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
                         element.inert = !visible;
                     });
 
+                    effect(() => {
+                        let { open, style } = sidebars.state.layout[edge];
+
+                        if (!open || style !== 'overlay') {
+                            return;
+                        }
+
+                        // A keyboard click (detail 0) is left alone, so focus moved outside keeps its own action.
+                        let dismiss = (e: MouseEvent) => {
+                            let target = e.target as Element | null;
+
+                            if (
+                                e.detail === 0 ||
+                                !target?.isConnected ||
+                                element.contains(target) ||
+                                current.resize?.contains(target) ||
+                                target.closest(':popover-open')
+                            ) {
+                                return;
+                            }
+
+                            e.preventDefault();
+                            e.stopPropagation();
+                            close(sidebars, edge);
+                        };
+
+                        window.addEventListener('click', dismiss, { capture: true });
+                        onCleanup(() => window.removeEventListener('click', dismiss, { capture: true }));
+                    });
+
                     // Links would otherwise start a native drag-and-drop mid-swipe and cancel the pointer.
                     on(element, 'dragstart', (e) => {
                         if (sidebars.stationary(edge)) {
@@ -287,7 +315,7 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
                     on(element, 'pointerup', gesture.onpointerup, { direct: true });
                 },
                 onkeydown: (e: KeyboardEvent) => {
-                    if (e.key === 'Escape' && !e.defaultPrevented && (current.peeking || sidebars.stationary(edge))) {
+                    if (e.key === 'Escape' && !e.defaultPrevented && (current.peeking || sidebars.stationary(edge) || sidebars.state.layout[edge].style === 'overlay')) {
                         e.preventDefault();
                         hide();
                     }

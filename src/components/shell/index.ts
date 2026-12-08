@@ -1,4 +1,4 @@
-import { effect, flush, onCleanup, reactive, read, root, signal, untrack, write, type ReactiveArray } from '@esportsplus/reactivity';
+import { flush, onCleanup, reactive, read, root, signal, untrack, write, type ReactiveArray } from '@esportsplus/reactivity';
 import { component, html, render, setProperties, type Attributes, type Renderable } from '@esportsplus/template';
 import icon from '~/components/icon';
 import tooltip from '~/components/tooltip';
@@ -8,7 +8,7 @@ import { bound } from '~/shared/bound';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
 import { group, launcher, type Catalog, type Context, type Kind } from './group';
-import state, { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, MIN_FRACTION, stationary, type Group, type Layout, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Surface } from './model';
+import state, { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, MEASURE, MIN_FRACTION, stationary, type Group, type Layout, type Mode, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Style, type Surface } from './model';
 import { resized, separator } from './resize';
 import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle } from './sidebar';
 import subtree from './subtree';
@@ -34,9 +34,6 @@ type A = Attributes & {
     held?: 'hide' | 'move' | 'show';
     // Tabs show their kind's icon alone, closing from their menu.
     icons?: boolean;
-    // At or below this width (px) of the layout, it is mobile: an open sidebar pushes the main area aside, one at a time,
-    // and the main area shows the mobile tree.
-    narrow?: number;
     onconnect?: never;
     // Each sidebar's label, whether it peeks while the pointer rests on its edge, and whether it resizes.
     sidebars?: Partial<Record<Edge, Options>>;
@@ -62,9 +59,10 @@ type Side = 'bottom' | 'left' | 'right' | 'top';
 // A collapsed sibling of a maximized group keeps this much (px) to click back into.
 const COLLAPSED = 80;
 
-const NARROW = 1024;
-
 const SWEEP_STATE = Symbol('shell.sweep.root');
+
+// How long (ms) the layout's width waits for a resize to settle before the state takes it.
+const SETTLE = 100;
 
 // Where a tab dropped on a group's edge goes: beside it along the axis, before or after it.
 const EDGES = {
@@ -225,13 +223,13 @@ function under(workspace: HTMLElement, x: number, y: number) {
 // of. An empty group offers the catalog. A surface's content is rendered once and moved, never rebuilt, so it keeps
 // its state across every layout change until its tab closes.
 //
-// A sidebar slides over the main area's edge and makes room as it opens; in a narrow layout, which is mobile, it pushes
-// the main area aside, one at a time. The main area's top right header shows whether the layout is desktop or mobile,
-// each remembering its own arrangement once mobile is rearranged. Its toggle sits in its top
-// corner, and a closed sidebar's edge holds a handle to drag it out by. A sidebar holding a single unsortable surface
+// A sidebar slides in from its edge and, as its state's style has it, overlays the layout, shifts the main area aside or
+// shrinks it. The state holds the layout's width, so the app picks each sidebar's style and the desktop or mobile tree
+// from it; the main area's top right header shows which tree is showing. A sidebar's toggle sits in its top corner,
+// and a closed sidebar's edge holds a handle to drag it out by. A sidebar holding a single unsortable surface
 // is static: it shows the surface without tabs, takes no drops, and swipes closed toward its edge.
 const shell = component(
-    function({ actions = [], catalog, empty, held = 'move', icons = false, narrow: breakpoint = NARROW, sidebars: options = {}, sort, state, submenus = {}, tabs = {}, ...attributes }: A) {
+    function({ actions = [], catalog, empty, held = 'move', icons = false, sidebars: options = {}, sort, state, submenus = {}, tabs = {}, ...attributes }: A) {
         let adding: Controller | undefined,
             // The add menu shows, opened from 'subject.group''s add button.
             added = reactive({ active: false }),
@@ -251,19 +249,18 @@ const shell = component(
             // The main area's and bottom dock's elements, beside the sidebars' frames, so rebuilding a region parks only
             // the hosts inside it.
             regions: Partial<Record<'bottom' | 'main', HTMLElement>> = {},
-            size = reactive({ height: 0, width: 0 }),
+            size = reactive({ height: 0 }),
+            // The pending write of a resized width, until the resize settles.
+            settling: ReturnType<typeof setTimeout> | undefined,
             // Each tab strip's group, so a tab sorted into a strip moves into its group.
             strips = new WeakMap<ReactiveArray<Surface>, string>(),
             subject = reactive({ group: '', surface: '' }),
             unobserve: VoidFunction | undefined,
             workspace: HTMLElement | undefined;
 
-        let narrow = () => size.width > 0 && size.width <= breakpoint;
-
         let edges: Sidebars = {
             frames,
             id: `shell-${crypto.randomUUID().slice(0, 8)}`,
-            narrow,
             options,
             stationary: (edge) => stationary(state.layout.root, edge),
             state
@@ -902,9 +899,7 @@ const shell = component(
                     hidden: () => kind() !== name || (typeof item.hidden === 'function' ? !!item.hidden() : !!item.hidden)
                 })))
             ],
-            last = '',
-            // Which sidebars were open on the previous layout write, so the narrow rule knows which one just opened.
-            was = { left: state.layout.left.open, right: state.layout.right.open };
+            last = '';
 
         onCleanup(() => {
             for (let host of hosts.values()) {
@@ -915,25 +910,6 @@ const shell = component(
             hosts.clear();
         });
 
-        effect(() => {
-            let mode = narrow() ? 'mobile' as const : 'desktop' as const;
-
-            untrack(() => state.mode(mode));
-        });
-
-        // Narrow, one sidebar opens at a time, however it was opened: the one opening last stays and the other closes.
-        // Both open on turning narrow, or opened together, leaves the left.
-        effect(() => {
-            let { left, right } = state.layout,
-                before = was;
-
-            was = { left: left.open, right: right.open };
-
-            if (narrow() && left.open && right.open) {
-                untrack(() => state.toggle(before.left && !before.right ? 'left' : 'right', false));
-            }
-        });
-
         return html`
             <div
                 class='shell'
@@ -941,19 +917,35 @@ const shell = component(
                 ${{
                     class: [
                         () => read(carrying) !== null && 'shell--dragging',
-                        () => narrow() && 'shell--narrow',
                         () => (frames.left.dragging || frames.right.dragging) && 'shell--sliding',
                         () => open('left') && 'shell--left-open',
-                        () => open('right') && 'shell--right-open'
+                        () => `shell--left-${state.layout.left.style}`,
+                        () => open('right') && 'shell--right-open',
+                        () => `shell--right-${state.layout.right.style}`
                     ],
+                    // Measured at once, so the app picks its styles before the first paint; a resize then writes the
+                    // width once it settles. A shell not yet in the document measures 0 and waits for the observer.
                     onconnect: (element: HTMLElement) => {
                         workspace = element;
+                        queueMicrotask(() => {
+                            let width = element.getBoundingClientRect().width;
+
+                            if (width > 0) {
+                                state[MEASURE](width);
+                            }
+                        });
                         unobserve = observe(element, ([entry]) => {
+                            let width = entry.contentRect.width;
+
                             size.height = entry.contentRect.height;
-                            size.width = entry.contentRect.width;
+                            clearTimeout(settling);
+                            settling = setTimeout(() => state[MEASURE](width), SETTLE);
                         });
                     },
-                    ondisconnect: () => unobserve?.(),
+                    ondisconnect: () => {
+                        clearTimeout(settling);
+                        unobserve?.();
+                    },
                     onwindowblur: () => write(picks, []),
                     onwindowkeydown: (e: KeyboardEvent) => {
                         if (e.key === 'Escape' && read(picks).length) {
@@ -1043,4 +1035,4 @@ const layout: typeof shell & { state: typeof state } = Object.assign(shell, { st
 
 
 export default layout;
-export type { Catalog, Item, Kind, Layout, Node, Placement, Saved, Sharing, Store, Surface };
+export type { Catalog, Item, Kind, Layout, Mode, Node, Placement, Saved, Sharing, Store, Style, Surface };

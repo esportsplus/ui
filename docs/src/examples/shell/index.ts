@@ -1,4 +1,4 @@
-import { reactive } from '@esportsplus/reactivity';
+import { effect, reactive, untrack } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
 import { shell } from '@esportsplus/ui/components';
 import type { Catalog, Node, Placement, Surface } from '@esportsplus/ui/components/shell';
@@ -64,7 +64,8 @@ const catalog: Catalog = {
     }
 };
 
-// The demos' frames are narrower than an app's, so they turn mobile only at a phone's width.
+// At or below this width (px) the demos' sidebars overlay the layout and the mobile tree shows; above it, they shrink
+// the main area beside them. The demos' frames are narrower than an app's, so they turn mobile only at a phone's width.
 const NARROW = 480;
 
 
@@ -94,9 +95,31 @@ function grid(rows: number, columns: number): Node {
 function demo(root: Node | null = null, icons = false) {
     return html`
         <div class='shell-demo'>
-            ${shell({ catalog, icons, narrow: NARROW, state: shell.state({ root }) })}
+            ${shell({ catalog, icons, state: responsive(shell.state({ root })) })}
         </div>
     `;
+}
+
+// Each demo picks its sidebars' style and its tree from its own width.
+function responsive(state: ReturnType<typeof shell.state>) {
+    effect(() => {
+        let width = state.width;
+
+        if (width === 0) {
+            return;
+        }
+
+        let narrow = width <= NARROW,
+            style = narrow ? 'overlay' as const : 'shrink' as const;
+
+        untrack(() => {
+            state.mode(narrow ? 'mobile' : 'desktop');
+            state.style('left', style);
+            state.style('right', style);
+        });
+    });
+
+    return state;
 }
 
 // A static navigation on the left, a single surface that stays put, and a tabbed sidebar on the right that peeks
@@ -124,9 +147,8 @@ function sidebars() {
                         title: 'Navigation'
                     }
                 },
-                narrow: NARROW,
                 sidebars: { left: { label: 'Navigation', resizable: true }, right: { hover: true, label: 'Details', resizable: true } },
-                state: shell.state({
+                state: responsive(shell.state({
                     open: { right: false },
                     root: {
                         children: [
@@ -144,7 +166,7 @@ function sidebars() {
                         kind: 'split',
                         sizes: [0.2, 0.6, 0.2]
                     }
-                })
+                }))
             })}
         </div>
     `;
