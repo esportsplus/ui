@@ -107,6 +107,9 @@ const DELAY = 180;
 
 const ENTER = 0.15;
 
+// Marks the element under the pointer while an item is carried.
+const GRABBING = 'data-sortable-grabbing';
+
 // Treats the item as hanging below the grab point, so a centered grab still swings.
 const HANG = 0.5;
 
@@ -138,6 +141,8 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
         carried = false,
         // 'current' is the list the item sits in now.
         current = source,
+        // The element under the pointer, marked to show the grabbing cursor over its own.
+        cursor: Element | null = null,
         frame = 0,
         from = source.items.indexOf(value),
         hole: Rect | null = null,
@@ -221,6 +226,7 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
 
         carried = value;
         page().carrying += value ? 1 : -1;
+        grab(value ? document.elementFromPoint(x, y) : null);
     }
 
     // Takes the item out of its list for the target outside every list it was let go over, landing its copy on the
@@ -333,6 +339,18 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
         }
 
         relocate(target, index);
+    }
+
+    // The root's cursor reaches only what sets none of its own, so the element under the pointer is marked as well.
+    // Marking every element from the root instead would restyle the whole page on lift and again on drop.
+    function grab(element: Element | null) {
+        if (element === cursor) {
+            return;
+        }
+
+        cursor?.removeAttribute(GRABBING);
+        cursor = element;
+        element?.setAttribute(GRABBING, '');
     }
 
     // A drag lands where it was let go; one whose list went with it just stops.
@@ -723,6 +741,10 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
             x = e.clientX;
             y = e.clientY;
             sample(tracked, x - originX, y - originY);
+
+            if (carried) {
+                grab(e.target as Element);
+            }
         },
         start: activate
     });
