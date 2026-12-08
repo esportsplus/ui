@@ -208,7 +208,7 @@ function filter({
 
         return inlineEdit({
             [inlineEdit.display]: { disabled },
-            class: 'range-edit range-filter-tip',
+            class: 'range-filter-tip',
             label: name(index),
             onsave: (text: string) => {
                 let parsed = Number(text.replace(NON_NUMERIC_CHARACTERS, ''));

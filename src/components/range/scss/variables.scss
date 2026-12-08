@@ -70,13 +70,6 @@
     }
 
 
-    // Chained through '.inline-edit' so these win over the inline edit's own regardless of stylesheet order.
-    &-edit.inline-edit > .inline-edit-display,
-    &-edit.inline-edit > .inline-edit-field {
-        --border-radius: var(--border-radius-300);
-        --padding-end: var(--padding-start);
-    }
-
     // Filling its box from the start edge by default.
     &-fill {
         --background: var(--color-primary-500);
@@ -86,6 +79,17 @@
         --right: auto;
         --top: 0px;
         --width: auto;
+    }
+
+    // Values edited in place. Chained through '.inline-edit' so these win over the inline edit's own regardless of
+    // stylesheet order.
+    &-filter-tip.inline-edit,
+    &-surface-value.inline-edit {
+        & > .inline-edit-display,
+        & > .inline-edit-field {
+            --border-radius: var(--border-radius-300);
+            --padding-end: var(--padding-start);
+        }
     }
 
     // The label and reset share the top row above the track, each thumb's value riding under it in the ticks' row.

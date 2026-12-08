@@ -226,7 +226,7 @@ const statusbar = (model: EditorWorkspaceModel, nextProblem: () => Promise<boole
                     menu = value;
                 },
                 items,
-                [tooltip.context.panel]: { 'aria-label': () => CHOICES[read(choice)], class: 'code-workspace-choices code-workspace-menu-panel' }
+                [tooltip.context.panel]: { 'aria-label': () => CHOICES[read(choice)], class: 'code-workspace-menu-panel' }
             },
             ''
         ),

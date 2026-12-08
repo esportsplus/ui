@@ -190,10 +190,6 @@
         transition: rotate var(--transition-duration) var(--transition-timing-function);
     }
 
-    &-frontmatter {
-        color: var(--muted-color);
-    }
-
     &-heading {
         font-weight: var(--heading-weight);
         margin: 0;
@@ -310,6 +306,11 @@
         overflow-x: auto;
         padding-block: 0;
         padding-inline: var(--padding-horizontal);
+
+
+        &--frontmatter {
+            color: var(--muted-color);
+        }
     }
 
     &-quote {

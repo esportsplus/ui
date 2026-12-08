@@ -32,26 +32,27 @@
         }
     }
 
+    &-link--title,
     &-title {
         --font-size: var(--font-size-100);
         --font-weight: var(--font-weight-500);
         --gap-horizontal: 0px;
         --gap-vertical: 0px;
-        --margin-vertical: var(--size-200);
+    }
 
-        &.nav-tree-link {
-            @include tokens.state(active) {
-                --font-weight: var(--font-weight-600);
-            }
-        }
-
-        &:not(.nav-tree-link) {
-            --padding-horizontal: 0px;
+    &-link--title {
+        @include tokens.state(active) {
+            --font-weight: var(--font-weight-600);
         }
     }
 
+    &-title {
+        --margin-vertical: var(--size-200);
+        --padding-horizontal: 0px;
+    }
 
-    &:not(#{&}--rail) &-title:not(&-link) {
+
+    &:not(#{&}--rail) &-title {
         --padding-horizontal: var(--size-300);
     }
 

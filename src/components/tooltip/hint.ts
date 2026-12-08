@@ -11,8 +11,8 @@ type A = Omit<Parameters<typeof onhover>[0], 'content'> & {
 export default component(({ text, ...attributes }: A, label) => onhover(
     {
         ...attributes,
-        class: ['tooltip-hint', attributes.class ?? []].flat() as Attributes['class'],
-        content: () => html`<span class='tooltip-content --surface tooltip-hint-content'>${text}</span>`,
+        class: ['tooltip--hint', attributes.class ?? []].flat() as Attributes['class'],
+        content: () => html`<span class='tooltip-message --surface'>${text}</span>`,
         tabindex: '0'
     },
     label

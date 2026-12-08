@@ -108,7 +108,7 @@ export default component(
             stand = html.reactive(ghosts, (ghost) => html`
                 <li
                     aria-hidden='true'
-                    class='input-tag-chip input-tag-ghost'
+                    class='input-tag-chip input-tag-chip--ghost'
                     inert
                     style='--ghost-height: ${ghost.height}px; --ghost-left: ${ghost.left}px; --ghost-top: ${ghost.top}px; --ghost-width: ${ghost.width}px;'
                     ${{
@@ -286,7 +286,7 @@ export default component(
             change();
             flush();
 
-            slides([...children as HTMLCollectionOf<HTMLElement>].filter((child) => !child.classList.contains('input-tag-ghost')), shift, enter);
+            slides([...children as HTMLCollectionOf<HTMLElement>].filter((child) => !child.classList.contains('input-tag-chip--ghost')), shift, enter);
         }
 
         function nudge(k: string) {

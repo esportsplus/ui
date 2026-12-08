@@ -196,7 +196,7 @@ const breadcrumb = ({ items, label = 'Breadcrumb', onnavigate, separator: kind =
                         </div>
                     </li>
                     ${index === 0 && html`
-                        <li class='breadcrumb-segment breadcrumb-fold ${() => s.hidden <= 0 && 'breadcrumb-segment--hidden'}'>
+                        <li class='breadcrumb-segment ${() => s.hidden <= 0 && 'breadcrumb-segment--hidden'}'>
                             <div class='breadcrumb-segment-body'>
                                 ${separator(kind)}
                                 ${tooltip.menu(

@@ -47,7 +47,7 @@
         padding: var(--size-300) calc(var(--content-padding-horizontal) - var(--size-300)) var(--size-400);
 
         // Page names are lowercase slugs, capitalized as the sidebar shows them.
-        .nav-tree-link:not(.nav-tree-title) {
+        .nav-tree-link:not(.nav-tree-link--title) {
             text-transform: capitalize;
         }
     }

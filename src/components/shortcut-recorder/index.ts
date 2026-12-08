@@ -339,7 +339,7 @@ export default ({ description, limit, taken, value = '', state = reactive({ erro
                         )}`)}
                     </span>
                     <span
-                        class='frame frame--swap shortcut-recorder-face shortcut-recorder-placeholder'
+                        class='frame frame--swap shortcut-recorder-face shortcut-recorder-face--placeholder'
                         style='--n: 1'
                         ${{
                             class: () => !keys.length && '--active',

@@ -117,9 +117,9 @@ const page = (): Page => {
                         <tbody>
                             ${tokens().map((name) => html`
                                 <tr class='spec-table-row'>
-                                    <td class='spec-table-cell spec-name'>${name}</td>
+                                    <td class='spec-table-cell spec-table-cell--name'>${name}</td>
                                     ${MODES.map((mode) => html`
-                                        <td class='spec-table-cell spec-value'>
+                                        <td class='spec-table-cell spec-table-cell--value'>
                                             <span data-theme='${mode}' style='background: linear-gradient(var(${name}), var(${name})), var(--color-surface); border: 1px solid light-dark(var(--color-grey-500), var(--color-black-300)); border-radius: var(--border-radius-200); display: inline-block; height: 12px; margin-right: var(--size-200); vertical-align: middle; width: 12px;'></span>${resolved[mode][name]}
                                             ${source[mode][name] && html`
                                                 <span style='color: var(--color-text-300); display: block; font-size: var(--font-size-200); margin-top: var(--size-200);'>${source[mode][name]}</span>

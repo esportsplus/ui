@@ -799,7 +799,7 @@ function createMenu(context = false) {
                     <div ${{ class: () => ['tooltip-menu-section', node.state.open && '--open'] }}>
                         <div class='tooltip-menu-entry'>
                             <button
-                                class='tooltip-menu-item tooltip-menu-section-heading'
+                                class='tooltip-menu-item tooltip-menu-item--heading'
                                 role='menuitem'
                                 tabindex='-1'
                                 type='button'

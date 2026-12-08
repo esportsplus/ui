@@ -65,13 +65,14 @@
         }
     }
 
+    &-link--title,
+    &-title {
+        text-transform: uppercase;
+    }
+
     &-title {
         @extend %text;
-        text-transform: uppercase;
-
-        &:not(.nav-tree-link) {
-            margin-block: var(--margin-vertical);
-            padding-inline: var(--padding-horizontal);
-        }
+        margin-block: var(--margin-vertical);
+        padding-inline: var(--padding-horizontal);
     }
 }

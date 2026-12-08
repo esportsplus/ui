@@ -93,7 +93,7 @@
         // Only '+' at rest, so the row's built-in keys aren't read as unbound.
         &-recorder--add.shortcut-recorder {
             @include tokens.state(inactive) {
-                .shortcut-recorder-placeholder {
+                .shortcut-recorder-face--placeholder {
                     font-size: 0;
 
                     &::before {

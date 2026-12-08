@@ -33,7 +33,7 @@ const strip = ({ isFile, model, remount, reveal }: Options) => {
         let { modified, original, paths } = tab.compare!;
 
         return () => diffs({
-            class: 'code-workspace-document code-workspace-compare',
+            class: 'code-workspace-document',
             filename: `${paths[0]} ↔ ${paths[1]}`,
             modified,
             original
@@ -42,7 +42,7 @@ const strip = ({ isFile, model, remount, reveal }: Options) => {
 
     function merge(tab: WorkspaceTab, found: MergeSides): WorkspaceEditor {
         return () => html`
-            <div class='code-workspace-document code-workspace-merge'>
+            <div class='code-workspace-merge'>
                 <div class='code-workspace-merge-bar'>
                     <span class='code-workspace-merge-title'>Merging ${tab.path}</span>
                     <button

@@ -125,7 +125,7 @@ const tree = ({ [NAV_TREE_HIGHLIGHT]: layer, active, current = 'page', sections,
                         ? html`
                             <a
                                 aria-current='${ariaCurrent(section)}'
-                                class='nav-tree-link nav-tree-title ${activeClass(section)}'
+                                class='nav-tree-link nav-tree-link--title ${activeClass(section)}'
                                 href='${section.href}'
                                 onclick='${(event: Event) => section.onclick?.(event)}'
                             >${section.label}</a>

@@ -54,6 +54,13 @@
             gap: var(--gap-vertical) var(--gap-horizontal);
             justify-self: end;
             width: max-content;
+
+
+            &--placeholder {
+                color: var(--color);
+                font-size: var(--font-size);
+                padding-inline: var(--padding-horizontal);
+            }
         }
 
         // The faces swap in one cell, as 'tooltip.shared' swaps its content, while the width glides from one face's to the
@@ -107,12 +114,6 @@
                     }
                 }
             }
-        }
-
-        &-placeholder {
-            color: var(--color);
-            font-size: var(--font-size);
-            padding-inline: var(--padding-horizontal);
         }
 
         &.input {

@@ -437,7 +437,7 @@ function template(
 
     return html`
         <div
-            class='select select-menu'
+            class='select'
             ${defaults}
             ${attributes}
             ${overlay.popup({

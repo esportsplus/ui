@@ -2,12 +2,6 @@
 
 
 .spec {
-    &-name {
-        --font-size: var(--font-size-300);
-        font-family: ui-monospace, monospace;
-        font-size: var(--font-size);
-    }
-
     // Framed like a preview card: a header strip over the recessed stage surface. Names and values take the table's
     // own text size inside it.
     &-table {
@@ -25,6 +19,11 @@
 
         &-cell {
             border-top: var(--border-width-400) solid var(--surface-border-default);
+
+
+            &--name {
+                font-family: ui-monospace, monospace;
+            }
         }
 
         &-head {
@@ -60,17 +59,16 @@
             overflow-x: auto;
             width: 100%;
         }
+    }
 
-        .spec-name,
-        .spec-value {
-            --font-size: var(--font-size-400);
-        }
+    &-table-cell--value,
+    &-value {
+        color: var(--color-text-300);
+        word-break: break-word;
     }
 
     &-value {
         --font-size: var(--font-size-300);
-        color: var(--color-text-300);
         font-size: var(--font-size);
-        word-break: break-word;
     }
 }

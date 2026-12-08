@@ -39,7 +39,7 @@ export default {
 
                 return html`
                     <fieldset class='radio-demo'>
-                        <legend class='group group--column group-header radio-demo-legend'><span class='group-label'>Choose a size</span></legend>
+                        <legend class='group group--column group--header radio-demo-legend'><span class='group-label'>Choose a size</span></legend>
                         <div class='radio-demo-inline'>
                             ${sizes.map((size, index) => html`
                                 <label class='group group--grid'>
@@ -60,7 +60,7 @@ export default {
 
                 return html`
                     <fieldset class='radio-demo'>
-                        <legend class='group group--column group-header radio-demo-legend'><span class='group-label'>Delivery</span></legend>
+                        <legend class='group group--column group--header radio-demo-legend'><span class='group-label'>Delivery</span></legend>
                         ${shipping.map((option) => html`
                             <label class='group group--grid'>
                                 ${choice(name, state, option.value)}

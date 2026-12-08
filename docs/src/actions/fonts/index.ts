@@ -132,9 +132,9 @@ const page = (): Page => {
                             <tbody>
                                 ${family.faces.map((face) => html`
                                     <tr class='spec-table-row'>
-                                        <td class='spec-table-cell spec-name'>${face.weight}</td>
+                                        <td class='spec-table-cell spec-table-cell--name'>${face.weight}</td>
                                         <td class='spec-table-cell'>${face.style}</td>
-                                        <td class='spec-table-cell spec-value'>${face.formats}</td>
+                                        <td class='spec-table-cell spec-table-cell--value'>${face.formats}</td>
                                     </tr>
                                 `)}
                             </tbody>

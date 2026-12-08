@@ -268,6 +268,16 @@
             transition: color var(--transition-duration) var(--transition-timing-function);
 
 
+            // Stands where the removed chip stood, in the box the script measured.
+            &--ghost {
+                height: var(--ghost-height);
+                left: var(--ghost-left);
+                pointer-events: none;
+                position: absolute;
+                top: var(--ghost-top);
+                width: var(--ghost-width);
+            }
+
             // Qualified by the chip so it wins over the card's own position regardless of stylesheet order.
             & > #{&}-body {
                 @extend %absolute-full;
@@ -322,17 +332,6 @@
             &::placeholder {
                 color: var(--placeholder-color);
             }
-        }
-
-        // Stands where the removed chip stood, in the box the script measured. After '&-chip', whose height and
-        // position it replaces.
-        &-ghost {
-            height: var(--ghost-height);
-            left: var(--ghost-left);
-            pointer-events: none;
-            position: absolute;
-            top: var(--ghost-top);
-            width: var(--ghost-width);
         }
 
         // Fills the box, which lays out as an input's flex row.

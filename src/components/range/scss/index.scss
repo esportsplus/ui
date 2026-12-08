@@ -47,20 +47,6 @@
         writing-mode: vertical-lr;
     }
 
-    // A value edited in place, as wide as the value it replaces, since a native input would otherwise widen the cell to
-    // its own default width. No pencil: the track or the ticks sit where it would.
-    &-edit {
-        & > .inline-edit-icon {
-            display: none;
-        }
-
-        &.inline-edit > .inline-edit-field {
-            min-width: 100%;
-            width: 0;
-        }
-    }
-
-
     // The selection, placed by its edges so each variant only says where they fall.
     &-fill {
         background: var(--background);
@@ -69,6 +55,20 @@
         pointer-events: none;
         position: absolute;
         width: var(--width);
+    }
+
+    // A value edited in place, as wide as the value it replaces, since a native input would otherwise widen the cell to
+    // its own default width. No pencil: the track or the ticks sit where it would.
+    &-filter-tip,
+    &-surface-value {
+        & > .inline-edit-icon {
+            display: none;
+        }
+
+        &.inline-edit > .inline-edit-field {
+            min-width: 100%;
+            width: 0;
+        }
     }
 
 

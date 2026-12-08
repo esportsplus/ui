@@ -85,7 +85,7 @@ class Loader {
 // nothing; the error row retries.
 const placeholder = (notice: Notice, ...attributes: Attributes[]) => html`
     <div
-        class='file-tree-row file-tree-notice'
+        class='file-tree-row file-tree-row--notice'
         role='treeitem'
         ${notice.type === 'error' ? { class: 'file-tree-row--error' } : notice.type === 'loading' && { 'aria-busy': 'true' }}
         ${attributes}

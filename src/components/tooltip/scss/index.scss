@@ -43,6 +43,26 @@
         cursor: inherit;
     }
 
+    // The dotted underline says the label explains itself.
+    &--hint {
+        color: var(--color-default);
+        cursor: help;
+        outline: none;
+        text-decoration: underline var(--underline-style);
+        text-underline-offset: var(--underline-offset);
+        transition: color var(--transition-duration) var(--transition-timing-function);
+
+        &:focus-visible,
+        &:hover {
+            color: var(--color-hover);
+        }
+
+        &:focus-visible {
+            border-radius: var(--focus-radius);
+            outline: var(--focus-width) solid var(--focus-color);
+        }
+    }
+
     // 'tooltip.menu''s layer. Qualified by the layer as well, keeping the specificity the panels had under the old
     // wrapper.
     &--menu {
@@ -319,34 +339,6 @@
         rotate: var(--rotate);
     }
 
-    // The dotted underline says the label explains itself.
-    &-hint {
-        color: var(--color-default);
-        cursor: help;
-        outline: none;
-        text-decoration: underline var(--underline-style);
-        text-underline-offset: var(--underline-offset);
-        transition: color var(--transition-duration) var(--transition-timing-function);
-
-        &:focus-visible,
-        &:hover {
-            color: var(--color-hover);
-        }
-
-        &-content {
-            color: var(--color);
-            font-size: var(--font-size);
-            font-weight: var(--font-weight);
-            padding: var(--padding-vertical) var(--padding-horizontal);
-            text-decoration: none;
-        }
-
-        &:focus-visible {
-            border-radius: var(--focus-radius);
-            outline: var(--focus-width) solid var(--focus-color);
-        }
-    }
-
 
 
     &-menu {
@@ -433,6 +425,15 @@
             // Doubled so it outranks a class paired onto the item, such as '.link'.
             &.tooltip-menu-item--danger {
                 color: var(--color-danger);
+            }
+
+            // A section's heading, in the small muted capitals its section sets.
+            &--heading {
+                color: var(--section-heading-color);
+                font-size: var(--section-heading-font-size);
+                font-weight: var(--section-heading-font-weight);
+                letter-spacing: var(--section-heading-letter-spacing);
+                text-transform: uppercase;
             }
 
 
@@ -558,14 +559,6 @@
                 border-top: var(--border-width-400) solid var(--section-border-color);
                 margin-top: var(--inset-vertical);
                 padding-top: var(--inset-vertical);
-            }
-
-            &-heading {
-                color: var(--section-heading-color);
-                font-size: var(--section-heading-font-size);
-                font-weight: var(--section-heading-font-weight);
-                letter-spacing: var(--section-heading-letter-spacing);
-                text-transform: uppercase;
             }
 
             &-inner {

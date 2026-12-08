@@ -236,7 +236,7 @@ const renderer = (host: Host) => {
                 `;
             case 'frontmatter':
                 return html`
-                    <pre class='markdown-editor-pre --surface markdown-editor-frontmatter'><code class='markdown-editor-code --surface markdown-editor-code--block'>${plain(block, lines(source, block.contentFrom, block.contentTo, block.from), view, true)}</code></pre>
+                    <pre class='markdown-editor-pre --surface markdown-editor-pre--frontmatter'><code class='markdown-editor-code --surface markdown-editor-code--block'>${plain(block, lines(source, block.contentFrom, block.contentTo, block.from), view, true)}</code></pre>
                 `;
             case 'html':
                 parser ??= new DOMParser();

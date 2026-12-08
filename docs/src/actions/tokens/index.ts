@@ -278,9 +278,9 @@ const page = (): Page => {
                             <tbody>
                                 ${values.map((token) => html`
                                     <tr class='spec-table-row'>
-                                        <td class='spec-table-cell spec-name'>${token.name}</td>
+                                        <td class='spec-table-cell spec-table-cell--name'>${token.name}</td>
                                         <td class='spec-table-cell token-table-preview'>${preview(kind, token)}</td>
-                                        <td class='spec-table-cell spec-value token-table-value'>
+                                        <td class='spec-table-cell spec-table-cell--value token-table-value'>
                                             ${token.value || '—'}
                                         </td>
                                     </tr>

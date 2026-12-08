@@ -343,16 +343,6 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
         text-decoration: var(--name-decoration, none);
     }
 
-    &-notice {
-        color: var(--notice-color);
-
-
-        // Nothing to act on while loading; the error row retries.
-        &:not(.file-tree-row--error) {
-            cursor: var(--drag-cursor, default);
-        }
-    }
-
     &-row {
         @extend %drag-item;
         align-items: center;
@@ -481,6 +471,16 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
             @media (prefers-reduced-motion: no-preference) {
                 animation: file-tree-collapse var(--collapse-duration) var(--collapse-timing-function) forwards;
                 translate: 0 $edge;
+            }
+        }
+
+        &--notice {
+            color: var(--notice-color);
+
+
+            // Nothing to act on while loading; the error row retries.
+            &:not(.file-tree-row--error) {
+                cursor: var(--drag-cursor, default);
             }
         }
 

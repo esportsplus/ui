@@ -244,7 +244,7 @@ const page = (): Page => {
                         <tbody>
                             ${TOKENS.map(([name, meaning]) => html`
                                 <tr class='spec-table-row'>
-                                    <td class='spec-table-cell spec-name'>${name}</td>
+                                    <td class='spec-table-cell spec-table-cell--name'>${name}</td>
                                     <td class='spec-table-cell'>${meaning}</td>
                                 </tr>
                             `)}

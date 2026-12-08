@@ -115,7 +115,7 @@ export default ({
             />
         </div>
         ${inlineEdit({
-            class: ['group-item', overlay, 'range-edit', 'range-surface-value'],
+            class: ['group-item', overlay, 'range-surface-value'],
             label,
             // Snapped and held to the range, as the input would take it; shown as taken, even when unchanged.
             onsave: (text: string) => {
