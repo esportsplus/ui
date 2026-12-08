@@ -21,7 +21,8 @@ type A = Attributes & {
 export default component(
     ({ 'aria-label': label = 'Notifications', bell = false, count = 0, counter = true, max = 99, ring = false, state: api = reactive({ count }), ...attributes }: A) => {
         let announce = () => api.count > 0 ? `${label}, ${api.count} unread` : label,
-            previous = api.count,
+            // Untracked, so a counter made inside a reactive render doesn't make that render rerun on every change.
+            previous = untrack(() => api.count),
             render = reactive([] as { digit: boolean, value: string }[]),
             // Alternates between 1 and 2 so back-to-back increments swap keyframe
             // names, which restarts the swing without forcing a reflow.
