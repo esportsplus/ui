@@ -157,10 +157,11 @@ function template(
             >
                 <span class='inline-edit-label'>Edit ${label}: </span>
                 ${content ?? (() => {
-                    // While editing it mirrors the draft so the cell (and a multiline field) grows with it; the trailing
-                    // space keeps a new empty line from collapsing.
+                    // While editing it mirrors the draft so the cell (and a multiline field) grows with it. A multiline
+                    // one takes a trailing space, which keeps a new empty line from collapsing; one line takes none, as
+                    // the space would widen the cell and shift whatever follows the text the moment editing starts.
                     if (state.editing) {
-                        return `${local.draft} `;
+                        return multiline ? `${local.draft} ` : local.draft;
                     }
 
                     return state.value.trim() === '' ? placeholder : state.value;
