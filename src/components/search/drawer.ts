@@ -4,13 +4,18 @@ import arrow from '@esportsplus/ui/svg/arrow.svg';
 import enter from '@esportsplus/ui/svg/enter.svg';
 import button from '~/components/button';
 import icon from '~/components/icon';
+import dim from '~/components/overlay/backdrop';
 import { observeSize } from '~/shared/resize';
 import input from './input';
 
 
 type A = Attributes & {
+    [SEARCH_DRAWER_BACKDROP]?: Attributes;
     [SEARCH_DRAWER_FIELD]?: Field;
     [SEARCH_DRAWER_PANEL]?: Attributes;
+    // Dims the page behind the open drawer with 'overlay.backdrop'; a press on it closes the drawer. Its attributes,
+    // such as the 'overlay-backdrop--glass' class, go under 'search.drawer.backdrop'.
+    backdrop?: boolean;
     // Frosts what the panel opens over, through a fill that lets it show. Blurred by the panel itself, as a palette's
     // glass dialog is: the glass modifier makes its element relative, which would drop the panel into the flow.
     glass?: boolean;
@@ -31,6 +36,8 @@ type Hint = { keys: string[]; label: string };
 
 type State = { active: boolean };
 
+
+const SEARCH_DRAWER_BACKDROP = Symbol.for('@esportsplus/ui/search.drawer.backdrop');
 
 const SEARCH_DRAWER_FIELD = Symbol.for('@esportsplus/ui/search.drawer.field');
 
@@ -79,8 +86,10 @@ export default component(
     function(
         this: { attributes?: Attributes } | void,
         {
+            [SEARCH_DRAWER_BACKDROP]: shade,
             [SEARCH_DRAWER_FIELD]: field = {},
             [SEARCH_DRAWER_PANEL]: panel,
+            backdrop = false,
             glass = false,
             hints = [],
             legend,
@@ -116,7 +125,7 @@ export default component(
                 ${fixed
                     ? { class: 'search-drawer--static' }
                     : {
-                        class: () => state.active && '--active',
+                        class: () => [state.active && '--active', backdrop && 'search-drawer--backdrop'],
                         onconnect: (element: HTMLElement, on: On) => {
                             on(element, 'click', open, { direct: true });
                             on(element, 'focusin', open, { direct: true });
@@ -130,13 +139,17 @@ export default component(
                                 close(element);
                             }, { direct: true });
                             on(document, 'pointerdown', (e: PointerEvent) => {
-                                if (state.active && !element.contains(e.target as Node)) {
+                                let target = e.target as Element;
+
+                                // The backdrop sits in the drawer, under the panel, so a press on it is outside.
+                                if (state.active && (!element.contains(target) || target.classList.contains('overlay-backdrop'))) {
                                     close(element);
                                 }
                             });
                         }
                     }}
             >
+                ${backdrop && !fixed && dim({ ...shade, state })}
                 <div
                     class='search-drawer-field --surface'
                     ${observeSize((size, element) => {
@@ -159,6 +172,7 @@ export default component(
         `;
     },
     {
+        backdrop: SEARCH_DRAWER_BACKDROP,
         field: SEARCH_DRAWER_FIELD,
         panel: SEARCH_DRAWER_PANEL
     }

@@ -24,6 +24,16 @@
             z-index: var(--z-index);
         }
 
+        // Its own stacking context, so the backdrop under the field and panel stays there as the drawer drops its
+        // z-index on closing, and the backdrop fades out behind it.
+        &--backdrop {
+            isolation: isolate;
+
+            > .overlay-backdrop {
+                --z-index: -1;
+            }
+        }
+
         // Inset in the frame, holding the field at the gap and the content below it, as a palette's body does.
         &-body {
             background: var(--background);
