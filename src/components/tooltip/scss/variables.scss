@@ -19,73 +19,6 @@
         --underline-style: dotted;
     }
 
-    &--menu {
-        --border-radius: var(--border-radius-400);
-        --close-duration: 0.128s;
-        --close-timing-function: cubic-bezier(0.2, 0, 0, 1);
-        --color: var(--color-text-500);
-        --font-size: var(--font-size-400);
-        --offset: var(--size-200);
-        --open-duration: 0.16s;
-        --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
-        --scrim: oklch(from var(--surface-shadow-color) 0 0 0 / calc(alpha * 6.4));
-        --viewport-margin: var(--size-200);
-        --width: 17rem;
-
-        &.tooltip--instant {
-            --close-duration: 0s;
-            --open-duration: 0s;
-
-            // Qualified once more than the expanding root's own values, so it wins open or closed.
-            &.tooltip-menu-layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
-                --expand-content-delay: 0s;
-                --expand-content-duration: 0s;
-                --expand-duration: 0s;
-                --expand-fade-delay: 0s;
-                --expand-fade-duration: 0s;
-                --expand-stagger: 0s;
-            }
-        }
-
-        // Qualified as the panel it styles is; its shape's timing is the expanding content's. '--expand-direction' is
-        // written by 'tooltip.menu': 1 as the panel grows rightward, -1 leftward, so the items slide in from the
-        // trigger's side. Items leave together at once.
-        &.tooltip-menu-layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
-            --expand-content-delay: 0.06s;
-            --expand-content-duration: 0.15s;
-            --expand-content-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-            --expand-direction: 1;
-            --expand-offset: var(--size-200);
-            --expand-shift: calc(var(--expand-offset) * var(--expand-direction) * -1) 0;
-            --expand-stagger: 0.02s;
-
-            // The items arrive in place.
-            @media (prefers-reduced-motion: reduce) {
-                --expand-content-delay: 0s;
-                --expand-offset: 0px;
-                --expand-stagger: 0s;
-            }
-
-            // Cascade order; items past the twelfth arrive with the first.
-            > .tooltip-menu-scroller {
-                > * {
-                    --index: 0;
-                }
-
-                @for $i from 1 through 12 {
-                    > :nth-child(#{$i}) {
-                        --index: #{$i - 1};
-                    }
-                }
-            }
-
-            @include tokens.state(active) {
-                --expand-fade-delay: 0s;
-            }
-        }
-    }
-
-
     // Floating layers, a level above whatever opened them.
     &-content,
     &-message {
@@ -152,7 +85,7 @@
     // back into the trigger once it has nearly landed.
     &-content--expand,
     &-message--expand,
-    &--menu.tooltip-menu-layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
+    &-menu--layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
         // Keeps the resting clip outside the shadow.
         --expand-bleed: 24px;
         --expand-duration: 0.4s;
@@ -169,6 +102,70 @@
     }
 
     &-menu {
+        --border-radius: var(--border-radius-400);
+        --close-duration: 0.128s;
+        --close-timing-function: cubic-bezier(0.2, 0, 0, 1);
+        --color: var(--color-text-500);
+        --font-size: var(--font-size-400);
+        --offset: var(--size-200);
+        --open-duration: 0.16s;
+        --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
+        --scrim: oklch(from var(--surface-shadow-color) 0 0 0 / calc(alpha * 6.4));
+        --viewport-margin: var(--size-200);
+        --width: 17rem;
+
+        &--instant {
+            --close-duration: 0s;
+            --open-duration: 0s;
+
+            // Qualified once more than the expanding root's own values, so it wins open or closed.
+            &.tooltip-menu--layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
+                --expand-content-delay: 0s;
+                --expand-content-duration: 0s;
+                --expand-duration: 0s;
+                --expand-fade-delay: 0s;
+                --expand-fade-duration: 0s;
+                --expand-stagger: 0s;
+            }
+        }
+
+        // Qualified as the panel it styles is; its shape's timing is the expanding content's. '--expand-direction' is
+        // written by 'tooltip.menu': 1 as the panel grows rightward, -1 leftward, so the items slide in from the
+        // trigger's side. Items leave together at once.
+        &--layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
+            --expand-content-delay: 0.06s;
+            --expand-content-duration: 0.15s;
+            --expand-content-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+            --expand-direction: 1;
+            --expand-offset: var(--size-200);
+            --expand-shift: calc(var(--expand-offset) * var(--expand-direction) * -1) 0;
+            --expand-stagger: 0.02s;
+
+            // The items arrive in place.
+            @media (prefers-reduced-motion: reduce) {
+                --expand-content-delay: 0s;
+                --expand-offset: 0px;
+                --expand-stagger: 0s;
+            }
+
+            // Cascade order; items past the twelfth arrive with the first.
+            > .tooltip-menu-scroller {
+                > * {
+                    --index: 0;
+                }
+
+                @for $i from 1 through 12 {
+                    > :nth-child(#{$i}) {
+                        --index: #{$i - 1};
+                    }
+                }
+            }
+
+            @include tokens.state(active) {
+                --expand-fade-delay: 0s;
+            }
+        }
+
         // A checkable item's checkbox, bare: no border or shadow, so a checked item shows only its check, in the item's
         // text colour on the panel's own fill, and an unchecked one nothing. Chained through '.checkbox' so these win over
         // its own regardless of stylesheet order.
@@ -417,7 +414,7 @@
 
 // The panel fill, set on a menu's root or any ancestor, such as a 'button.split'. ':is' lifts every panel to the
 // specificity of the expanding root panel, which this follows, so the expanding panel takes the fill too.
-$menu-panel: ':is(.tooltip-menu-panel, .tooltip-menu-layer > .tooltip-menu-panel.tooltip-menu-panel--expand)';
+$menu-panel: ':is(.tooltip-menu-panel, .tooltip-menu--layer > .tooltip-menu-panel.tooltip-menu-panel--expand)';
 
 .tooltip-menu--surface #{$menu-panel} {
     --background-default: var(--surface-background-default);

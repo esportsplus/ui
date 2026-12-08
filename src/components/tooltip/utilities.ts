@@ -83,7 +83,7 @@ function bind<T>(tooltip: HTMLElement, key: symbol, fn: () => T): T {
         });
 
         return fn();
-    }, scope(tooltip.closest<HTMLElement>('.tooltip') ?? tooltip));
+    }, scope(tooltip.closest<HTMLElement>('.tooltip, .tooltip-menu--layer') ?? tooltip));
 }
 
 function content(element: HTMLElement) {

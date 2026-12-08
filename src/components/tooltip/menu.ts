@@ -869,7 +869,7 @@ function createMenu(context = false) {
 
             if (inline) {
                 return html`
-                    <div class='tooltip tooltip--menu tooltip-menu-inline' ${attributes} ${{ onkeydown: keydown }}>
+                    <div class='tooltip-menu tooltip-menu--inline' ${attributes} ${{ onkeydown: keydown }}>
                         ${panel(root)}
                     </div>
                 `;
@@ -927,45 +927,54 @@ function createMenu(context = false) {
                 };
 
             return html`
-                ${context ? html`<div
-                    class='tooltip-menu-trigger tooltip-menu-trigger--context'
-                    ${attributes}
-                    ${spanning}
-                    ${{
-                        class: () => state.active && '--active',
-                        oncontextmenu: contextmenu,
-                        onconnect: connect,
-                        onpointercancel: release,
-                        onpointerdown: hold,
-                        onpointermove: drift,
-                        onpointerup: release
-                    }}
-                >${content}</div>` : html`<button
-                    aria-haspopup='menu'
-                    class='tooltip-menu-trigger'
-                    type='button'
-                    ${attributes}
-                    ${attributes[MENU_TRIGGER]}
-                    ${spanning}
-                    ${{
-                        'aria-expanded': () => String(state.active),
-                        onclick: () => {
-                            if (state.active || pending) {
-                                close(false);
-                            }
-                            else {
-                                open();
-                            }
-                        },
-                        onconnect: connect
-                    }}
-                >
-                    ${content}
-                </button>`}
+                ${context
+                    ? html`
+                        <div
+                            class='tooltip tooltip--context'
+                            ${attributes}
+                            ${spanning}
+                            ${{
+                                class: () => state.active && '--active',
+                                oncontextmenu: contextmenu,
+                                onconnect: connect,
+                                onpointercancel: release,
+                                onpointerdown: hold,
+                                onpointermove: drift,
+                                onpointerup: release
+                            }}
+                        >
+                            ${content}
+                        </div>
+                    `
+                : html`
+                    <button
+                        aria-haspopup='menu'
+                        class='tooltip'
+                        type='button'
+                        ${attributes}
+                        ${attributes[MENU_TRIGGER]}
+                        ${spanning}
+                        ${{
+                            'aria-expanded': () => String(state.active),
+                            class: () => state.active && '--active',
+                            onclick: () => {
+                                if (state.active || pending) {
+                                    close(false);
+                                }
+                                else {
+                                    open();
+                                }
+                            },
+                            onconnect: connect
+                        }}
+                    >
+                        ${content}
+                    </button>
+                `}
 
                 ${() => mounted.mounted && html`
                     <div
-                        class='tooltip tooltip--menu tooltip-menu-layer ${context && 'tooltip--context'} ${!animate && 'tooltip--instant'}'
+                        class='tooltip-menu tooltip-menu--layer ${!animate && 'tooltip-menu--instant'}'
                         popover='manual'
                         ${{
                             onwindowresize: () => {

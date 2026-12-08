@@ -251,7 +251,7 @@ const launcher = (context: Context, group?: string) => {
                     }
 
                     let rows = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
-                            '.tooltip-menu-inline > .tooltip-menu-panel > .tooltip-menu-scroller .tooltip-menu-item:not(:disabled)'
+                            '.tooltip-menu--inline > .tooltip-menu-panel > .tooltip-menu-scroller .tooltip-menu-item:not(:disabled)'
                         )].filter((row) => row.checkVisibility());
 
                     e.preventDefault();

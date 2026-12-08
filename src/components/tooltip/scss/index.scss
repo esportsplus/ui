@@ -38,9 +38,16 @@
     }
 
 
-    &--context,
-    &--menu {
+    // The region a context menu opens over keeps its own cursor. Held for its menu on touch screens, where a long-press
+    // would otherwise select text or raise the system's own callout under the finger.
+    &--context {
+        -webkit-touch-callout: none;
         cursor: inherit;
+
+        @media (hover: none) {
+            -webkit-user-select: none;
+            user-select: none;
+        }
     }
 
     // The dotted underline says the label explains itself.
@@ -60,100 +67,6 @@
         &:focus-visible {
             border-radius: var(--focus-radius);
             outline: var(--focus-width) solid var(--focus-color);
-        }
-    }
-
-    // 'tooltip.menu''s layer. Qualified by the layer as well, keeping the specificity the panels had under the old
-    // wrapper.
-    &--menu {
-        // Covers the trigger and grows out of it: 'morph()' seeds the trigger's box as the clip and the shape's insets,
-        // which spring out to the panel's own box.
-        &.tooltip-menu-layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
-            // What the items below animate with, inherited from the panel: a rule on the items under the panel's
-            // '--active' would end in a universal selector, which makes every '--active' toggle anywhere restyle the
-            // whole subtree under it. Set here as well, so a panel nested in an open one starts closed.
-            --expand-item: tooltip-menu-expand-out;
-            --expand-open: 0;
-            --expand-slide: none;
-            background: transparent;
-            box-shadow: none;
-            clip-path: inset(var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left) round var(--morph-radius));
-            opacity: 0;
-            overflow: visible;
-            transition:
-                clip-path var(--expand-duration) var(--expand-timing-function),
-                opacity var(--expand-fade-duration) var(--expand-fade-timing-function) var(--expand-fade-delay);
-            z-index: 9;
-
-
-            // The shape's fill and shadow; its box resizes with the clip, rather than being clipped itself, so the
-            // shadow follows the shape instead of being cut off by it.
-            &::before {
-                background: var(--background);
-                border-radius: var(--morph-radius);
-                box-shadow: var(--box-shadow);
-                content: '';
-                inset: var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left);
-                position: absolute;
-                transition-duration: var(--expand-duration);
-                transition-property: border-radius, inset;
-                transition-timing-function: var(--expand-timing-function);
-                z-index: -1;
-            }
-
-            // Items animate rather than transition so their own transitions (a link's colour) survive. Their boxes
-            // never move, only fade, so a 'highlight' measures them where they land even mid-cascade; it places itself
-            // with 'translate', so it arrives with the panel instead. Closing fades them out together; the shrinking
-            // shape carries the motion.
-            > .tooltip-menu-scroller > :not(.highlight) {
-                animation: var(--expand-item) var(--expand-content-duration) var(--expand-content-timing-function) calc((var(--expand-content-delay) + var(--index) * var(--expand-stagger)) * var(--expand-open)) backwards;
-                opacity: var(--expand-open);
-
-                // Text-only items and dividers just fade.
-                > * {
-                    animation: var(--expand-slide) var(--expand-content-duration) var(--expand-content-timing-function) calc((var(--expand-content-delay) + var(--index) * var(--expand-stagger)) * var(--expand-open)) backwards;
-                }
-            }
-
-
-            @include tokens.state(active) {
-                --expand-item: tooltip-menu-expand-in;
-                --expand-open: 1;
-                --expand-slide: tooltip-menu-expand-slide;
-                clip-path: inset(calc(var(--expand-bleed) * -1) round calc(var(--border-radius) + var(--expand-bleed)));
-                opacity: 1;
-
-                // The reveal is finished; child panels can now extend beyond the root.
-                &.tooltip-menu-panel--settled {
-                    clip-path: none;
-                }
-
-                &::before {
-                    border-radius: var(--border-radius);
-                    inset: 0;
-                }
-
-            }
-        }
-
-        // Root panel, under the trigger until 'tooltip.menu' places it on the side with room.
-        &.tooltip-menu-layer > .tooltip-menu-panel:not(.tooltip-menu-panel--expand) {
-            left: 0;
-            opacity: 0;
-            top: calc(100% + var(--offset));
-            transition:
-                opacity var(--close-duration) var(--close-timing-function),
-                visibility 0s linear var(--close-duration);
-            visibility: hidden;
-            z-index: 9;
-
-
-            // Fades in as quickly as it fades out.
-            @include tokens.state(active) {
-                opacity: 1;
-                transition: opacity var(--close-duration) var(--close-timing-function);
-                visibility: visible;
-            }
         }
     }
 
@@ -339,9 +252,116 @@
         rotate: var(--rotate);
     }
 
-
-
     &-menu {
+        // An inline menu's root panel, laid out where the menu sits rather than placed beside a trigger. Its submenus
+        // still cover it from the row that opened them.
+        &--inline > .tooltip-menu-panel {
+            position: relative;
+        }
+
+        // The root panel's popover, so an open menu stands above every stacking context around it. Laid over the
+        // trigger's box, which 'tooltip.menu' writes on it and keeps current as the page scrolls, so its panels place
+        // against it as they would against the trigger; it takes no clicks itself.
+        &--layer {
+            @extend %reset-popover;
+
+
+            > .tooltip-menu-panel {
+                pointer-events: auto;
+            }
+
+            // Covers the trigger and grows out of it: 'morph()' seeds the trigger's box as the clip and the shape's
+            // insets, which spring out to the panel's own box.
+            > .tooltip-menu-panel.tooltip-menu-panel--expand {
+                // What the items below animate with, inherited from the panel: a rule on the items under the panel's
+                // '--active' would end in a universal selector, which makes every '--active' toggle anywhere restyle
+                // the whole subtree under it. Set here as well, so a panel nested in an open one starts closed.
+                --expand-item: tooltip-menu-expand-out;
+                --expand-open: 0;
+                --expand-slide: none;
+                background: transparent;
+                box-shadow: none;
+                clip-path: inset(var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left) round var(--morph-radius));
+                opacity: 0;
+                overflow: visible;
+                transition:
+                    clip-path var(--expand-duration) var(--expand-timing-function),
+                    opacity var(--expand-fade-duration) var(--expand-fade-timing-function) var(--expand-fade-delay);
+                z-index: 9;
+
+
+                // The shape's fill and shadow; its box resizes with the clip, rather than being clipped itself, so the
+                // shadow follows the shape instead of being cut off by it.
+                &::before {
+                    background: var(--background);
+                    border-radius: var(--morph-radius);
+                    box-shadow: var(--box-shadow);
+                    content: '';
+                    inset: var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left);
+                    position: absolute;
+                    transition-duration: var(--expand-duration);
+                    transition-property: border-radius, inset;
+                    transition-timing-function: var(--expand-timing-function);
+                    z-index: -1;
+                }
+
+                // Items animate rather than transition so their own transitions (a link's colour) survive. Their
+                // boxes never move, only fade, so a 'highlight' measures them where they land even mid-cascade; it
+                // places itself with 'translate', so it arrives with the panel instead. Closing fades them out
+                // together; the shrinking shape carries the motion.
+                > .tooltip-menu-scroller > :not(.highlight) {
+                    animation: var(--expand-item) var(--expand-content-duration) var(--expand-content-timing-function) calc((var(--expand-content-delay) + var(--index) * var(--expand-stagger)) * var(--expand-open)) backwards;
+                    opacity: var(--expand-open);
+
+                    // Text-only items and dividers just fade.
+                    > * {
+                        animation: var(--expand-slide) var(--expand-content-duration) var(--expand-content-timing-function) calc((var(--expand-content-delay) + var(--index) * var(--expand-stagger)) * var(--expand-open)) backwards;
+                    }
+                }
+
+
+                @include tokens.state(active) {
+                    --expand-item: tooltip-menu-expand-in;
+                    --expand-open: 1;
+                    --expand-slide: tooltip-menu-expand-slide;
+                    clip-path: inset(calc(var(--expand-bleed) * -1) round calc(var(--border-radius) + var(--expand-bleed)));
+                    opacity: 1;
+
+                    // The reveal is finished; child panels can now extend beyond the root.
+                    &.tooltip-menu-panel--settled {
+                        clip-path: none;
+                    }
+
+                    &::before {
+                        border-radius: var(--border-radius);
+                        inset: 0;
+                    }
+
+                }
+            }
+
+            // Root panel, under the trigger until 'tooltip.menu' places it on the side with room.
+            > .tooltip-menu-panel:not(.tooltip-menu-panel--expand) {
+                left: 0;
+                opacity: 0;
+                top: calc(100% + var(--offset));
+                transition:
+                    opacity var(--close-duration) var(--close-timing-function),
+                    visibility 0s linear var(--close-duration);
+                visibility: hidden;
+                z-index: 9;
+
+
+                // Fades in as quickly as it fades out.
+                @include tokens.state(active) {
+                    opacity: 1;
+                    transition: opacity var(--close-duration) var(--close-timing-function);
+                    visibility: visible;
+                }
+            }
+        }
+
+
         &-header,
         &-item {
             align-items: center;
@@ -402,12 +422,6 @@
             flex-shrink: 0;
         }
 
-        // An inline menu's root panel, laid out where the menu sits rather than placed beside a trigger. Its submenus
-        // still cover it from the row that opened them.
-        &-inline.tooltip > .tooltip-menu-panel {
-            position: relative;
-        }
-
         &-item {
             appearance: none;
             background: var(--background);
@@ -441,19 +455,6 @@
             &[aria-disabled='true'] {
                 color: var(--color-disabled);
                 cursor: not-allowed;
-            }
-        }
-
-        // The root panel's popover, so an open menu stands above every stacking context around it. Laid over the
-        // trigger's box, which 'tooltip.menu' writes on it and keeps current as the page scrolls, so its panels place
-        // against it as they would against the trigger; it takes no clicks itself. Qualified so the popover reset
-        // outranks the '.tooltip' it also carries.
-        &-layer.tooltip {
-            @extend %reset-popover;
-
-
-            > .tooltip-menu-panel {
-                pointer-events: auto;
             }
         }
 
@@ -612,22 +613,6 @@
             &-regular {
                 opacity: var(--title-regular-opacity);
             }
-        }
-
-        // Held for its menu on touch screens, where a long-press would otherwise select text or raise the system's own
-        // callout under the finger.
-        &-trigger--context {
-            -webkit-touch-callout: none;
-
-            @media (hover: none) {
-                -webkit-user-select: none;
-                user-select: none;
-            }
-        }
-
-        // A context menu's trigger is the region it opens over, which keeps its own cursor.
-        &-trigger:is(button) {
-            cursor: pointer;
         }
     }
 

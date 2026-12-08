@@ -105,7 +105,7 @@ src/components/{component}/
   hand-written state selector into the mixin unless the compiled selector is the same.
 - Always build names with `&--` / `&-` nesting rather than repeating the block name.
 - Nested/chained selectors are fine when composing components or winning specificity regardless of load order
-  (`& > &-menu > &-trigger`, `&-kbd-icon.icon`, `> .tooltip-menu-layer > .tooltip-menu-panel`). Use `:where()` for
+  (`& > &-menu > &-trigger`, `&-kbd-icon.icon`, `> .tooltip-menu--layer > .tooltip-menu-panel`). Use `:where()` for
   zero-specificity defaults that the other component should be able to override.
 
 
