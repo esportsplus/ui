@@ -49,6 +49,12 @@
         // Covers the trigger and grows out of it: 'morph()' seeds the trigger's box as the clip and the shape's insets,
         // which spring out to the panel's own box.
         &.tooltip-menu-layer > .tooltip-menu-panel.tooltip-menu-panel--expand {
+            // What the items below animate with, inherited from the panel: a rule on the items under the panel's
+            // '--active' would end in a universal selector, which makes every '--active' toggle anywhere restyle the
+            // whole subtree under it. Set here as well, so a panel nested in an open one starts closed.
+            --expand-item: tooltip-menu-expand-out;
+            --expand-open: 0;
+            --expand-slide: none;
             background: transparent;
             box-shadow: none;
             clip-path: inset(var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left) round var(--morph-radius));
@@ -80,12 +86,20 @@
             // with 'translate', so it arrives with the panel instead. Closing fades them out together; the shrinking
             // shape carries the motion.
             > .tooltip-menu-scroller > :not(.highlight) {
-                animation: tooltip-menu-expand-out var(--expand-content-duration) var(--expand-content-timing-function);
-                opacity: 0;
+                animation: var(--expand-item) var(--expand-content-duration) var(--expand-content-timing-function) calc((var(--expand-content-delay) + var(--index) * var(--expand-stagger)) * var(--expand-open)) backwards;
+                opacity: var(--expand-open);
+
+                // Text-only items and dividers just fade.
+                > * {
+                    animation: var(--expand-slide) var(--expand-content-duration) var(--expand-content-timing-function) calc((var(--expand-content-delay) + var(--index) * var(--expand-stagger)) * var(--expand-open)) backwards;
+                }
             }
 
 
             @include tokens.state(active) {
+                --expand-item: tooltip-menu-expand-in;
+                --expand-open: 1;
+                --expand-slide: tooltip-menu-expand-slide;
                 clip-path: inset(calc(var(--expand-bleed) * -1) round calc(var(--border-radius) + var(--expand-bleed)));
                 opacity: 1;
 
@@ -99,15 +113,6 @@
                     inset: 0;
                 }
 
-                > .tooltip-menu-scroller > :not(.highlight) {
-                    animation: tooltip-menu-expand-in var(--expand-content-duration) var(--expand-content-timing-function) calc(var(--expand-content-delay) + var(--index) * var(--expand-stagger)) backwards;
-                    opacity: 1;
-
-                    // Text-only items and dividers just fade.
-                    > * {
-                        animation: tooltip-menu-expand-slide var(--expand-content-duration) var(--expand-content-timing-function) calc(var(--expand-content-delay) + var(--index) * var(--expand-stagger)) backwards;
-                    }
-                }
             }
         }
 
@@ -302,10 +307,10 @@
             scale: 1;
         }
 
+        // Inherited rather than set on every descendant: a universal selector under the trigger's state would make
+        // every '--active' toggle anywhere restyle the whole subtree under it.
         #{$not-active} {
-            &, * {
-                pointer-events: none;
-            }
+            pointer-events: none;
         }
     }
 

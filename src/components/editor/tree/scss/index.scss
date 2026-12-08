@@ -404,7 +404,7 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
                 forced-color-adjust: none;
 
                 &,
-                .file-tree-badge > *,
+                .file-tree-badge-part,
                 .file-tree-name,
                 .icon {
                     color: HighlightText;
