@@ -567,13 +567,16 @@ export default component<A>(
         // flips and anything rebuilt inside them leave a resting highlight alone; an item marked active, one taken
         // out, or anything changed ahead of one (an insert above, a reorder) is measured.
         // A press or release that could start or end a hold on the pointer layer's item, whose ':active' the next read
-        // picks up; the browser sets it once the event has run. Keys only hold a button by Space.
+        // picks up; the browser sets it once the event has run. Keys only hold a button by Space. The window's own blur
+        // targets the window, which is no node and so holds nothing.
         function press(e: Event) {
             if (!parent) {
                 return;
             }
 
-            if (layers.pointer.pressed || (parent.contains(e.target as Node | null) && (!(e instanceof KeyboardEvent) || e.key === ' '))) {
+            let origin = e.target;
+
+            if (layers.pointer.pressed || (origin instanceof Node && parent.contains(origin) && (!(e instanceof KeyboardEvent) || e.key === ' '))) {
                 schedule(true);
             }
         }
