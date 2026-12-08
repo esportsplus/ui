@@ -61,11 +61,6 @@
         background: color-mix(in srgb, var(--background) var(--background-opacity), transparent);
     }
 
-    // The chosen item's layer lifts off the track.
-    &.--surface > &-active {
-        box-shadow: var(--surface-shadow-hover);
-    }
-
     &-active--visible,
     &-hover--visible {
         display: block;
@@ -78,6 +73,11 @@
             opacity: 0;
             scale: var(--scale-default);
         }
+    }
+
+    // The chosen item's layer lifts off the track.
+    &.--surface > &-active {
+        box-shadow: var(--surface-shadow-hover);
     }
 }
 
