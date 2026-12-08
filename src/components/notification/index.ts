@@ -74,16 +74,20 @@ export default component(
                     ${counter && html.reactive(render, function(character) {
                         // SVG text sits its baseline exactly where it's told, so the glyph centers the same in every
                         // browser; an HTML line box rounds the font's ascent, descent and leading, a different way in
-                        // each engine. The hidden HTML copy only gives the character its width.
+                        // each engine. The hidden HTML copy only gives the character its width. The track that rolls
+                        // is HTML around the SVG: Chrome animates 'translate' on an SVG element on the main thread, a
+                        // full frame for every step of the roll.
                         if (!character.digit) {
                             return html`
                                 <span aria-hidden='true' class='notification-character'>
                                     <span class='notification-character-width'>+</span>
-                                    <svg class='notification-character-glyphs'>
-                                        <g class='notification-character-track'>
-                                            <text class='notification-character-digit' x='50%' y='50%'>+</text>
-                                        </g>
-                                    </svg>
+                                    <span class='notification-character-glyphs'>
+                                        <span class='notification-character-track'>
+                                            <svg class='notification-character-strip'>
+                                                <text class='notification-character-digit' x='50%' y='50%'>+</text>
+                                            </svg>
+                                        </span>
+                                    </span>
                                 </span>
                             `;
                         }
@@ -91,20 +95,22 @@ export default component(
                         return html`
                             <span aria-hidden='true' class='notification-character'>
                                 <span class='notification-character-width'>0</span>
-                                <svg class='notification-character-glyphs'>
-                                    <g class='notification-character-track' style='${() => `--translateY: ${character.value}`}'>
-                                        <text class='notification-character-digit' x='50%' y='50%'>0</text>
-                                        <text class='notification-character-digit' x='50%' y='150%'>1</text>
-                                        <text class='notification-character-digit' x='50%' y='250%'>2</text>
-                                        <text class='notification-character-digit' x='50%' y='350%'>3</text>
-                                        <text class='notification-character-digit' x='50%' y='450%'>4</text>
-                                        <text class='notification-character-digit' x='50%' y='550%'>5</text>
-                                        <text class='notification-character-digit' x='50%' y='650%'>6</text>
-                                        <text class='notification-character-digit' x='50%' y='750%'>7</text>
-                                        <text class='notification-character-digit' x='50%' y='850%'>8</text>
-                                        <text class='notification-character-digit' x='50%' y='950%'>9</text>
-                                    </g>
-                                </svg>
+                                <span class='notification-character-glyphs'>
+                                    <span class='notification-character-track' style='${() => `--translateY: ${character.value}`}'>
+                                        <svg class='notification-character-strip notification-character-strip--digits'>
+                                            <text class='notification-character-digit' x='50%' y='5%'>0</text>
+                                            <text class='notification-character-digit' x='50%' y='15%'>1</text>
+                                            <text class='notification-character-digit' x='50%' y='25%'>2</text>
+                                            <text class='notification-character-digit' x='50%' y='35%'>3</text>
+                                            <text class='notification-character-digit' x='50%' y='45%'>4</text>
+                                            <text class='notification-character-digit' x='50%' y='55%'>5</text>
+                                            <text class='notification-character-digit' x='50%' y='65%'>6</text>
+                                            <text class='notification-character-digit' x='50%' y='75%'>7</text>
+                                            <text class='notification-character-digit' x='50%' y='85%'>8</text>
+                                            <text class='notification-character-digit' x='50%' y='95%'>9</text>
+                                        </svg>
+                                    </span>
+                                </span>
                             </span>
                         `;
                     })}
@@ -130,7 +136,9 @@ export default component(
                 }}
                 ${attributes}
             >
-                ${icon({ 'aria-hidden': true, class: 'notification-bell-icon' }, svg)}
+                <span class='notification-bell-swing'>
+                    ${icon({ 'aria-hidden': true, class: 'notification-bell-icon' }, svg)}
+                </span>
                 ${bubble}
             </button>
         `;

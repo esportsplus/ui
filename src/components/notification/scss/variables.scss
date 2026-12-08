@@ -37,21 +37,26 @@
 
         // Each ring swaps the keyframe name, restarting the swing.
         @each $ring in 1, 2 {
-            &--ring-#{$ring} .notification-bell-icon.icon {
+            &--ring-#{$ring} .notification-bell-swing {
                 --animation-name: notification-bell--ring-#{$ring};
             }
         }
 
-        // Chained through '.icon' so it wins over the icon's own size regardless of stylesheet order. It swings from
-        // the top of the bell, where it would hang.
+        // Chained through '.icon' so it wins over the icon's own size regardless of stylesheet order; it fills the
+        // box that swings it.
         &-icon.icon {
+            --size: 100%;
+            --stroke-width: 2;
+        }
+
+        // It swings from the top of the bell, where it would hang.
+        &-swing {
             --animation-angle: 14deg;
             --animation-duration: 800ms;
             --animation-name: none;
             --animation-origin: 50% 8%;
             --animation-timing-function: ease-in-out;
             --size: 50%;
-            --stroke-width: 2;
         }
 
         // The bubble sits on the bell's corner, inset by a share of the bell's size; a dot keeps its own.
