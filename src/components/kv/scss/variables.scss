@@ -7,7 +7,7 @@
 
 
     &--row {
-        --font-size: var(--font-size-200);
+        --font-size: var(--font-size-300);
         --gap-vertical: var(--size-200);
     }
 
@@ -39,6 +39,10 @@
 
     &-row {
         --gap-horizontal: var(--size-200);
+
+        &--sub {
+            --font-size: var(--font-size-300);
+        }
     }
 
     &-value {
