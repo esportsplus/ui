@@ -1,8 +1,10 @@
 import { effect, reactive, untrack } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
-import { shell } from '@esportsplus/ui/components';
+import { icon, nav, shell } from '@esportsplus/ui/components';
 import type { Catalog, Node, Placement, Surface } from '@esportsplus/ui/components/shell';
 import type { Entry } from 'docs/types';
+import arrow from '@esportsplus/ui/svg/arrow.svg';
+import chevron from '@esportsplus/ui/svg/chevron.svg';
 import file from '@esportsplus/ui/svg/file-text.svg';
 import gear from '@esportsplus/ui/svg/gear.svg';
 import inbox from '@esportsplus/ui/svg/inbox.svg';
@@ -69,6 +71,112 @@ const catalog: Catalog = {
 const NARROW = 480;
 
 
+function demo(root: Node | null = null, icons = false) {
+    return html`
+        <div class='shell-demo'>
+            ${shell({ catalog, icons, state: responsive(shell.state({ root })) })}
+        </div>
+    `;
+}
+
+function docked(id: string, placement: Placement, surfaces: Surface[]) {
+    return { active: surfaces[0].id, id, kind: 'group' as const, placement, surfaces };
+}
+
+// A left sidebar of frames: a menu of the app's own, whose last link slides over to the dock's tabbed groups. While
+// the dock shows in the open sidebar, the bar's brand turns into a way back to the menu.
+function frames() {
+    let counters = 1,
+        state = responsive(shell.state({
+            frame: { left: 'menu' },
+            root: {
+                children: [
+                    docked('group-1', 'left', [{ id: 'inbox', kind: 'inbox' }, { id: 'counter-1', kind: 'counter' }]),
+                    { active: 'readme', id: 'group-2', kind: 'group', surfaces: [{ id: 'readme', kind: 'readme' }, { id: 'notes', kind: 'notes' }] }
+                ],
+                direction: 'row',
+                id: 'split-1',
+                kind: 'split',
+                sizes: [0.25, 0.75]
+            }
+        })),
+        back = () => state.layout.left.open && state.layout.left.frame === 'dock';
+
+    function link(label: string, run: VoidFunction) {
+        return {
+            href: '#',
+            label,
+            onclick: run
+        };
+    }
+
+    return html`
+        <div class='shell-demo shell-demo--frames'>
+            <div class='shell-demo-bar'>
+                <button
+                    class='button --surface shell-demo-back'
+                    type='button'
+                    ${{
+                        'aria-label': () => back() ? 'Back to the menu' : 'Acme',
+                        class: () => back() && '--active',
+                        disabled: () => !back(),
+                        onclick: () => state.frame('left', 'menu')
+                    }}
+                >
+                    ${icon({ 'aria-hidden': 'true', class: 'shell-demo-back-icon' }, arrow)}
+                    <span class='shell-demo-back-brand'>Acme</span>
+                </button>
+            </div>
+            ${shell({
+                catalog,
+                sidebars: {
+                    left: {
+                        frames: [
+                            {
+                                key: 'menu',
+                                render: () => html`
+                                    <div
+                                        class='shell-demo-menu'
+                                        ${{
+                                            // The docs router would follow the placeholder links; direct, so it runs before the router's document listener.
+                                            onconnect: (element: HTMLElement, on) => {
+                                                on(element, 'click', (e) => e.preventDefault(), { direct: true });
+                                            }
+                                        }}
+                                    >
+                                        ${nav.tree({
+                                            sections: [{
+                                                groups: [{
+                                                    links: [
+                                                        link('New counter', () => state.open({ id: `counter-${++counters}`, kind: 'counter' })),
+                                                        link('Readme', () => state.open({ id: 'readme', kind: 'readme' })),
+                                                        {
+                                                            ...link('Workspace', () => state.frame('left', 'dock')),
+                                                            content: html`
+                                                                Workspace
+                                                                ${icon({ 'aria-hidden': 'true', class: 'shell-demo-menu-caret' }, chevron)}
+                                                            `
+                                                        }
+                                                    ]
+                                                }],
+                                                label: 'Menu'
+                                            }]
+                                        })}
+                                    </div>
+                                `
+                            },
+                            'dock'
+                        ],
+                        label: 'Menu',
+                        resizable: true
+                    }
+                },
+                state
+            })}
+        </div>
+    `;
+}
+
 // Rows of counters, each in a group of its own, to pick and zoom to.
 function grid(rows: number, columns: number): Node {
     let n = 0;
@@ -90,14 +198,6 @@ function grid(rows: number, columns: number): Node {
         kind: 'split',
         sizes: Array.from({ length: rows }, () => 1 / rows)
     };
-}
-
-function demo(root: Node | null = null, icons = false) {
-    return html`
-        <div class='shell-demo'>
-            ${shell({ catalog, icons, state: responsive(shell.state({ root })) })}
-        </div>
-    `;
 }
 
 // Each demo picks its sidebars' style and its tree from its own width.
@@ -125,14 +225,6 @@ function responsive(state: ReturnType<typeof shell.state>) {
 // A static navigation on the left, a single surface that stays put, and a tabbed sidebar on the right that peeks
 // while the pointer rests on its edge.
 function sidebars() {
-    let docked = (id: string, placement: Placement, surfaces: Surface[]) => ({
-            active: surfaces[0].id,
-            id,
-            kind: 'group' as const,
-            placement,
-            surfaces
-        });
-
     return html`
         <div class='shell-demo'>
             ${shell({
@@ -202,6 +294,10 @@ export default {
         {
             render: sidebars,
             title: 'sidebars'
+        },
+        {
+            render: frames,
+            title: 'sidebar frames'
         },
         {
             render: () => demo(grid(2, 3)),

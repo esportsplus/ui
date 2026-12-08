@@ -4,6 +4,62 @@
     height: 480px;
     width: 100%;
 
+    // The bar above the layout, the layout taking the rest.
+    &--frames {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        overflow: hidden;
+    }
+
+    // The brand at rest; while the dock shows in the open sidebar, it morphs into a back arrow.
+    &-back {
+        --background-default: transparent;
+        display: grid;
+        place-items: center;
+
+        &-brand,
+        &-icon {
+            grid-area: 1 / 1;
+            transition:
+                opacity 0.2s ease,
+                scale 0.2s ease;
+        }
+
+        &-brand {
+            font-weight: var(--font-weight-600);
+        }
+
+        &-icon {
+            opacity: 0;
+            rotate: 180deg;
+            scale: 0.6;
+        }
+
+        &.--active {
+            .shell-demo-back-brand {
+                opacity: 0;
+                scale: 0.6;
+            }
+
+            .shell-demo-back-icon {
+                opacity: 1;
+                scale: 1;
+            }
+        }
+
+        // Disabled only so the brand isn't a dead control; it keeps its look.
+        &:disabled {
+            opacity: 1;
+        }
+    }
+
+    &-bar {
+        align-items: center;
+        border-bottom: 1px solid var(--surface-border-default);
+        display: flex;
+        padding: var(--size-200) var(--size-300);
+    }
+
     &-count {
         font-size: var(--font-size-700);
         font-variant-numeric: tabular-nums;
@@ -41,6 +97,22 @@
             &:hover {
                 background: var(--surface-background-hover);
             }
+        }
+    }
+
+    // Clears the corner toggle, which sits over the sidebar's top.
+    &-menu {
+        flex: 1;
+        overflow-y: auto;
+        padding: calc(var(--size-200) * 2 + 28px) var(--size-300) var(--size-300);
+
+        &-caret {
+            margin-inline-start: auto;
+        }
+
+        .nav-tree-link:has(> .shell-demo-menu-caret) {
+            align-items: center;
+            display: flex;
         }
     }
 
