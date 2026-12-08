@@ -619,6 +619,9 @@ function createMenu(context = false) {
                 root.state.settled = !expansion || instant();
                 flush();
                 arrange();
+                // Lands the placement before 'morph()' measures the panel, which would otherwise seed its shape from
+                // where the panel sat before it was placed.
+                flush();
 
                 function reveal() {
                     pending = undefined;
@@ -1077,7 +1080,7 @@ const context = createMenu(true);
 
 const menu = createMenu();
 
+
 export default menu;
 export { context };
-
 export type { A, Controller, Divider, Item, Row };
