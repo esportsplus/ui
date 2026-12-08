@@ -5,18 +5,6 @@
     display: contents;
 
 
-    // Search, tabs and results sit in an inset card; the footer's legends rest on the dialog around it.
-    &-body {
-        background: var(--background);
-        border-radius: var(--border-radius);
-        display: flex;
-        flex-direction: column;
-        margin-block: var(--margin-vertical) 0;
-        margin-inline: var(--margin-horizontal);
-        min-height: 0;
-        overflow: hidden;
-    }
-
     &-count {
         color: var(--color);
         flex-shrink: 0;
@@ -53,32 +41,6 @@
         text-align: center;
     }
 
-    &-footer {
-        align-items: center;
-        color: var(--color);
-        display: flex;
-        flex-shrink: 0;
-        font-size: var(--font-size);
-        font-weight: var(--font-weight);
-        gap: var(--gap-vertical) var(--gap-horizontal);
-        padding-block: var(--padding-vertical);
-        padding-inline: var(--padding-horizontal);
-        user-select: none;
-
-
-        &-hint {
-            align-items: center;
-            display: flex;
-            gap: var(--gap-vertical) var(--gap-horizontal);
-
-
-            // Close stays on the left; the remaining hints pack to the end.
-            &:first-child {
-                margin-inline-end: auto;
-            }
-        }
-    }
-
     // Keycaps here are legends, not controls, so they take no hover or press.
     &-keys {
         display: flex;
@@ -111,13 +73,6 @@
     &-panel {
         display: flex;
         flex-direction: column;
-    }
-
-    // Insets the search in the card.
-    &-search {
-        flex-shrink: 0;
-        margin-block: var(--margin-vertical) 0;
-        margin-inline: var(--margin-horizontal);
     }
 
     &-tab {

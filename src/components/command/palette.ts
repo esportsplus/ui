@@ -1,7 +1,5 @@
 import { computed, effect, reactive, read, signal, write } from '@esportsplus/reactivity';
 import { component, html, type Attributes, type On, type Renderable } from '@esportsplus/template';
-import arrow from '@esportsplus/ui/svg/arrow.svg';
-import enter from '@esportsplus/ui/svg/enter.svg';
 import button from '~/components/button';
 import group from '~/components/group';
 import icon from '~/components/icon';
@@ -245,15 +243,6 @@ function filter(entries: Entry[], query: string, matcher?: Matcher, limit = Infi
     }
 
     return { flat, groups };
-}
-
-function hint(content: Renderable<unknown>[], label: string) {
-    return html`
-        <span class='command-footer-hint'>
-            ${keycaps(content)}
-            ${label}
-        </span>
-    `;
 }
 
 // Clicks anywhere in the panel keep focus in the input, so typing and arrow keys carry on after a stray click.
@@ -695,164 +684,161 @@ export default component(
                             class='command-panel'
                             ${{ onmousedown: keep }}
                         >
-                            <div class='command-body --surface'>
-                                <div class='command-search'>
-                                    ${search.input(
-                                        {
-                                            'aria-activedescendant': () => read(active),
-                                            'aria-autocomplete': 'list',
-                                            'aria-controls': () => `${current().key}-listbox`,
-                                            'aria-expanded': 'true',
-                                            'aria-label': () => current().search,
-                                            autofocus: true,
-                                            kbd: keys,
-                                            oninput: (e: Event) => {
-                                                state.index = -1;
-                                                state.query = (e.target as HTMLInputElement).value;
-                                            },
-                                            onkeydown: (e: KeyboardEvent) => {
-                                                if (e.isComposing) {
+                            ${search.drawer(
+                                {
+                                    [search.drawer.field]: {
+                                        'aria-activedescendant': () => read(active),
+                                        'aria-autocomplete': 'list',
+                                        'aria-controls': () => `${current().key}-listbox`,
+                                        'aria-expanded': 'true',
+                                        'aria-label': () => current().search,
+                                        autofocus: true,
+                                        kbd: keys,
+                                        oninput: (e: Event) => {
+                                            state.index = -1;
+                                            state.query = (e.target as HTMLInputElement).value;
+                                        },
+                                        onkeydown: (e: KeyboardEvent) => {
+                                            if (e.isComposing) {
+                                                return;
+                                            }
+
+                                            let view = current(),
+                                                items = read(view.results).flat;
+
+                                            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                                                e.preventDefault();
+
+                                                if (!items.length) {
                                                     return;
                                                 }
 
-                                                let view = current(),
-                                                    items = read(view.results).flat;
+                                                let index = selected();
 
-                                                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                                                    e.preventDefault();
+                                                state.index = index < 0 ? 0 : (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
 
-                                                    if (!items.length) {
-                                                        return;
-                                                    }
+                                                // 'nearest' only scrolls when the item is out of view.
+                                                document.getElementById(option(view, state.index) ?? '')?.scrollIntoView({ block: 'nearest' });
+                                            }
+                                            else if (e.key === 'Enter') {
+                                                e.preventDefault();
 
-                                                    let index = selected();
+                                                let item = items[selected()];
 
-                                                    state.index = index < 0 ? 0 : (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-
-                                                    // 'nearest' only scrolls when the item is out of view.
-                                                    document.getElementById(option(view, state.index) ?? '')?.scrollIntoView({ block: 'nearest' });
+                                                if (item) {
+                                                    run(item.entry);
                                                 }
-                                                else if (e.key === 'Enter') {
-                                                    e.preventDefault();
-
-                                                    let item = items[selected()];
-
-                                                    if (item) {
-                                                        run(item.entry);
-                                                    }
-                                                }
-                                                else if (e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    close();
-                                                }
-                                                else if (e.key === 'Tab') {
-                                                    // The input is the dialog's only tab stop, so Tab moves between views instead.
-                                                    e.preventDefault();
-                                                    step(e.shiftKey ? -1 : 1);
-                                                }
-                                            },
-                                            placeholder: () => current().placeholder,
-                                            role: 'combobox',
-                                            spellcheck: false,
-                                            value: () => state.query,
-                                            ...this?.attributes?.[COMMAND_INPUT],
-                                            ...attributes[COMMAND_INPUT],
-                                            class: ['command-input', this?.attributes?.[COMMAND_INPUT]?.class, attributes[COMMAND_INPUT]?.class].flat()
+                                            }
+                                            else if (e.key === 'Escape') {
+                                                e.preventDefault();
+                                                close();
+                                            }
+                                            else if (e.key === 'Tab') {
+                                                // The input is the dialog's only tab stop, so Tab moves between views instead.
+                                                e.preventDefault();
+                                                step(e.shiftKey ? -1 : 1);
+                                            }
                                         },
-                                        () => state.query.trim() && html`
-                                            <span class='command-count'>
-                                                ${() => {
-                                                    let count = read(current().results).flat.length;
-
-                                                    return `${count} ${count === 1 ? 'result' : 'results'}`;
-                                                }}
-                                            </span>
-                                        `
-                                    )}
-                                </div>
-
-                                ${views.length > 1 && group(
-                                    {
-                                        [group.highlight]: { surface: true },
-                                        'aria-label': 'Views',
-                                        class: 'group--surface --surface command-tabs',
-                                        role: 'tablist'
+                                        placeholder: () => current().placeholder,
+                                        role: 'combobox',
+                                        spellcheck: false,
+                                        value: () => state.query,
+                                        ...this?.attributes?.[COMMAND_INPUT],
+                                        ...attributes[COMMAND_INPUT],
+                                        class: ['command-input', this?.attributes?.[COMMAND_INPUT]?.class, attributes[COMMAND_INPUT]?.class].flat()
                                     },
-                                    views.map((view) => html`
-                                        <button
-                                            aria-controls='${view.key}'
-                                            class='button --surface button--group command-tab'
-                                            id='${view.key}-tab'
-                                            role='tab'
-                                            tabindex='-1'
-                                            type='button'
-                                            ${this?.attributes?.[COMMAND_TAB]}
-                                            ${attributes[COMMAND_TAB]}
-                                            ${{
-                                                'aria-selected': () => current() === view ? 'true' : 'false',
-                                                class: () => current() === view && '--active',
-                                                onclick: () => {
-                                                    state.tab = view.id;
-                                                }
-                                            }}
-                                        >
-                                            ${view.label}
-                                        </button>
-                                    `)
-                                )}
+                                    class: 'command-body',
+                                    hints: [
+                                        { keys: ['escape'], label: 'Close' },
+                                        ...(views.length > 1 ? [{ keys: ['tab'], label: 'Switch' }] : []),
+                                        { keys: ['up', 'down'], label: 'Navigate' },
+                                        { keys: ['enter'], label: 'Select' }
+                                    ],
+                                    legend: () => state.query.trim() && html`
+                                        <span class='command-count'>
+                                            ${() => {
+                                                let count = read(current().results).flat.length;
 
-                                <div
-                                    class='command-views ${views.length > 1 && '--frame-container'}'
-                                    ${{
-                                        ontransitioncancel: swap(false),
-                                        ontransitionend: swap(false),
-                                        ontransitionrun: swap(true),
-                                        style: () => `--i: ${views.indexOf(current())}`
-                                    }}
-                                >
-                                    ${views.map((view, i) => html`
-                                        <div
-                                            class='command-view frame ${views.length > 1 && 'frame--swap'}'
-                                            id='${view.key}'
-                                            style='--n: ${i}'
-                                            ${views.length > 1 && { 'aria-labelledby': `${view.key}-tab`, role: 'tabpanel' }}
-                                            ${scrollbar({ fade: true })}
-                                            ${{
-                                                class: () => current() === view && (ui.moving ? '--active frame--moving' : '--active'),
-                                                inert: () => current() !== view
+                                                return `${count} ${count === 1 ? 'result' : 'results'}`;
                                             }}
-                                        >
-                                            <div
-                                                aria-label='${view.label}'
-                                                class='command-list'
-                                                id='${view.key}-listbox'
-                                                role='listbox'
-                                                ${this?.attributes?.[COMMAND_LIST]}
-                                                ${attributes[COMMAND_LIST]}
+                                        </span>
+                                    `,
+                                    static: true
+                                },
+                                html`
+                                    ${views.length > 1 && group(
+                                        {
+                                            [group.highlight]: { surface: true },
+                                            'aria-label': 'Views',
+                                            class: 'group--surface --surface command-tabs',
+                                            role: 'tablist'
+                                        },
+                                        views.map((view) => html`
+                                            <button
+                                                aria-controls='${view.key}'
+                                                class='button --surface button--group command-tab'
+                                                id='${view.key}-tab'
+                                                role='tab'
+                                                tabindex='-1'
+                                                type='button'
+                                                ${this?.attributes?.[COMMAND_TAB]}
+                                                ${attributes[COMMAND_TAB]}
                                                 ${{
-                                                    class: () => !read(view.results).flat.length && 'command-list--empty'
+                                                    'aria-selected': () => current() === view ? 'true' : 'false',
+                                                    class: () => current() === view && '--active',
+                                                    onclick: () => {
+                                                        state.tab = view.id;
+                                                    }
                                                 }}
                                             >
-                                                ${() => results(view)}
+                                                ${view.label}
+                                            </button>
+                                        `)
+                                    )}
+
+                                    <div
+                                        class='command-views ${views.length > 1 && '--frame-container'}'
+                                        ${{
+                                            ontransitioncancel: swap(false),
+                                            ontransitionend: swap(false),
+                                            ontransitionrun: swap(true),
+                                            style: () => `--i: ${views.indexOf(current())}`
+                                        }}
+                                    >
+                                        ${views.map((view, i) => html`
+                                            <div
+                                                class='command-view frame ${views.length > 1 && 'frame--swap'}'
+                                                id='${view.key}'
+                                                style='--n: ${i}'
+                                                ${views.length > 1 && { 'aria-labelledby': `${view.key}-tab`, role: 'tabpanel' }}
+                                                ${scrollbar({ fade: true })}
+                                                ${{
+                                                    class: () => current() === view && (ui.moving ? '--active frame--moving' : '--active'),
+                                                    inert: () => current() !== view
+                                                }}
+                                            >
+                                                <div
+                                                    aria-label='${view.label}'
+                                                    class='command-list'
+                                                    id='${view.key}-listbox'
+                                                    role='listbox'
+                                                    ${this?.attributes?.[COMMAND_LIST]}
+                                                    ${attributes[COMMAND_LIST]}
+                                                    ${{
+                                                        class: () => !read(view.results).flat.length && 'command-list--empty'
+                                                    }}
+                                                >
+                                                    ${() => results(view)}
+                                                </div>
+
+                                                ${() => !read(view.results).flat.length && html`
+                                                    <p class='command-empty' role='status'>${empty(view)}</p>
+                                                `}
                                             </div>
-
-                                            ${() => !read(view.results).flat.length && html`
-                                                <p class='command-empty' role='status'>${empty(view)}</p>
-                                            `}
-                                        </div>
-                                    `)}
-                                </div>
-                            </div>
-
-                            <div aria-hidden='true' class='command-footer'>
-                                ${hint([button.kbd({ key: 'escape' })], 'Close')}
-                                ${views.length > 1 && hint([button.kbd({ key: 'tab' })], 'Switch')}
-                                ${hint([
-                                    button.kbd({ key: 'up' }, sprite(arrow, 'button-kbd-icon icon--up')),
-                                    button.kbd({ key: 'down' }, sprite(arrow, 'button-kbd-icon icon--down'))
-                                ], 'Navigate')}
-                                ${hint([button.kbd({ key: 'enter' }, sprite(enter, 'button-kbd-icon'))], 'Select')}
-                            </div>
+                                        `)}
+                                    </div>
+                                `
+                            )}
                         </div>
                     `
                 )}
