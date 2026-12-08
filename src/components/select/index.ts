@@ -119,7 +119,7 @@ function template(
         highlighted = signal(0),
         id = `select-menu-${++uid}`,
         last = { x: -1, y: -1 },
-        menu = reactive({ down: false, highlight: 0, hover: false, placement: '', up: false }),
+        menu = reactive({ down: false, highlight: 0, hover: false, measuring: false, placement: '', up: false }),
         mounted = presence(),
         parts: Parts = {},
         query = '',
@@ -272,7 +272,17 @@ function template(
         }
 
         if (label && option && panel && scroller && trigger && value) {
-            let placed = place({ label, option, panel, scroller, trigger, value }, options.length, index);
+            // The last placement's width is set aside for the read: CSS can't size a box to both its content and
+            // the trigger's width.
+            menu.measuring = true;
+            flush();
+
+            let natural = panel.offsetWidth;
+
+            menu.measuring = false;
+            flush();
+
+            let placed = place({ label, option, panel, scroller, trigger, value }, options.length, index, natural);
 
             menu.placement = placed.style;
             scroller.scrollTop = placed.scroll;
@@ -550,7 +560,7 @@ function template(
                         style: (element: HTMLElement) => {
                             parts.panel = element;
 
-                            return menu.placement;
+                            return menu.measuring ? 'width: max-content;' : menu.placement;
                         }
                     }}
                 >

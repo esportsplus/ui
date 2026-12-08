@@ -133,7 +133,7 @@ function lift(element: HTMLElement, tooltip = content(element)) {
     }
 
     if (!tooltip.hasAttribute('popover')) {
-        tooltip.setAttribute('popover', 'manual');
+        setProperties(tooltip as unknown as Bound, { popover: 'manual' });
     }
 
     if (!tooltip.matches(':popover-open')) {

@@ -1,4 +1,6 @@
-import { flush } from '@esportsplus/reactivity';
+import { flush, reactive } from '@esportsplus/reactivity';
+import { setProperties } from '@esportsplus/template';
+import { bound } from '~/shared/bound';
 
 
 // Whoever reveals: the transition running on its behalf, so a newer one can take the page over from it.
@@ -24,6 +26,8 @@ const CORNERS = ['border-top-left-radius', 'border-top-right-radius', 'border-bo
 const FROM = '--theme-reveal-from';
 
 const MOTION = '(prefers-reduced-motion: reduce)';
+
+const REVEAL_STATE = Symbol('theme.reveal.root');
 
 const TO = '--theme-reveal-to';
 
@@ -123,6 +127,20 @@ function measure(element: Element): Shape | null {
     };
 }
 
+// The root's reveal: the attribute and the clip it runs between, for as long as one plays.
+function page() {
+    return bound(document.documentElement, REVEAL_STATE, (element) => {
+        let state = reactive({ from: '', revealing: false, to: '' });
+
+        setProperties(element, {
+            [ATTRIBUTE]: () => state.revealing,
+            style: () => state.revealing && { [FROM]: state.from, [TO]: state.to }
+        });
+
+        return state;
+    });
+}
+
 // The least scale, to within a pixel's worth, at which the shape covers the viewport: doubled until it does, then
 // halved back between the last miss and the first cover.
 function scale(shape: Shape) {
@@ -153,18 +171,21 @@ function scale(shape: Shape) {
 // covers the viewport, so the corners keep their proportion all the way out. Elsewhere, or for an origin with no area,
 // 'write' just runs.
 const reveal = (owner: Owner, origin: Element, write: VoidFunction) => {
-    let element = document.documentElement,
-        shape = measure(origin);
+    let shape = measure(origin);
 
     if (!shape || !('startViewTransition' in document) || matchMedia(MOTION).matches) {
         write();
         return;
     }
 
-    // Set directly: no template renders <html>, and these only last as long as the transition.
-    element.setAttribute(ATTRIBUTE, '');
-    element.style.setProperty(FROM, inset(shape, 1));
-    element.style.setProperty(TO, inset(shape, scale(shape)));
+    let state = page();
+
+    state.from = inset(shape, 1);
+    state.to = inset(shape, scale(shape));
+    state.revealing = true;
+
+    // On the root before the old page is captured.
+    flush();
 
     let transition = owner.reveal = document.startViewTransition(() => {
         write();
@@ -178,9 +199,7 @@ const reveal = (owner: Owner, origin: Element, write: VoidFunction) => {
         }
 
         owner.reveal = null;
-        element.removeAttribute(ATTRIBUTE);
-        element.style.removeProperty(FROM);
-        element.style.removeProperty(TO);
+        state.revealing = false;
     };
 
     transition.finished.then(done, done);

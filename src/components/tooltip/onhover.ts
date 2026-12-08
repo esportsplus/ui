@@ -1,7 +1,8 @@
-import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
+import { component, html, setProperties, type Attributes, type Renderable } from '@esportsplus/template';
 import { flush, onCleanup, reactive } from '@esportsplus/reactivity';
 import overlay from '~/components/overlay';
 import { presence } from '~/components/overlay/popup';
+import { bound } from '~/shared/bound';
 import { content as find, cool, lift, morph, morphs, position, wait, warm, type Axis, type Delay } from './utilities';
 
 
@@ -33,6 +34,20 @@ type Options = {
 
 type Point = [number, number];
 
+
+const SAFE_STATE = Symbol('tooltip.safe');
+
+
+// The cone a lifted surface draws on its own backdrop.
+function cone(surface: HTMLElement) {
+    return bound(surface, SAFE_STATE, (element) => {
+        let state = reactive({ area: '' });
+
+        setProperties(element, { style: () => state.area && `--safe-area: ${state.area}` });
+
+        return state;
+    });
+}
 
 function cross(o: Point, a: Point, b: Point) {
     return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
@@ -95,7 +110,7 @@ function safe(element: HTMLElement, x: number, y: number) {
             polygon += `${i ? ', ' : ''}${points[i][0]}px ${points[i][1]}px`;
         }
 
-        tooltip.style.setProperty('--safe-area', `polygon(${polygon})`);
+        cone(tooltip).area = `polygon(${polygon})`;
 
         return '';
     }
@@ -134,7 +149,10 @@ function trigger({ axis, content, delay: { close: closing = 0, open: opening = 0
         morphed = undefined;
         pending?.();
         pending = undefined;
-        surface?.style.removeProperty('--safe-area');
+        if (surface) {
+            cone(surface).area = '';
+        }
+
         surface = undefined;
 
         if (opening && state.active) {

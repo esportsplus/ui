@@ -1,6 +1,7 @@
-import { flush, reactive, read, root, signal, write, type ReactiveArray, type Signal } from '@esportsplus/reactivity';
-import { html, setProperties, type Attributes, type Element as Bound, type Renderable } from '@esportsplus/template';
+import { flush, reactive, read, signal, write, type ReactiveArray, type Signal } from '@esportsplus/reactivity';
+import { html, setProperties, type Attributes, type Renderable } from '@esportsplus/template';
 import { finished, measure, slides, timing } from '~/shared/animation';
+import { bound } from '~/shared/bound';
 import { coast, sample, velocity, type Direction, type Fling } from '~/shared/drag';
 import press from '~/shared/press';
 import '~/modifiers/surface/scss/index.scss';
@@ -121,6 +122,8 @@ const SLOP = 6;
 // Seconds; low-pass on pointer velocity so uneven pointer/frame timing doesn't jolt the swing.
 const SMOOTHING = 0.04;
 
+const SORTABLE_MARKS = Symbol('sortable.marks');
+
 const SORTABLE_STATE = Symbol('sortable.root');
 
 
@@ -198,9 +201,15 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
             return;
         }
 
-        aiming?.classList.remove('sortable-item--target');
+        if (aiming) {
+            marks(aiming).target = false;
+        }
+
         aiming = element;
-        element?.classList.add('sortable-item--target');
+
+        if (element) {
+            marks(element).target = true;
+        }
     }
 
     // Marks the root from the lift until the copy starts landing. Not ':root:has(.sortable-drag)' in CSS: that makes
@@ -401,9 +410,15 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
             return;
         }
 
-        marked?.classList.remove('--over');
+        if (marked) {
+            marks(marked).over = false;
+        }
+
         marked = element;
-        element?.classList.add('--over');
+
+        if (element) {
+            marks(element).over = true;
+        }
     }
 
     // Hands the item to its list's 'oncombine' with the one under it. It leaves its own list first, so the others close
@@ -748,14 +763,23 @@ function inertia(computed: CSSStyleDeclaration, rect: DOMRect, grabX: number, gr
     };
 }
 
+// What a drag marks an element as: the one it is over, and the one letting go would combine with.
+function marks(element: HTMLElement) {
+    return bound(element, SORTABLE_MARKS, (element) => {
+        let state = reactive({ over: false, target: false });
+
+        setProperties(element, { class: () => [state.over && '--over', state.target && 'sortable-item--target'] });
+
+        return state;
+    });
+}
+
 // Drags carrying an item and not yet dropping it, counted across every list; the root grabs while there are any.
 function page() {
-    let element = document.documentElement as HTMLElement & { [SORTABLE_STATE]?: { carrying: number } };
-
-    return element[SORTABLE_STATE] ??= root(() => {
+    return bound(document.documentElement, SORTABLE_STATE, (element) => {
         let state = reactive({ carrying: 0 });
 
-        setProperties(element as Bound, { class: () => state.carrying > 0 && 'sortable-grabbing' });
+        setProperties(element, { class: () => state.carrying > 0 && 'sortable-grabbing' });
 
         return state;
     });

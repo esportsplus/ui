@@ -1,6 +1,7 @@
 import { reactive } from '@esportsplus/reactivity';
-import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
+import { component, html, setProperties, type Attributes, type Renderable } from '@esportsplus/template';
 import group from '~/components/group';
+import { bound } from '~/shared/bound';
 import { swallow } from '~/shared/press';
 import input from './field';
 
@@ -50,6 +51,8 @@ type State = {
 // Set on the root while a field scrubs, so the resize cursor stays once the pointer leaves the label.
 const CURSOR = 'input-scrubbing';
 
+const SCRUB_STATE = Symbol('input.scrub.root');
+
 // Below this the press is a click on the label (which focuses the field), not the start of a scrub.
 const DRAG_THRESHOLD = 3;
 
@@ -71,6 +74,17 @@ function decimals(n: number) {
 // Shift is a coarse gear, Alt/Option a fine one, like Figma.
 function gear(e: { altKey: boolean, shiftKey: boolean }) {
     return e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+}
+
+// Fields scrubbing, counted across the page; the root keeps the resize cursor while there are any.
+function page() {
+    return bound(document.documentElement, SCRUB_STATE, (element) => {
+        let state = reactive({ scrubbing: 0 });
+
+        setProperties(element, { class: () => state.scrubbing > 0 && CURSOR });
+
+        return state;
+    });
 }
 
 
@@ -128,7 +142,7 @@ export default component(
             }
 
             if (local.scrubbing) {
-                document.documentElement.classList.remove(CURSOR);
+                page().scrubbing--;
             }
 
             scrub = null;
@@ -220,7 +234,7 @@ export default component(
                     s.moved = true;
                     local.scrubbing = true;
                     state.active = true;
-                    document.documentElement.classList.add(CURSOR);
+                    page().scrubbing++;
 
                     if (lockPointer && e.pointerType === 'mouse') {
                         s.locked = true;

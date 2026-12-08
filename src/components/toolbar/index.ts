@@ -391,6 +391,8 @@ const toolbar = ({
         headings: HTMLElement[] = [],
         // Also the name the bar, the drawer and the groups' panels trade buttons under.
         id = `toolbar-${++uid}`,
+        // An alphabetical drawer's inset, from 'align()'.
+        inset = reactive({ value: '' }),
         // The drawer's search, and the button the keys rest on among those it shows: none (-1) until an arrow picks one.
         launch = reactive({ index: -1, query: '' }),
         // Kept per button rather than per render, since moving between lists renders it afresh.
@@ -504,8 +506,10 @@ const toolbar = ({
             return;
         }
 
+        inset.value = `${glass.getBoundingClientRect().left - cells.getBoundingClientRect().left}px`;
+
         // Written synchronously, so 'grow()' measures the updated layout.
-        panel.style.setProperty('--toolbar-drawer-inset', `${glass.getBoundingClientRect().left - cells.getBoundingClientRect().left}px`);
+        flush();
     }
 
     function arrow(step: -1 | 1) {
@@ -779,7 +783,8 @@ const toolbar = ({
                         resize.observe(element);
                         onCleanup(resize.disconnect);
                     },
-                    onmousedown: keep
+                    onmousedown: keep,
+                    style: () => inset.value && `--toolbar-drawer-inset: ${inset.value};`
                 }}
             >
                 <div class='toolbar-drawer-body --surface'>
