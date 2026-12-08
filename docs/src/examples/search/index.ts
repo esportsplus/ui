@@ -109,6 +109,7 @@ export default {
                                     },
                                     placeholder: 'Search components…'
                                 },
+                                backdrop: true,
                                 glass: true,
                                 hints: [
                                     { keys: ['escape'], label: 'Close' },
@@ -141,7 +142,7 @@ export default {
                 `;
             },
             styles: INPUT_STYLES,
-            title: 'drawer · opens around the field, glass + hints'
+            title: 'drawer · opens around the field, glass + hints + backdrop'
         }
     ]
 } satisfies Entry;
