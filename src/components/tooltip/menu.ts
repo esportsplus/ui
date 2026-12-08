@@ -34,6 +34,9 @@ type A = Attributes & {
     onkeydown?: never;
     onselect?: (item: Row) => void;
     openOn?: 'click' | 'hover';
+    // Renders the menu on its first open and keeps it, hidden, through every close after; branch panels still render
+    // as they are drilled into.
+    persist?: boolean;
     state?: { active: boolean };
 };
 
@@ -128,7 +131,7 @@ function covered(node: MenuNode) {
 
 function createMenu(context = false) {
     return component(
-        ({ align = 'start', animate = true, controller, expand: expansion = false, highlight: highlighted = false, inline = false, items, onselect, openOn = 'click', state = reactive({ active: inline }), ...attributes }: A, content) => {
+        ({ align = 'start', animate = true, controller, expand: expansion = false, highlight: highlighted = false, inline = false, items, onselect, openOn = 'click', persist = false, state = reactive({ active: inline }), ...attributes }: A, content) => {
             let following: VoidFunction | undefined,
                 // A touch holding on a context menu's host: where it went down, and the timer that opens the menu there.
                 holding: { point: Point, timer: ReturnType<typeof setTimeout> } | undefined,
@@ -876,7 +879,8 @@ function createMenu(context = false) {
                 popup = overlay.popup({
                     contains: (_, node) => inside(node),
                     // Out of the top layer once the close has played out. The layer and its panels unmount with the
-                    // root's, so every branch starts unrendered on the next open.
+                    // root's, so every branch starts unrendered on the next open; a persisted layer stays, and only
+                    // its branches go.
                     onclosed: () => {
                         if (layer?.matches(':popover-open')) {
                             layer.hidePopover();
@@ -884,11 +888,19 @@ function createMenu(context = false) {
 
                         following?.();
                         following = undefined;
-                        layer = undefined;
-                        unrender(root);
+
+                        if (persist) {
+                            stack.length = 1;
+                        }
+                        else {
+                            layer = undefined;
+                        }
+
+                        unrender(root, persist);
                     },
                     ondismiss: (reason) => close(reason === 'escape'),
                     pending: () => !!pending,
+                    persist,
                     presence: mounted,
                     state,
                     target: (element) => element.querySelector<HTMLElement>(':scope > .tooltip-menu-panel') ?? undefined
@@ -1031,9 +1043,12 @@ function tree(items: Item[], parent?: MenuNode) {
     return nodes;
 }
 
-function unrender(node: MenuNode) {
-    node.button = undefined;
-    node.panel = undefined;
+// 'keep' leaves the rows and panels still mounted bound, closing only the branches.
+function unrender(node: MenuNode, keep = false) {
+    if (!keep) {
+        node.button = undefined;
+        node.panel = undefined;
+    }
 
     for (let i = 0, n = node.children.length; i < n; i++) {
         let child = node.children[i];
@@ -1044,7 +1059,7 @@ function unrender(node: MenuNode) {
             child.state.settled = false;
         }
 
-        unrender(child);
+        unrender(child, keep);
     }
 }
 

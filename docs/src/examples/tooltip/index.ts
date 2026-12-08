@@ -342,6 +342,21 @@ export default {
         {
             render: () => tooltip.onclick(
                 {
+                    class: trigger,
+                    content: () => html`
+                        <div class='tooltip-message --surface'>
+                            Rendered on the first open, then kept through every close
+                        </div>
+                    `,
+                    persist: true
+                },
+                'click me'
+            ),
+            title: 'onclick (persist)'
+        },
+        {
+            render: () => tooltip.onclick(
+                {
                     [tooltip.onclick.backdrop]: { class: 'overlay-backdrop--glass' },
                     backdrop: true,
                     class: trigger,

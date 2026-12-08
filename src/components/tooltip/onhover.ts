@@ -25,10 +25,12 @@ type Options = {
     // Keeps the content beside the trigger ('x'), above and below it ('y'), or centered over it ('c'); left out, beside
     // or above and below.
     axis?: Axis,
-    // The surface, a '.tooltip-content' or '.tooltip-message', rendered afresh on every open.
+    // The surface, a '.tooltip-content' or '.tooltip-message', rendered afresh on every open unless 'persist' keeps it.
     content: () => Renderable<unknown>,
     // Keyboard focus never waits for the open delay.
     delay?: Delay,
+    // Renders the content on its first open and keeps it, hidden, through every close after.
+    persist?: boolean,
     state?: { active: boolean }
 };
 
@@ -131,7 +133,7 @@ function safe(element: HTMLElement, x: number, y: number) {
 
 // The hover behaviour without an element of its own: spread 'attributes' on any '.tooltip' element and render
 // 'surface' inside it, which holds the content while it shows.
-function trigger({ axis, content, delay: { close: closing = 0, open: opening = 0 } = {}, state = reactive({ active: false }) }: Options) {
+function trigger({ axis, content, delay: { close: closing = 0, open: opening = 0 } = {}, persist = false, state = reactive({ active: false }) }: Options) {
     let following: VoidFunction | undefined,
         leaving: ReturnType<typeof setTimeout> | undefined,
         local = reactive({ instant: false, morphing: false, safe: '' }),
@@ -213,6 +215,7 @@ function trigger({ axis, content, delay: { close: closing = 0, open: opening = 0
             },
             ondismiss: close,
             pending: () => !!(pending || morphed),
+            persist,
             popover: true,
             presence: mounted,
             state,
@@ -289,8 +292,8 @@ function trigger({ axis, content, delay: { close: closing = 0, open: opening = 0
 
 
 export default component(
-    ({ axis, content, delay, state, ...attributes }: A, label) => {
-        let hover = trigger({ axis, content, delay, state });
+    ({ axis, content, delay, persist, state, ...attributes }: A, label) => {
+        let hover = trigger({ axis, content, delay, persist, state });
 
         return html`
             <div class='tooltip' ${attributes} ${hover.attributes}>

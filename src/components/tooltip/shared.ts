@@ -19,7 +19,8 @@ type Bound = {
     index: number
 };
 
-// Rendered afresh on every open, so templates come as a function; a node would only render once.
+// Rendered afresh on every open unless 'persist' keeps it, so templates come as a function; a node would only render
+// once.
 type Content = (() => Renderable<unknown>) | number | string;
 
 type Delegate = {
@@ -64,6 +65,9 @@ type Options = {
     dismiss?: string,
     // Content the pointer can move into and use: taps and keys toggle it, and Tab walks into it.
     interactive?: boolean,
+    // Renders the surface on its first open, and each trigger's content the first time it shows, then keeps them,
+    // hidden, through every close after; content goes once its trigger has left the document.
+    persist?: boolean,
     state?: State,
     // Content slides over between triggers as a 'frame--swap'; off, it switches in place.
     swap?: boolean
@@ -142,7 +146,7 @@ function undescribed(trigger: HTMLElement, by: string) {
 // them while its content slides over. 'bind()' makes one element a trigger, 'delegate()' every matching descendant of
 // a container. 'render()' places the surface, carrying the remaining attributes; it lives in the top layer, so no
 // ancestor clips it, but still inherits custom properties from wherever it is rendered.
-const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, dismiss, interactive = false, state = reactive({ active: false, index: -1 }), swap: swapping = true, ...attributes }: A = {}) => {
+const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, dismiss, interactive = false, persist = false, state = reactive({ active: false, index: -1 }), swap: swapping = true, ...attributes }: A = {}) => {
     let active: Layer | null = null,
         bound = new Map<HTMLElement, Bound>(),
         box: HTMLElement | undefined,
@@ -150,6 +154,8 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         current: Target | null = null,
         element: HTMLElement | undefined,
         id = `tooltip-shared-${++uid}`,
+        // Each trigger's layer while 'persist' holds it.
+        kept = new Map<HTMLElement, Layer>(),
         last: Target | null = null,
         layers = new ReactiveArray<Layer>(),
         leaving: Layer | null = null,
@@ -211,6 +217,14 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
                 }
 
                 bound.delete(trigger);
+
+                let layer = kept.get(trigger);
+
+                // One still showing goes once its close has played out.
+                if (layer && layer !== active && layer !== leaving) {
+                    kept.delete(trigger);
+                    drop(layer);
+                }
             },
             // Keyboard focus only; a click focuses too, and hover already covers the pointer.
             onfocusin: (e: FocusEvent) => {
@@ -423,9 +437,24 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         }
     }
 
-    // Once the close has played out: the surface unmounts, and every layer with it.
+    // Once the close has played out: the surface unmounts, and every layer with it. A persisted surface keeps the
+    // layers whose triggers are still in the document.
     function hide() {
-        layers.splice(0, layers.length);
+        if (persist) {
+            retire(active);
+            retire(leaving);
+
+            for (let [trigger, layer] of kept) {
+                if (!trigger.isConnected) {
+                    kept.delete(trigger);
+                    drop(layer);
+                }
+            }
+        }
+        else {
+            layers.splice(0, layers.length);
+        }
+
         active = null;
         leaving = null;
         unwatch();
@@ -539,6 +568,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
             },
             onclosed: hide,
             onopen: measure,
+            persist,
             popover: true,
             presence: mounted,
             state: presentation
@@ -635,6 +665,25 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
                 >${stack()}</span>
             </span>
         `}`;
+    }
+
+    // Out of sight: dropped, or kept for its trigger's next open.
+    function retire(layer: Layer | null) {
+        if (!layer) {
+            return;
+        }
+
+        if (!persist) {
+            drop(layer);
+            return;
+        }
+
+        if (watched === layer) {
+            unwatch();
+        }
+
+        layer.state.active = false;
+        layer.state.leaving = false;
     }
 
     function reposition() {
@@ -765,7 +814,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
         }
 
         // Only the latest outgoing layer stays; a sweep across many triggers would otherwise stack them up.
-        drop(leaving);
+        retire(leaving);
         leaving = null;
 
         if (active && animate) {
@@ -781,7 +830,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
                 if (outgoing.element) {
                     void finished(outgoing.element).then(() => {
                         if (leaving === outgoing) {
-                            drop(outgoing);
+                            retire(outgoing);
                             leaving = null;
                         }
                     });
@@ -789,12 +838,24 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
             });
         }
         else {
-            drop(active);
+            retire(active);
         }
 
         let travel = animate ? { x, y } : null,
-            layer = create(box, target.content, travel),
-            node = layer.element;
+            layer = kept.get(target.trigger);
+
+        if (layer) {
+            layer.state.travel = travel;
+        }
+        else {
+            layer = create(box, target.content, travel);
+
+            if (persist) {
+                kept.set(target.trigger, layer);
+            }
+        }
+
+        let node = layer.element;
 
         active = layer;
 

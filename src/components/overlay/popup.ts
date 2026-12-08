@@ -8,6 +8,8 @@ type Lifecycle = {
     close?: VoidFunction;
     closed?: VoidFunction;
     open: VoidFunction;
+    // Keeps the surface mounted once its close has played out, so only its first open renders it.
+    persist?: boolean;
     presence: Presence;
     state: State;
     subtree?: boolean;
@@ -27,6 +29,7 @@ type Popup = {
     // An open under way that hasn't reached 'state' yet (a hover delay, a morph's first frame), which can still be
     // dismissed.
     pending?: () => boolean;
+    persist?: boolean;
     // Shows the surface 'target' returns in the top layer as it opens, when it carries a 'popover' attribute; one
     // without stays in flow.
     popover?: boolean;
@@ -51,8 +54,9 @@ const SCOPES = new WeakMap<HTMLElement, () => Owner>();
 
 // Both dialogs and popups mount their surface as they open, wait for its finite exit animations once closed, then
 // unmount it; reopening before then invalidates the close and keeps the surface. Bindings made onto a mounted surface
-// from outside its template belong to the mount scope, released with the mount.
-function lifecycle({ animations, close, closed, open, presence, state, subtree = false }: Lifecycle) {
+// from outside its template belong to the mount scope, released with the mount. A 'persist' surface is closed the same
+// way but stays mounted until its host goes.
+function lifecycle({ animations, close, closed, open, persist = false, presence, state, subtree = false }: Lifecycle) {
     let generation = 0,
         mount: { dispose: VoidFunction, owner: Owner } | undefined,
         opened = false,
@@ -66,6 +70,10 @@ function lifecycle({ animations, close, closed, open, presence, state, subtree =
     }
 
     function unmount() {
+        if (persist) {
+            return;
+        }
+
         mount?.dispose();
         mount = undefined;
         presence.mounted = false;
@@ -175,7 +183,7 @@ const scope = (element: HTMLElement) => SCOPES.get(element)?.();
 
 // Spread on a popup's host, which renders the surface while 'presence.mounted' holds. Inline surfaces retain their
 // positioning and morph CSS; popovers use the top layer.
-const popup = ({ contains = (root, node) => !!node && root.contains(node), dismiss = true, dismissOn, escape = true, onclosed, ondismiss, onopen, pending, popover = false, presence, state = reactive({ active: false }), target = (root) => root }: Popup): Attributes => {
+const popup = ({ contains = (root, node) => !!node && root.contains(node), dismiss = true, dismissOn, escape = true, onclosed, ondismiss, onopen, pending, persist = false, popover = false, presence, state = reactive({ active: false }), target = (root) => root }: Popup): Attributes => {
     let entering = 0,
         // '--active', a microtask behind the open, once the surface's closed styles are committed.
         local = reactive({ active: false }),
@@ -261,6 +269,7 @@ const popup = ({ contains = (root, node) => !!node && root.contains(node), dismi
                 opened.push(root);
             }
         },
+        persist,
         presence,
         state,
         subtree: true

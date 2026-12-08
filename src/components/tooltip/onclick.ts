@@ -12,7 +12,7 @@ type A = Attributes & {
     axis?: Axis,
     // Dims the page behind the open content with 'overlay.backdrop'; a click on it closes the tooltip.
     backdrop?: boolean,
-    // The surface, a '.tooltip-content' or '.tooltip-message', rendered afresh on every open.
+    // The surface, a '.tooltip-content' or '.tooltip-message', rendered afresh on every open unless 'persist' keeps it.
     content: () => Renderable<unknown>,
     // Controlled triggers handle their own clicks while sharing the tooltip's visibility and dismissal.
     manual?: boolean,
@@ -24,6 +24,8 @@ type A = Attributes & {
     ontransitioncancel?: never,
     ontransitionend?: never,
     ontransitionrun?: never,
+    // Renders the content on its first open and keeps it, hidden, through every close after.
+    persist?: boolean,
     state?: { active: boolean },
     toggle?: boolean
 };
@@ -43,7 +45,7 @@ function raise(host: HTMLElement) {
 
 
 export default component(
-    ({ [TOOLTIP_BACKDROP]: dim, axis, backdrop = false, content, manual = false, state = reactive({ active: false }), toggle = false, ...attributes }: A, trigger: Renderable<unknown>) => {
+    ({ [TOOLTIP_BACKDROP]: dim, axis, backdrop = false, content, manual = false, persist = false, state = reactive({ active: false }), toggle = false, ...attributes }: A, trigger: Renderable<unknown>) => {
         let cancel: VoidFunction | undefined,
             following: VoidFunction | undefined,
             host: HTMLElement | undefined,
@@ -61,10 +63,17 @@ export default component(
                 cancel = undefined;
                 mounted.preparing = false;
             },
-            // Stops following once the close has played out and the content has left the top layer.
+            // Stops following once the close has played out and the content has left the top layer. A persisted backdrop
+            // outlives the close, so it leaves the top layer here too.
             onclosed: () => {
                 following?.();
                 following = undefined;
+
+                let backdrop = host?.querySelector<HTMLElement>(':scope > .overlay-backdrop');
+
+                if (backdrop?.matches(':popover-open')) {
+                    backdrop.hidePopover();
+                }
             },
             // A controlled trigger opens through 'state' alone, so its content is lifted and placed as it shows.
             onopen: () => {
@@ -76,6 +85,7 @@ export default component(
                 }
             },
             pending: () => !!cancel,
+            persist,
             popover: true,
             presence: mounted,
             state,
