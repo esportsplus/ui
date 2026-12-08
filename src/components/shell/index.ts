@@ -8,9 +8,9 @@ import { bound } from '~/shared/bound';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
 import { group, launcher, type Catalog, type Context, type Kind } from './group';
-import state, { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, MEASURE, MIN_FRACTION, stationary, type Group, type Layout, type Mode, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Style, type Surface } from './model';
+import state, { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, MEASURE, MIN_FRACTION, stationary, type Group, type Layout, type Mode, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Style, type Surface } from './model';
 import { resized, separator } from './resize';
-import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle } from './sidebar';
+import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle, type View } from './sidebar';
 import subtree from './subtree';
 import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
@@ -35,7 +35,7 @@ type A = Attributes & {
     // Tabs show their kind's icon alone, closing from their menu.
     icons?: boolean;
     onconnect?: never;
-    // Each sidebar's label, whether it peeks while the pointer rests on its edge, and whether it resizes.
+    // Each sidebar's frames, its label, whether it peeks while the pointer rests on its edge, and whether it resizes.
     sidebars?: Partial<Record<Edge, Options>>;
     // Orders the add menu's rows, kinds and actions together, in place of the catalog's order with the actions after it.
     // Dividers have no place in a sorted menu, so they're left out.
@@ -259,10 +259,11 @@ const shell = component(
             workspace: HTMLElement | undefined;
 
         let edges: Sidebars = {
+            carrying: () => read(carrying) !== null,
             frames,
             id: `shell-${crypto.randomUUID().slice(0, 8)}`,
             options,
-            stationary: (edge) => stationary(state.layout.root, edge),
+            stationary: (edge) => state.layout[edge].frame !== DOCK || stationary(state.layout.root, edge),
             state
         };
 
@@ -1035,4 +1036,4 @@ const layout: typeof shell & { state: typeof state } = Object.assign(shell, { st
 
 
 export default layout;
-export type { Catalog, Item, Kind, Layout, Mode, Node, Placement, Saved, Sharing, Store, Style, Surface };
+export type { Catalog, Item, Kind, Layout, Mode, Node, Placement, Saved, Sharing, Store, Style, Surface, View };

@@ -48,6 +48,8 @@ type Options = {
     closing?: (surfaces: Surface[]) => boolean | Promise<boolean>;
     // The mobile tree, unless a saved one reads back; without either, mobile shows the desktop tree.
     mobile?: Node | null;
+    // Which frame each sidebar starts on, by its key; the dock unless set.
+    frame?: Partial<Record<Edge, string>>;
     // Which docks start open; each does unless set false.
     open?: Partial<Record<Placement, boolean>>;
     // The desktop tree.
@@ -75,8 +77,8 @@ type Sharing = {
 
 type Side = 'after' | 'before';
 
-// A sidebar's dock, and how it makes room as it opens.
-type Sidebar = Dock & { style: Style };
+// A sidebar's dock, the frame it shows by key ('dock' for its groups), and how it makes room as it opens.
+type Sidebar = Dock & { frame: string; style: Style };
 
 type Split = {
     children: Node[];
@@ -106,6 +108,9 @@ type Zoom = { groups: string[]; maximized: string | null };
 
 
 const BOTTOM_SIZE = 0.25;
+
+// The key of the sidebar frame showing the dock's groups.
+const DOCK = 'dock';
 
 const KEY = 'shell';
 
@@ -303,13 +308,6 @@ function normalizeLayout(layout: Layout): Layout {
     };
 }
 
-// The surfaces 'previous' holds that 'next' no longer does.
-function removed(previous: Node | null, next: Node | null) {
-    let kept = new Set(allGroups(next).flatMap((group) => group.surfaces.map((surface) => surface.id)));
-
-    return allGroups(previous).flatMap((group) => group.surfaces.filter((surface) => !kept.has(surface.id)));
-}
-
 // Every size at least the minimum share, all of them summing to 1.
 function normalizeSizes(sizes: readonly number[], count: number) {
     if (count === 0) {
@@ -329,6 +327,13 @@ function normalizeSizes(sizes: readonly number[], count: number) {
     return values.map((value) => minimum + remainder * (total === 0 ? 1 / count : value / total));
 }
 
+// Opens the dock; a sidebar turns to its dock frame too, so what lands or activates there is on screen.
+function opened(current: Layout, placement: Placement): Layout {
+    return placement === 'bottom'
+        ? { ...current, bottom: { ...current.bottom, open: true } }
+        : { ...current, [placement]: { ...current[placement], frame: DOCK, open: true } };
+}
+
 function rearranged(a: Node | null, b: Node | null) {
     return JSON.stringify(shape(a)) !== JSON.stringify(shape(b));
 }
@@ -336,6 +341,13 @@ function rearranged(a: Node | null, b: Node | null) {
 // A sidebar's last group is emptied rather than removed, so the sidebar shows its empty state instead of going.
 function release(root: Node | null, group: Group) {
     return lastInSidebar(root, group) ? emptyGroup(root, group.id) : removeLeaf(root, group.id);
+}
+
+// The surfaces 'previous' holds that 'next' no longer does.
+function removed(previous: Node | null, next: Node | null) {
+    let kept = new Set(allGroups(next).flatMap((group) => group.surfaces.map((surface) => surface.id)));
+
+    return allGroups(previous).flatMap((group) => group.surfaces.filter((surface) => !kept.has(surface.id)));
 }
 
 function removeLeaf(node: Node | null, id: string): Node | null {
@@ -444,7 +456,7 @@ function zoomed(previous: Layout, next: Layout) {
 
 // The layout's one source of truth: an immutable tree in a signal, replaced whole by each operation. Structural
 // operations restore a maximized group first, as moving panes around under it would leave it covering the wrong one.
-const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, store, style = {} }: Options = {}) => {
+const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sharing = {}, store, style = {} }: Options = {}) => {
     let counter = 1,
         touched = false,
         // Each mode's tree, mobile's null while it shows desktop's.
@@ -452,11 +464,11 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
         layout = signal<Layout>(normalizeLayout({
             active: null,
             bottom: { maximized: false, open: open.bottom ?? true, size: BOTTOM_SIZE },
-            left: { open: open.left ?? true, size: null, style: style.left ?? 'overlay' },
+            left: { frame: frame.left ?? DOCK, open: open.left ?? true, size: null, style: style.left ?? 'overlay' },
             main: null,
             maximized: null,
             mode: 'desktop',
-            right: { open: open.right ?? true, size: null, style: style.right ?? 'overlay' },
+            right: { frame: frame.right ?? DOCK, open: open.right ?? true, size: null, style: style.right ?? 'overlay' },
             root: trees.desktop,
             zoom: []
         })),
@@ -585,7 +597,7 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
     function visible(group: Group, current: Layout): Layout {
         let placement = group.placement;
 
-        return placement ? { ...current, [placement]: { ...current[placement], open: true } } : current;
+        return placement ? opened(current, placement) : current;
     }
 
     return {
@@ -687,11 +699,7 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
                 if (source && fixed(source)) {
                     return source.placement === placement || allGroups(current.root).some((entry) => docked(entry, placement))
                         ? current
-                        : {
-                            ...current,
-                            [placement]: { ...current[placement], open: true },
-                            root: updateGroup(current.root, source.id, (entry) => ({ ...entry, placement }))
-                        };
+                        : { ...opened(current, placement), root: updateGroup(current.root, source.id, (entry) => ({ ...entry, placement })) };
                 }
 
                 if (
@@ -715,9 +723,8 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
 
                 if (vacant) {
                     return {
-                        ...current,
+                        ...opened(current, placement),
                         active: vacant.id,
-                        [placement]: { ...current[placement], open: true },
                         root: updateGroup(root, vacant.id, (entry) => ({ ...entry, active: item.id, surfaces: [item] }))
                     };
                 }
@@ -727,9 +734,8 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
                     sidebar = placement !== 'bottom';
 
                 return {
-                    ...current,
+                    ...opened(current, placement),
                     active: group.id,
-                    [placement]: { ...current[placement], open: true },
                     root: last
                         ? insertSplit(root, last.id, sidebar ? 'column' : 'row', group, 'after', id)
                         : insertRoot(root, sidebar ? 'row' : 'column', group, placement === 'left' ? 'before' : 'after', id)
@@ -739,6 +745,17 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
 
         focus(group: string) {
             update((current) => findGroup(current.root, group) ? { ...current, active: group } : current);
+        },
+
+        // Shows the sidebar's frame by key, sliding its frames over. Not a tree change, so nothing is saved.
+        frame(edge: Edge, key: string) {
+            let current = read(layout);
+
+            if (current[edge].frame === key) {
+                return;
+            }
+
+            write(layout, { ...current, [edge]: { ...current[edge], frame: key } });
         },
 
         // Tracked: reading it inside an effect re-runs the effect on every change.
@@ -970,6 +987,7 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
                 }
 
                 let created: Group = { active: item.id, id: id('group'), kind: 'group', placement: target.placement, surfaces: [item] },
+                    next = source.placement === target.placement ? current : visible(target, current),
                     root = take(current.root, source, surface);
 
                 // The source was the target and held only this surface: nothing is left to split beside.
@@ -979,10 +997,10 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
 
                 // An empty group takes the surface itself rather than splitting beside its empty state.
                 if (target.surfaces.length === 0) {
-                    return { ...current, active: group, root: updateGroup(root, group, (entry) => ({ ...entry, active: item.id, surfaces: [item] })) };
+                    return { ...next, active: group, root: updateGroup(root, group, (entry) => ({ ...entry, active: item.id, surfaces: [item] })) };
                 }
 
-                return { ...current, active: created.id, root: insertSplit(root, group, direction, created, side, id) };
+                return { ...next, active: created.id, root: insertSplit(root, group, direction, created, side, id) };
             });
         },
 
@@ -1068,5 +1086,5 @@ const state = ({ closing, mobile = null, open = {}, root = null, sharing = {}, s
 
 
 export default state;
-export { allGroups, bounded, contains, docked, findGroup, findSplit, findSurfaceGroup, fixed, MEASURE, MIN_FRACTION, stationary };
+export { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, fixed, MEASURE, MIN_FRACTION, stationary };
 export type { Area, Direction, Dock, Edge, Group, Layout, Mode, Node, Placement, Saved, Sharing, Side, Sidebar, Split, Store, Style, Surface, Zoom };

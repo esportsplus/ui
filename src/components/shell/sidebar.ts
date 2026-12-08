@@ -2,8 +2,10 @@ import { effect, flush, onCleanup, reactive } from '@esportsplus/reactivity';
 import { html, type Attributes, type Renderable } from '@esportsplus/template';
 import button from '~/components/button';
 import { drag } from '~/shared/drag';
+import { DOCK } from './model';
 import type state from './model';
 import { separator } from './resize';
+import '~/components/frame/scss/index.scss';
 
 
 type Edge = 'left' | 'right';
@@ -23,6 +25,9 @@ type Frame = {
 };
 
 type Options = {
+    // The sidebar's frames in order: views of the app's own, or 'dock' for the dock's groups. The layout's
+    // 'frame(edge, key)' slides between them; without frames the sidebar shows its dock alone.
+    frames?: (View | typeof DOCK)[];
     // A closed sidebar opens while the pointer rests on its edge and closes the moment the pointer leaves it; its
     // toggle keeps it open.
     hover?: boolean;
@@ -47,13 +52,19 @@ type Toggle = Attributes & {
 };
 
 type Sidebars = {
+    // Whether a tab is being dragged: a sidebar with a dock frame shows it for the drag's length, so the tab can land.
+    carrying: () => boolean;
     frames: Record<Edge, Frame>;
     id: string;
     options: Partial<Record<Edge, Options>>;
-    // Whether the edge's dock holds a single static surface: only then does the sidebar itself swipe closed.
+    // Whether the sidebar shows nothing that takes tab drags, a view of the app's own or a dock holding a single static
+    // surface: only then does the sidebar itself swipe closed.
     stationary: (edge: Edge) => boolean;
     state: ReturnType<typeof state>;
 };
+
+// A sidebar frame of the app's own, shown by its key.
+type View = { key: string; render: () => Renderable<unknown> };
 
 
 // Presses in these keep their own text editing rather than dragging the sidebar.
@@ -216,6 +227,8 @@ const resizer = (sidebars: Sidebars, edge: Edge) => separator(
 // click goes no further; menus and tooltips in the top layer, and its own separator, count as inside.
 const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) => {
     let current = sidebars.frames[edge],
+        frames = sidebars.options[edge]?.frames,
+        view = reactive({ index: 0 }),
         gesture = drag({
             begin: (e) => {
                 if (e.button !== 0 || !shown(sidebars, edge) || !sidebars.stationary(edge) || (e.target as Element).closest(FIELDS)) {
@@ -246,10 +259,21 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
         }
     }
 
+    if (frames) {
+        let dock = frames.indexOf(DOCK),
+            keys = frames.map((entry) => entry === DOCK ? DOCK : entry.key);
+
+        effect(() => {
+            let index = dock !== -1 && sidebars.carrying() ? dock : keys.indexOf(sidebars.state.layout[edge].frame);
+
+            view.index = Math.max(0, index);
+        });
+    }
+
     return html`
         <aside
             aria-label='${label(sidebars, edge)}'
-            class='shell-sidebar shell-sidebar--${edge}'
+            class='shell-sidebar shell-sidebar--${edge} ${frames && '--frame-container'}'
             id='${sidebars.id}-${edge}'
             ${{
                 class: [
@@ -271,6 +295,23 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
 
                         element.inert = !visible;
                     });
+
+                    // Likewise for the frames, the sidebar's children: focus in the outgoing frame goes to the incoming.
+                    if (frames) {
+                        effect(() => {
+                            let index = view.index,
+                                children = [...element.children] as HTMLElement[],
+                                from = children.findIndex((child) => child.contains(document.activeElement));
+
+                            for (let i = 0, n = children.length; i < n; i++) {
+                                children[i].inert = i !== index;
+                            }
+
+                            if (from !== -1 && from !== index) {
+                                children[index]?.focus({ preventScroll: true });
+                            }
+                        });
+                    }
 
                     effect(() => {
                         let { open, style } = sidebars.state.layout[edge];
@@ -320,10 +361,21 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
                         hide();
                     }
                 },
-                style: () => ({ '--slide-translate': current.translate })
+                style: () => ({ '--i': frames ? `${view.index}` : undefined, '--slide-translate': current.translate })
             }}
         >
-            ${content}
+            ${frames
+                ? frames.map((entry, n) => html`
+                    <div
+                        class='shell-sidebar-frame frame frame--slide'
+                        style='--n: ${n};'
+                        tabindex='-1'
+                        ${{ class: () => view.index === n && '--active' }}
+                    >
+                        ${entry === DOCK ? content : entry.render()}
+                    </div>
+                `)
+                : content}
         </aside>
     `;
 };
@@ -352,4 +404,4 @@ const toggle = (sidebars: Sidebars, edge: Edge, attributes?: Toggle) => {
 
 
 export { frame, grip, resizer, sidebar, toggle };
-export type { Edge, Frame, Options, Sidebars, Toggle };
+export type { Edge, Frame, Options, Sidebars, Toggle, View };

@@ -462,6 +462,14 @@
             }
         }
 
+        // Lays out its content as a sidebar without frames does. Focused only to take focus over from the outgoing frame.
+        &-frame {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            outline: none;
+        }
+
         // A separator straddling an open or peeking sidebar's inner border.
         &-resize {
             display: none;
@@ -475,6 +483,12 @@
             }
         }
 
+
+        // Frames stack in one cell the sidebar's height, the sidebar clipping the ones slid off.
+        &.--frame-container {
+            display: grid;
+            grid-template-rows: minmax(0, 1fr);
+        }
 
         &.--peek,
         #{tokens.state(active)} {
