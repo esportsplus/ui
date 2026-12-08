@@ -3,6 +3,19 @@
 @use 'css-utilities/text';
 @use 'variables';
 
+// The frame's sidebar columns as lengths, so each can step to its new width on its own delay.
+@property --left-column {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length-percentage>';
+}
+
+@property --right-column {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length-percentage>';
+}
+
 // Where a drag holds a sidebar, written by the script for the drag's length. Not inherited, so a layout nested in the
 // sidebar keeps its own sidebars where they rest.
 @property --slide-translate {
@@ -29,6 +42,11 @@
 
     // Children only, here and below, so a layout nested in a surface keeps its own state.
     @each $side in 'left' 'right' {
+        // The column waits for the sidebar to slide in over the main area before it takes the room.
+        &--#{$side}-open > &-frame {
+            --#{$side}-column-delay: var(--slide-duration);
+        }
+
         &--#{$side}-open > &-frame > &-edge-grip--#{$side} {
             transition-delay: 0s;
             visibility: hidden;
@@ -43,13 +61,14 @@
         }
     }
 
-    // Narrow, the left sidebar pushes the main area aside and the right one slides it over, keeping it readable.
+    // Narrow, the left sidebar pushes the main area aside and the right one slides it over, keeping it readable. Moved
+    // rather than laid out again, as it keeps its width.
     &--narrow > &-frame {
-        grid-template-columns: var(--left) 100% 0px;
+        grid-template-columns: 0px 100% 0px;
 
         > .shell-center,
         > .shell-main {
-            translate: calc(var(--right) * -1) 0;
+            translate: calc(var(--left) - var(--right)) 0;
         }
     }
 
@@ -222,16 +241,21 @@
     }
 
     // The sidebars either side of the center, each column the room its sidebar makes. Clipped, so a closed sidebar
-    // waits off its edge. The columns ease, since the main area really resizes as a sidebar makes room.
+    // waits off its edge. The columns step rather than ease, so the main area is laid out once for a slide instead of
+    // on each of its frames: as a sidebar starts to close, and once it has slid in over the main area as it opens.
     &-frame {
+        --left-column: var(--left);
+        --right-column: var(--right);
         display: grid;
         flex: 1;
-        grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+        grid-template-columns: var(--left-column) minmax(0, 1fr) var(--right-column);
         grid-template-rows: minmax(0, 1fr);
         min-height: 0;
         overflow: clip;
         position: relative;
-        transition: grid-template-columns var(--slide-duration) var(--slide-timing-function);
+        transition:
+            --left-column 0s var(--left-column-delay, 0s),
+            --right-column 0s var(--right-column-delay, 0s);
 
         // The column between the sidebars: the center, or the main area alone without the bottom dock.
         > .shell-center,
