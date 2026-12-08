@@ -73,7 +73,8 @@ function keycap(key: string) {
 // A search field whose panel opens around it, built as a palette is: a frame, and inset in it a body holding the field
 // at the drawer's gap and the content below it, with the hints on the frame underneath. The field holds its place in
 // the page while the panel fades in behind it. Opens on the field's focus or a press on it; Escape and a press outside
-// close it. Listened for on the drawer, so the field's own handlers stay the host's.
+// close it. Bound directly rather than as attribute keys: delegation stops at the nearest element handling the event,
+// so a host's own handler on the field would otherwise shadow the drawer's.
 export default component(
     function(
         this: { attributes?: Attributes } | void,
@@ -116,23 +117,23 @@ export default component(
                     ? { class: 'search-drawer--static' }
                     : {
                         class: () => state.active && '--active',
-                        onclick: open,
                         onconnect: (element: HTMLElement, on: On) => {
+                            on(element, 'click', open);
+                            on(element, 'focusin', open);
+                            on(element, 'keydown', (e: KeyboardEvent) => {
+                                if (e.key !== 'Escape' || !state.active || e.defaultPrevented) {
+                                    return;
+                                }
+
+                                e.preventDefault();
+                                e.stopPropagation();
+                                close(element);
+                            });
                             on(document, 'pointerdown', (e: PointerEvent) => {
                                 if (state.active && !element.contains(e.target as Node)) {
                                     close(element);
                                 }
                             });
-                        },
-                        onfocusin: open,
-                        onkeydown: function(this: HTMLElement, e: KeyboardEvent) {
-                            if (e.key !== 'Escape' || !state.active || e.defaultPrevented) {
-                                return;
-                            }
-
-                            e.preventDefault();
-                            e.stopPropagation();
-                            close(this);
                         }
                     }}
             >
