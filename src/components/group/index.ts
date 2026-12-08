@@ -57,7 +57,7 @@ export default component(
 
         return html`
             <div
-                class='group'
+                class='group ${layer !== undefined && '--highlight-container'}'
                 ${this?.attributes}
                 ${attributes}
                 ${{

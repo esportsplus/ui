@@ -3133,7 +3133,7 @@ export default ({
             <div
                 aria-label='${label}'
                 aria-multiselectable='true'
-                class='file-tree-viewport'
+                class='file-tree-viewport --highlight-container'
                 id='${id}'
                 role='tree'
                 tabindex='0'

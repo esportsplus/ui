@@ -555,7 +555,7 @@ function template(
                     }}
                 >
                     <div
-                        class='select-menu-scroller'
+                        class='select-menu-scroller --highlight-container'
                         ${scrollbar({ fade: true })}
                         ${{
                             class: (element: HTMLElement) => {

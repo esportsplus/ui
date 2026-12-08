@@ -371,7 +371,7 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
             ${!stationary && html`<div class='shell-header' ${{ ondblclick: maximize }}>
                 <div
                     aria-label='Tabs'
-                    class='shell-tabs'
+                    class='shell-tabs --highlight-container'
                     role='tablist'
                     ${scrollbar(context.scrollbar)}
                     ${list.attributes}

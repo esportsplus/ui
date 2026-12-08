@@ -308,7 +308,7 @@ function template(this: { attributes?: Partial<A> } | void, { duration, label = 
             </div>
 
             <div
-                class='story-track --surface ${() => (view.held || state.paused) && 'story-track--dimmed'}'
+                class='story-track --frame-container --surface ${() => (view.held || state.paused) && 'story-track--dimmed'}'
                 onconnect='${(element: HTMLElement) => { track = element; }}'
                 style='${() => `--i: ${state.index - view.offset}`}'
             >

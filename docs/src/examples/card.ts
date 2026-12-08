@@ -45,7 +45,7 @@ function morph() {
                     }
                 }}
             >
-                <div class='card-morph-viewport' style='${() => `--i: ${state.active}`}'>
+                <div class='card-morph-viewport --frame-container' style='${() => `--i: ${state.active}`}'>
                     ${layers.map((text, index) => html`
                         <div
                             class='card-morph-layer frame frame--swap ${() => state.active === index && '--active'}'

@@ -104,7 +104,7 @@ const tree = ({ [NAV_TREE_HIGHLIGHT]: layer, active, current = 'page', sections,
 
     return html`
         <nav
-            class='nav-tree ${border && 'nav-tree--rail'} ${truncate && 'nav-tree--truncate'}'
+            class='nav-tree ${border && 'nav-tree--rail'} ${truncate && 'nav-tree--truncate'} ${highlighting && '--highlight-container'}'
             ${current === 'command' && { role: 'presentation' }}
             ${attributes}
         >

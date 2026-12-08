@@ -88,8 +88,8 @@
     }
 }
 
-// Zero specificity so a container that is already positioned (absolute, fixed, sticky) keeps its own value.
-:where(:has(> .highlight)) {
+// The container a highlight marks while it is in it.
+.--highlight-container {
     isolation: isolate;
     position: relative;
 }

@@ -34,7 +34,7 @@ function demo(option: typeof options[number]) {
                     </div>
                 `)}
             </div>
-            <div style='${() => `--i: ${state.active}; overflow: hidden;`}'>
+            <div class='${option.mode !== 'instant' && '--frame-container'}' style='${() => `--i: ${state.active}; overflow: hidden;`}'>
                 ${labels.map((_, index) => html`
                     <div
                         class='frame ${option.mode !== 'instant' && `frame--${option.mode}`} ${() => state.active === index && '--active'}'

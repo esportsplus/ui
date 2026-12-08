@@ -727,7 +727,7 @@ function createMenu(context = false) {
                             </div>
                         `}
 
-                        <div class='tooltip-menu-scroller' ${scrollbar({ fade: true })}>
+                        <div class='tooltip-menu-scroller ${highlighted && '--highlight-container'}' ${scrollbar({ fade: true })}>
                             ${node.children.map(entry)}
                             ${highlighted && highlight({ ...(highlighted === true ? {} : highlighted), target: '.tooltip-menu-entry' })}
                         </div>

@@ -802,7 +802,7 @@ export default component(
                                 )}
 
                                 <div
-                                    class='command-views'
+                                    class='command-views ${views.length > 1 && '--frame-container'}'
                                     ${{
                                         ontransitioncancel: swap(false),
                                         ontransitionend: swap(false),

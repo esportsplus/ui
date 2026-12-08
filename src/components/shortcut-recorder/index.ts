@@ -313,7 +313,7 @@ export default ({ description, limit, taken, value = '', state = reactive({ erro
                 }}
             >
                 <span
-                    class='shortcut-recorder-faces'
+                    class='shortcut-recorder-faces --frame-container'
                     ${{
                         style: () => `--i: ${keys.length ? 0 : 1};${size.width ? ` --face-width: ${size.width}px;` : ''}`
                     }}

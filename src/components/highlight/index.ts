@@ -1,5 +1,5 @@
-import { reactive } from '@esportsplus/reactivity';
-import { component, html, type Attributes } from '@esportsplus/template';
+import { reactive, read, root, signal, write, type Signal } from '@esportsplus/reactivity';
+import { component, html, setList, type Attributes, type Element as Rendered } from '@esportsplus/template';
 import { ms } from '~/shared/animation';
 import { observer, type Observer } from '~/shared/resize';
 import './scss/index.scss';
@@ -29,6 +29,14 @@ type A = Attributes & {
     surface?: boolean;
     // Selector for nested items to track; by default the highlight tracks its parent's direct children.
     target?: string;
+};
+
+type Container = {
+    // Highlights in the container; the last to leave unmarks it.
+    count: number;
+    marked: Signal<boolean>;
+    // Drops the class binding, once a later highlight replaces it.
+    release: VoidFunction;
 };
 
 type Glide = {
@@ -70,6 +78,9 @@ type Timing = {
 
 // Whether a parent lays its children out from its start, read once per parent: alignment is set up, not toggled.
 const ANCHORED = new WeakMap<Element, boolean>();
+
+// Each container's '--highlight-container' mark, which positions it for the layers.
+const CONTAINERS = new WeakMap<HTMLElement, Container>();
 
 // Every highlight's layers and the box holding them, so one nested in another's container doesn't wake it with its own
 // motion or class flips.
@@ -156,6 +167,32 @@ function boundary(parent: Element, self: Element | null, item: Element, target?:
     }
 
     return item === first || item === last;
+}
+
+// Connecting lands a frame after rendering, so a component that measures its container as it renders marks it in its
+// own markup, and the mark stays the markup's. Otherwise the mark is a part of the template's class list rather than a
+// classList write, so a consumer's reactive 'class' binding on the container keeps it when it rewrites the attribute.
+// The binding gets a root of its own, as it outlives the highlight that made it; the next one to arrive after the last
+// left replaces it.
+function claim(container: HTMLElement) {
+    let entry = CONTAINERS.get(container);
+
+    if (entry && entry.count++ > 0) {
+        return;
+    }
+
+    if (!entry && container.classList.contains('--highlight-container')) {
+        return;
+    }
+
+    entry?.release();
+
+    let marked = signal(true);
+
+    root((release) => {
+        CONTAINERS.set(container, { count: 1, marked, release });
+        setList(container as unknown as Rendered, 'class', () => read(marked) && '--highlight-container');
+    }, null);
 }
 
 // Inside a collapsed group, like a closed tree folder, an item keeps a box but can't be seen.
@@ -336,6 +373,16 @@ function sibling(parent: Element, self: Element | null, node: EventTarget | null
     }
 
     return element;
+}
+
+// The last highlight to leave its container unmarks it. The binding stays until it has run: a container leaving along
+// with it parks the run, which the template replays should the container come back.
+function vacate(container: HTMLElement) {
+    let entry = CONTAINERS.get(container);
+
+    if (entry && --entry.count === 0) {
+        write(entry.marked, false);
+    }
 }
 
 
@@ -696,6 +743,8 @@ export default component<A>(
                             return;
                         }
 
+                        // Before anything measures, so the layers are placed against the container from the start.
+                        claim(container);
                         parent = container;
 
                         mutations = new MutationObserver((records) => {
@@ -793,6 +842,10 @@ export default component<A>(
                         for (let name of ['active', 'pointer'] as const) {
                             halt(glides[name]);
                             glides[name] = glide();
+                        }
+
+                        if (parent) {
+                            vacate(parent);
                         }
 
                         focused = null;
