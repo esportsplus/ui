@@ -102,7 +102,7 @@
 
     // Read by the field, and by a group floating items over it, which sinks in its place; held still under reduced motion.
     @at-root #{&}--tactile,
-        .group:has(> .group-item--overlay):has(> #{&}--tactile) {
+    .group:has(> .group-item--overlay):has(> #{&}--tactile) {
         --translate-pressed: 0 1px;
 
         @media (prefers-reduced-motion: reduce) {
