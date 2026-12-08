@@ -1,6 +1,18 @@
 @use 'css-utilities/reset';
 @use 'variables';
 
+// The clip a reveal runs between, written on <html> by the script. Not inherited, as each write would otherwise
+// restyle the whole page; the transition's own tree hands them down to the new page's image.
+@property --theme-reveal-from {
+    inherits: false;
+    syntax: '*';
+}
+
+@property --theme-reveal-to {
+    inherits: false;
+    syntax: '*';
+}
+
 .theme {
     &-cards,
     &-swatches {
@@ -94,6 +106,14 @@
 // the length of the transition as '--theme-reveal-from' and, scaled to cover the viewport, '--theme-reveal-to'; other
 // view transitions keep their own animations.
 :root[data-theme-reveal] {
+    &::view-transition,
+    &::view-transition-group(root),
+    &::view-transition-image-pair(root),
+    &::view-transition-new(root) {
+        --theme-reveal-from: inherit;
+        --theme-reveal-to: inherit;
+    }
+
     &::view-transition-new(root) {
         animation: theme-reveal var(--theme-reveal-duration) var(--theme-reveal-easing) both;
         mix-blend-mode: normal;
