@@ -1,0 +1,28 @@
+{
+    "extends": "@esportsplus/typescript/tsconfig.browser.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "rootDir": "../..",
+        "paths": {
+            "@esportsplus/ui/layer.scss": [
+                "../../layer.scss"
+            ],
+            "@esportsplus/ui/svg/*": [
+                "../../storage/svg/*"
+            ],
+            "@esportsplus/ui/*": [
+                "../../src/*"
+            ],
+            "~/*": [
+                "../../src/*"
+            ]
+        }
+    },
+    "include": [
+        "**/*.ts",
+        "../../vite-env.d.ts"
+    ],
+    "exclude": [
+        "vite.config.ts"
+    ]
+}
