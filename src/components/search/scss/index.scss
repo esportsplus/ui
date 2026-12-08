@@ -16,6 +16,127 @@
         width: 100%;
     }
 
+    &-drawer {
+        position: relative;
+
+
+        &.--active {
+            z-index: var(--z-index);
+        }
+
+        // Inset in the frame, holding the field at the gap and the content below it, as a palette's body does.
+        &-body {
+            background: var(--background);
+            border-radius: var(--border-radius);
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            margin: var(--margin) var(--margin) 0;
+            min-height: 0;
+            overflow: hidden;
+            padding-top: calc(var(--search-drawer-field, 0px) + var(--gap));
+
+            // With no hints under it, the frame shows round its foot too.
+            &:last-child {
+                margin-bottom: var(--margin);
+            }
+        }
+
+        &-field {
+            position: relative;
+            z-index: 1;
+        }
+
+        // Legends on the frame under the body: Close holds the start, the rest pack to the end.
+        &-footer {
+            align-items: center;
+            color: var(--color);
+            display: flex;
+            flex-shrink: 0;
+            font-size: var(--font-size);
+            font-weight: var(--font-weight);
+            gap: var(--gap-vertical) var(--gap-horizontal);
+            padding-block: var(--padding-vertical);
+            padding-inline: var(--padding-horizontal);
+            user-select: none;
+        }
+
+        &-hint {
+            align-items: center;
+            display: flex;
+            gap: var(--gap-vertical) var(--gap-horizontal);
+
+            &:first-child {
+                margin-inline-end: auto;
+            }
+        }
+
+        // Legends, not controls: no hover or press.
+        &-keys {
+            display: flex;
+            gap: var(--gap-vertical) var(--gap-horizontal);
+            pointer-events: none;
+        }
+
+        // Out past the field by the gap and the body's margin, so the field lands at the gap inside the body.
+        &-panel {
+            background: var(--background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            inset: calc((var(--gap) + var(--margin)) * -1) calc((var(--gap) + var(--margin)) * -1) auto;
+            min-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+            position: absolute;
+            transition:
+                opacity var(--transition-duration) var(--transition-timing-function),
+                visibility 0s linear var(--transition-duration);
+            visibility: hidden;
+            z-index: 0;
+
+
+            &--glass {
+                backdrop-filter: blur(var(--glass-blur));
+            }
+        }
+
+        &.--active > &-panel {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity var(--transition-duration) var(--transition-timing-function);
+            visibility: visible;
+        }
+
+        // One cell, the field over the body's top at the gap. The column holds to the drawer's width; otherwise the
+        // input's intrinsic width stretches it, and the panel with it, past the drawer's edge.
+        &--static {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            min-height: 0;
+
+            > .search-drawer-field {
+                align-self: start;
+                grid-area: 1 / 1;
+                margin: calc(var(--gap) + var(--margin)) calc(var(--gap) + var(--margin)) 0;
+                min-width: 0;
+            }
+
+            // In the flow, so the anchored panel's offsets past the field would shift it instead.
+            > .search-drawer-panel {
+                grid-area: 1 / 1;
+                inset: auto;
+                opacity: 1;
+                pointer-events: auto;
+                position: relative;
+                transition: none;
+                visibility: visible;
+            }
+        }
+    }
+
     // Legends, not controls: no hover or press, and a press falls through to the field or button.
     &-keys {
         align-items: center;
