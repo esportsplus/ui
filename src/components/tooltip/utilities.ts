@@ -308,8 +308,9 @@ function placed(tooltip: HTMLElement) {
 // room; '--expand' content covers the trigger instead, growing out of it toward the corner it last grew toward, or one
 // with room. Either way it is capped to the room it has and kept off the viewport's edges. Measured at its natural
 // width at the trigger's corner, which it then keeps wherever it lands; nothing paints in between. 'axis' keeps it beside
-// the trigger ('x'), above and below it ('y'), or centered over it ('c'). Content lifted into the top layer is placed from the trigger's border
-// box in the viewport, which nothing scales; it moves along as 'lift()' updates that box's corner.
+// the trigger ('x'), above and below it ('y'), or centered over it ('c'); '--expand' content given 'x' or 'y' grows only
+// that way, centered on the trigger along the other. Content lifted into the top layer is placed from the trigger's
+// border box in the viewport, which nothing scales; it moves along as 'lift()' updates that box's corner.
 function position(element: HTMLElement, axis?: Axis, tooltip = content(element)) {
     if (!tooltip) {
         return;
@@ -337,14 +338,23 @@ function position(element: HTMLElement, axis?: Axis, tooltip = content(element))
         width = tooltip.offsetWidth;
 
     if (tooltip.matches(EXPANDING)) {
-        let grown = expand({ anchor, corner: state.corner, height, margin: space, width: width * scale }),
-            edge = pin(anchor, element, lifted, scale, grown.corner[1] === 'e' ? 0 : 1, grown.corner[0] === 's' ? 0 : 1, state);
+        let along = axis === 'c' ? undefined : axis,
+            grown = expand({ anchor, axis: along, corner: state.corner, height, margin: space, width: width * scale }),
+            edge = pin(
+                anchor,
+                element,
+                lifted,
+                scale,
+                along === 'y' ? 0.5 : grown.corner[1] === 'e' ? 0 : 1,
+                along === 'x' ? 0.5 : grown.corner[0] === 's' ? 0 : 1,
+                state
+            );
 
         state.corner = grown.corner;
         state.maxHeight = grown.maxHeight / scale;
         state.maxWidth = (viewport().width - space * 2) / scale;
-        // Grows from the trigger's corner it covers.
-        state.origin = `${grown.corner[1] === 'e' ? 'left' : 'right'} ${grown.corner[0] === 's' ? 'top' : 'bottom'}`;
+        // Grows from the trigger's corner it covers, or from the middle of its edge when centered across it.
+        state.origin = `${along === 'y' ? 'center' : grown.corner[1] === 'e' ? 'left' : 'right'} ${along === 'x' ? 'center' : grown.corner[0] === 's' ? 'top' : 'bottom'}`;
         state.x = (grown.x - edge.left) / scale;
         state.y = (grown.y - edge.top) / scale;
     }

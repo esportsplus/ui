@@ -18,6 +18,9 @@ type Corner = 'ne' | 'nw' | 'se' | 'sw';
 
 type Covering = {
     anchor: DOMRect;
+    // Growing only that way: across, right or left ('x'), centered on the anchor down it; or down or up ('y'), centered
+    // on it across. Left out, it grows toward a corner.
+    axis?: Axis;
     // The corner it last grew toward, kept on each axis it still fits along.
     corner?: Corner;
     height: number;
@@ -74,9 +77,10 @@ function center({ anchor, height, margin, width }: Covering): Centered {
 }
 
 // Places a box over 'anchor', growing out of it toward 'corner', the one it last grew toward, on each axis it still fits
-// along; otherwise down and right while they fit, else whichever way has more room. Shifted across to stay on screen,
-// and capped to the room it has to grow in. Coordinates are the viewport's.
-function expand({ anchor, corner, height, margin, width }: Covering): Expansion {
+// along; otherwise down and right while they fit, else whichever way has more room. Given an 'axis', it grows only that
+// way and is centered on the anchor along the other. Shifted to stay on screen, and capped to the room it has to grow
+// in. Coordinates are the viewport's.
+function expand({ anchor, axis, corner, height, margin, width }: Covering): Expansion {
     let view = viewport(),
         down = view.height - margin - anchor.top,
         left = anchor.right - margin,
@@ -88,9 +92,13 @@ function expand({ anchor, corner, height, margin, width }: Covering): Expansion 
 
     return {
         corner: `${downward ? 's' : 'n'}${rightward ? 'e' : 'w'}` as Corner,
-        maxHeight: room,
-        x: fit(rightward ? anchor.left : anchor.right - width, width, view.width, margin),
-        y: downward ? anchor.top : anchor.bottom - Math.min(height, room)
+        maxHeight: axis === 'x' ? Math.max(0, view.height - margin * 2) : room,
+        x: axis === 'y'
+            ? fit(anchor.left + anchor.width / 2 - width / 2, width, view.width, margin)
+            : fit(rightward ? anchor.left : anchor.right - width, width, view.width, margin),
+        y: axis === 'x'
+            ? fit(anchor.top + anchor.height / 2 - height / 2, height, view.height, margin)
+            : downward ? anchor.top : anchor.bottom - Math.min(height, room)
     };
 }
 
