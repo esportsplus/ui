@@ -34,7 +34,8 @@ type A = Attributes & {
     // Tabs show their kind's icon alone, closing from their menu.
     icons?: boolean;
     onconnect?: never;
-    // Each sidebar's frames, its label, whether it peeks while the pointer rests on its edge, and whether it resizes.
+    // Each sidebar's frames, its label, whether its edge holds a grip, whether it peeks while the pointer rests on its
+    // edge, and whether it resizes.
     sidebars?: Partial<Record<Edge, Options>>;
     // Orders the add menu's rows, kinds and actions together, in place of the catalog's order with the actions after it.
     // Dividers have no place in a sorted menu, so they're left out.
@@ -830,7 +831,7 @@ const shell = component(
                 <div class='shell-frame'>
                     ${(['left', 'right'] as const).map((edge) => (trees[edge] || options[edge]) && html`
                         ${sidebar(edges, edge, region(edge))}
-                        ${grip(edges, edge)}
+                        ${options[edge]?.grip !== false && grip(edges, edge)}
                         ${options[edge]?.resizable && resizer(edges, edge)}
                         ${toggle(edges, edge, attributes[SHELL_TOGGLE])}
                     `)}

@@ -28,6 +28,9 @@ type Options = {
     // The sidebar's frames in order: views of the app's own, or 'dock' for the dock's groups. The layout's
     // 'frame(edge, key)' slides between them; without frames the sidebar shows its dock alone.
     frames?: (View | typeof DOCK)[];
+    // A closed sidebar's edge holds a grip to click or drag it out by, and to rest on for 'hover'; false leaves it off,
+    // so only the sidebar's toggle opens it.
+    grip?: boolean;
     // A closed sidebar opens while the pointer rests on its edge and closes the moment the pointer leaves it; its
     // toggle keeps it open.
     hover?: boolean;
