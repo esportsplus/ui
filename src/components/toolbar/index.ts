@@ -7,7 +7,7 @@ import { presence } from '~/components/overlay/popup';
 import searchbox from '~/components/search';
 import sortable, { type SortableCombine, type SortableOptions } from '~/components/sortable';
 import tooltip from '~/components/tooltip';
-import { content as surface } from '~/components/tooltip/utilities';
+import { lift as float, morph, position } from '~/components/tooltip/utilities';
 import scrollbar from '~/modifiers/scrollbar';
 import { observer } from '~/shared/resize';
 import arrowSvg from '@esportsplus/ui/svg/arrow.svg';
@@ -373,19 +373,20 @@ const toolbar = ({
     state = reactive({ active: false }),
     ...attributes
 }: A) => {
-    let cells: HTMLElement | undefined,
+    // 'cancel' stops an open still seeding the drawer's shape from the bar's box. 'carrying' closes the drawer onto the
+    // bar while a button dragged out of it is carried, so it can be dropped there. 'extent' is the bar's size, which
+    // the drawer is never smaller than across it.
+    let cancel: VoidFunction | undefined,
+        carrying = reactive({ active: false }),
+        cells: HTMLElement | undefined,
         dock = mode === 'dock',
         entries = items instanceof ReactiveArray ? items : new ReactiveArray(items),
-        // The bar has grown to the drawer: a frame behind 'state.active' while opening, so it starts from its own box,
-        // and with it while closing.
-        expanded = reactive({ active: false }),
+        extent = reactive({ height: 0, width: 0 }),
         field: HTMLInputElement | undefined,
-        // The bar's own box while it morphs to and from the drawer: lengths, since 'auto' doesn't transition, set only
-        // from opening until it has landed back. 'morphing' turns the transitions on a frame after 'sized' pins the
-        // bar's box, so the pin itself (a pill's '999px' rounding held to what it draws) is instant.
-        fit = reactive({ height: 0, morphing: false, radius: 0, sized: false, width: 0 }),
         // A group's panel: whether it shows, and where on the bar it opens from, the middle of the group's slot.
         folder = reactive({ active: false, x: 0, y: 0 }),
+        // Stops keeping the drawer on the bar as the page moves.
+        following: VoidFunction | undefined,
         frame = 0,
         // An alphabetical drawer's headings, by letter, which the rail scrolls to.
         headings: HTMLElement[] = [],
@@ -410,9 +411,28 @@ const toolbar = ({
         panel: HTMLElement | undefined,
         // The rail's letter under the pointer, none (-1) once it leaves.
         pointed = signal(-1),
-        popup = drawn && overlay.popup({ presence: mounted, state, target: surface }),
-        // The bar's own box, which it grows from and lands back on.
-        resting = { height: 0, radius: 0, width: 0 },
+        popup = drawn && overlay.popup({
+            ondismiss: () => {
+                cancel?.();
+                cancel = undefined;
+                mounted.preparing = false;
+            },
+            onclosed: () => {
+                following?.();
+                following = undefined;
+            },
+            // Opened through 'state' alone, the drawer is lifted and placed as it shows, without growing out of the bar.
+            onopen: () => {
+                if (!following) {
+                    cover();
+                }
+            },
+            pending: () => !!cancel,
+            popover: true,
+            presence: mounted,
+            state,
+            target: () => panel
+        }),
         running = new WeakMap<Button, { running: boolean }>(),
         // The page of buttons the bar shows: the first, and how many fit (none while they all do). 'order' moves with
         // every sort, which can reorder the bar without changing its length.
@@ -560,13 +580,6 @@ const toolbar = ({
         `;
     }
 
-    // Back to the bar: the drawer's contents leave and the bar shrinks onto its buttons.
-    function collapse() {
-        cancelAnimationFrame(frame);
-        expanded.active = false;
-        land();
-    }
-
     // Groups a dragged member with the one it was let go on: at a group's end, or with a button, as a new
     // group in the button's place.
     function combine(entry: Entry, element: HTMLElement, items: ReactiveArray<Entry>, from: number, source: ReactiveArray<Entry>) {
@@ -659,6 +672,21 @@ const toolbar = ({
         `;
     }
 
+    // The drawer over the bar in the top layer, kept on it as the page moves, and placed covering it: centered along the
+    // bar, growing away from it toward the side with room. Never smaller across than the bar, measured first.
+    function cover() {
+        if (!panel || !shelf) {
+            return;
+        }
+
+        extent.height = shelf.offsetHeight;
+        extent.width = shelf.offsetWidth;
+        flush();
+        following?.();
+        following = float(shelf, panel);
+        position(shelf, vertical ? 'x' : 'y', panel);
+    }
+
     function custom(entry: Custom) {
         let hint = entry.hint ?? entry.label;
 
@@ -704,7 +732,12 @@ const toolbar = ({
                         'aria-controls': () => mounted.mounted && `${id}-drawer`,
                         'aria-expanded': () => state.active ? 'true' : 'false',
                         onclick: () => {
-                            state.active = !state.active;
+                            if (state.active) {
+                                state.active = false;
+                            }
+                            else {
+                                unfold();
+                            }
                         }
                     }}
                 >
@@ -761,7 +794,7 @@ const toolbar = ({
         return html`
             <div
                 aria-label='${more}'
-                class='tooltip-content toolbar-drawer --surface ${alphabet && 'toolbar-drawer--alphabetical'}'
+                class='tooltip-content tooltip-content--expand toolbar-drawer --surface ${alphabet && 'toolbar-drawer--alphabetical'}'
                 id='${id}-drawer'
                 role='dialog'
                 ${keys}
@@ -770,21 +803,32 @@ const toolbar = ({
                     class: (element: HTMLElement) => {
                         panel = element;
                     },
-                    // Followed while open, so a search that changes its rows resizes the bar around them.
+                    // Followed while open, so a search that changes its rows keeps it against the bar, which it
+                    // pulls away from as it shrinks while growing upward. Only a change in its size re-places it:
+                    // placing turns transitions off, and the first report lands in the frame its grow starts.
                     onconnect: (element: HTMLElement) => {
-                        let resize = observer(() => {
-                            align();
+                        let size = '',
+                            resize = observer(() => {
+                                let measured = `${element.offsetWidth}x${element.offsetHeight}`,
+                                    moved = size !== '' && measured !== size;
 
-                            if (expanded.active) {
-                                grow();
-                            }
-                        });
+                                align();
+                                size = measured;
+
+                                if (moved && state.active && shelf) {
+                                    position(shelf, vertical ? 'x' : 'y', element);
+                                }
+                            });
 
                         resize.observe(element);
                         onCleanup(resize.disconnect);
                     },
                     onmousedown: keep,
-                    style: () => inset.value && `--toolbar-drawer-inset: ${inset.value};`
+                    style: () => ({
+                        '--toolbar-bar-height': `${extent.height}px`,
+                        '--toolbar-bar-width': `${extent.width}px`,
+                        '--toolbar-drawer-inset': inset.value || undefined
+                    })
                 }}
             >
                 <div class='toolbar-drawer-body --surface'>
@@ -855,29 +899,6 @@ const toolbar = ({
         `;
     }
 
-    // Grows the bar from its own box to the drawer's. Pinned at its own size first, which changes nothing on screen,
-    // so the growth has a length to start from; the popup has put focus back where it was by the time it grows.
-    function expand() {
-        cancelAnimationFrame(frame);
-
-        if (!fit.sized) {
-            hold();
-            Object.assign(fit, resting, { sized: true });
-        }
-
-        queueMicrotask(() => {
-            shelf?.getBoundingClientRect();
-
-            frame = requestAnimationFrame(() => {
-                expanded.active = true;
-                fit.morphing = true;
-                align();
-                grow();
-                (field ?? panel)?.focus({ preventScroll: true });
-            });
-        });
-    }
-
     // Scrolls the drawer to a letter's heading, or with nothing under it, to the nearest letter after it that has
     // anything (before it, past the last). Eased, and retargeted from wherever a glide already under way has got to.
     function glide(letter: number, letters: Set<number>) {
@@ -925,17 +946,6 @@ const toolbar = ({
         tick(start);
     }
 
-    // The drawer's size, which the bar grows to; layout lengths, so a scaled ancestor doesn't skew them.
-    function grow() {
-        if (!panel) {
-            return;
-        }
-
-        fit.height = panel.offsetHeight;
-        fit.radius = parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 0;
-        fit.width = panel.offsetWidth;
-    }
-
     // Off the bar's current page; hidden outright, so the page's own buttons lay out as if they were all there is.
     function hidden(entry: Entry) {
         if (!scroll.count) {
@@ -948,39 +958,6 @@ const toolbar = ({
         let index = entries.indexOf(entry);
 
         return index < scroll.first || index >= scroll.first + scroll.count;
-    }
-
-    // The bar's own box. Its rounding is held to half its height, so a pill's '999px' eases into the drawer's corners
-    // rather than holding the stadium shape until the end.
-    function hold() {
-        if (!shelf) {
-            return;
-        }
-
-        resting = {
-            height: shelf.offsetHeight,
-            radius: Math.min(parseFloat(getComputedStyle(shelf).borderTopLeftRadius) || 0, shelf.offsetHeight / 2, shelf.offsetWidth / 2),
-            width: shelf.offsetWidth
-        };
-    }
-
-    // Back to the bar's box, released once there so it sizes itself again. Closed before it grew, or with no morph to
-    // run (reduced motion), no transition ends to say so, so it lets go at once.
-    function land() {
-        if (!fit.sized) {
-            return;
-        }
-
-        if (
-            (fit.height === resting.height && fit.width === resting.width) ||
-            !shelf ||
-            !parseFloat(getComputedStyle(shelf).getPropertyValue('--morph-duration'))
-        ) {
-            release();
-            return;
-        }
-
-        Object.assign(fit, resting);
     }
 
     // A button carried out of a group's panel has landed. Let go off every list without a drawer to go back to, it
@@ -996,15 +973,10 @@ const toolbar = ({
         }
     }
 
-    // Dragging a button out of the drawer shows the bar to drop it in; once it has landed, wherever that is, the bar
-    // grows back into the drawer if it is still open.
+    // Dragging a button out of the drawer shows the bar to drop it in; once it has landed, wherever that is, the drawer
+    // grows back out of the bar if it is still open.
     function lift(active: boolean) {
-        if (active) {
-            collapse();
-        }
-        else if (state.active) {
-            expand();
-        }
+        carrying.active = active;
     }
 
     // Lifted out of a group's panel: the panel closes once the pointer carries it away. Listened for only while it is
@@ -1321,12 +1293,6 @@ const toolbar = ({
         `;
     }
 
-    // The bar sizes itself again.
-    function release() {
-        fit.morphing = false;
-        fit.sized = false;
-    }
-
     // A button's length along the bar: the shortest, so a page never holds more than fit. Dividers aren't buttons.
     function rest(length: 'offsetHeight' | 'offsetWidth') {
         let children = track?.children ?? [],
@@ -1574,6 +1540,26 @@ const toolbar = ({
         }
     }
 
+    // Opens the drawer out of the bar, as 'tooltip.onclick' opens expanding content: mounted first, so it is lifted,
+    // placed and given the bar's box to grow from before it opens.
+    function unfold() {
+        cancel?.();
+        mounted.preparing = true;
+        flush();
+        cover();
+
+        if (!panel || !shelf) {
+            mounted.preparing = false;
+            return;
+        }
+
+        cancel = morph(shelf, () => {
+            cancel = undefined;
+            state.active = true;
+            mounted.preparing = false;
+        }, panel, shelf);
+    }
+
     if (!stash && marker !== -1) {
         entries.splice(marker, 1);
     }
@@ -1600,20 +1586,34 @@ const toolbar = ({
         }),
         tip = tooltip.shared({ 'aria-hidden': 'true', axis: vertical ? 'x' : 'y', class: 'toolbar-label', delay: { open: delay }, swap: false });
 
-    // Every opening starts afresh, on all the buttons, with the keys going to the drawer, and grows the bar into it;
-    // every close shrinks it back.
+    // Every opening starts afresh, on all the buttons, with the keys going to the drawer. A microtask on, the popup has
+    // put focus back where it was; a frame after that, the drawer's search has connected.
     if (stash) {
+        onCleanup(() => {
+            cancel?.();
+            following?.();
+        });
+
         effect(() => state.active, (open) => {
+            cancelAnimationFrame(frame);
+
             if (!open) {
+                carrying.active = false;
                 write(pointed, -1);
-                collapse();
                 return;
             }
 
             launch.index = -1;
             launch.query = '';
             shut();
-            expand();
+            // The button's label, shown or still waiting out its delay, would otherwise take the first Escape.
+            tip.close();
+            queueMicrotask(() => {
+                frame = requestAnimationFrame(() => {
+                    align();
+                    (field ?? panel)?.focus({ preventScroll: true });
+                });
+            });
         });
     }
 
@@ -1636,9 +1636,7 @@ const toolbar = ({
                 'aria-label': label,
                 'aria-orientation': vertical ? 'vertical' : 'horizontal',
                 class: [
-                    () => expanded.active && 'toolbar--expanded',
-                    () => fit.morphing && 'toolbar--morphing',
-                    () => fit.sized && 'toolbar--sized',
+                    () => carrying.active && 'toolbar--carrying',
                     () => measuring.active && 'toolbar--measuring',
                     () => state.active && 'toolbar--open',
                     () => scroll.count > 0 && 'toolbar--overflowing'
@@ -1669,15 +1667,7 @@ const toolbar = ({
 
                     onCleanup(resize.disconnect);
                 },
-                // Landed back on its own box: the bar sizes itself again.
-                ontransitionend: (e: TransitionEvent) => {
-                    if (e.target === e.currentTarget && e.propertyName === 'height' && !expanded.active) {
-                        release();
-                    }
-                },
-                role: dock ? 'navigation' : 'toolbar',
-                // '--fit-depth' is the bar's resting depth from the screen edge, which its contents keep throughout.
-                style: () => fit.sized && `--fit-depth: ${vertical ? resting.width : resting.height}px; --fit-height: ${fit.height}px; --fit-radius: ${fit.radius}px; --fit-width: ${fit.width}px;`
+                role: dock ? 'navigation' : 'toolbar'
             }}
         >
             ${arrows && arrow(-1)}

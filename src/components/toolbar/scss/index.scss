@@ -56,16 +56,6 @@
         right: calc(50% - var(--button-size) / 2 + var(--offset));
     }
 
-    // Per screen edge, the drawer is pinned on that edge, centred along the bar, and grows away from it.
-    @each $direction, $edge, $center, $translate in (e, left, bottom, 0 50%), (n, bottom, right, 50% 0), (s, top, right, 50% 0), (w, right, bottom, 0 50%) {
-        &--#{$direction} > &-drawer {
-            #{$center}: 50%;
-            #{$edge}: 0;
-            transform-origin: center $edge;
-            translate: $translate;
-        }
-    }
-
     // Per screen edge, a group's panel opens away from it, centred on the group's slot.
     &--e > &-group,
     &--w > &-group {
@@ -93,27 +83,12 @@
         flex-direction: column;
     }
 
-    // Per screen edge, while the bar is sized, its far side takes whatever the bar has grown, holding the bar at its
-    // resting depth against the edge.
-    @each $direction, $far, $length, $inset in (e, right, width, horizontal), (n, top, height, vertical), (s, bottom, height, vertical), (w, left, width, horizontal) {
-        &--#{$direction}#{&}--sized {
-            padding-#{$far}: calc(var(--fit-#{$length}) - var(--fit-depth) + var(--inset-#{$inset}));
-        }
-    }
-
-    // Grown to the drawer: the bar's own icons leave at once, and the drawer's contents come in once the bar
-    // has opened enough to hold them.
-    &--expanded > &-arrow,
-    &--expanded > &-viewport {
+    // A button carried out of the drawer: the drawer closes onto the bar to show it, letting the pointer through to drop
+    // the button there, and grows back out once it has landed. Chained to outrank the open expanding content.
+    &#{&}--carrying > &-drawer.tooltip-content--expand {
+        clip-path: inset(var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left) round var(--morph-radius));
         opacity: 0;
         pointer-events: none;
-        transition: opacity var(--fade-duration) var(--fade-timing-function);
-    }
-
-    &--expanded > &-drawer > &-drawer-body,
-    &--expanded > &-drawer > &-drawer-footer {
-        opacity: 1;
-        transition: opacity var(--enter-duration) var(--enter-timing-function) var(--enter-delay);
     }
 
     // Each button over its name, rather than naming it on hover.
@@ -130,38 +105,16 @@
         display: flex;
     }
 
-    // Moving between the bar's box and the drawer's; off while the bar is first pinned to its own box. The box itself
-    // resizes around buttons that stay where they rest, so its lengths ease, where a scale would distort them.
-    &--morphing {
-        transition:
-            border-radius var(--morph-duration) var(--morph-timing-function),
-            height var(--morph-duration) var(--morph-timing-function),
-            padding var(--morph-duration) var(--morph-timing-function),
-            width var(--morph-duration) var(--morph-timing-function);
-    }
-
-    // The drawer's frame and its colour fade in over the bar's own as it starts to grow. Chained through
-    // '.tooltip-content' to outrank the tooltip's own transition, whichever stylesheet loads last.
-    &--open > &-drawer.tooltip-content {
-        transition:
-            background-color var(--fade-duration) var(--fade-timing-function),
-            opacity var(--fade-duration) var(--fade-timing-function);
+    // The drawer's contents come in once its shape has opened enough to hold them.
+    &--open > &-drawer > &-drawer-body,
+    &--open > &-drawer > &-drawer-footer {
+        opacity: 1;
+        transition: opacity var(--enter-duration) var(--enter-timing-function) var(--enter-delay);
     }
 
     // The bar's label would otherwise hang over the drawer.
     &--open > &-label {
         visibility: hidden;
-    }
-
-    // The bar itself is the frame the drawer opens in: from opening until it has landed back, it holds lengths that
-    // move between its own box and the drawer's, since 'auto' doesn't transition; doubled to outrank the upright
-    // bars' own size. Its buttons stay where they rest on screen while the box moves around them, centred along it.
-    &#{&}--sized {
-        border-radius: var(--fit-radius);
-        height: var(--fit-height);
-        justify-content: center;
-        overflow: hidden;
-        width: var(--fit-width);
     }
 
 
@@ -284,8 +237,8 @@
         width: var(--width);
     }
 
-    // Pinned inside the bar at its screen edge, at its own size, which the bar grows to and clips it by.
-    // Without a search, it takes focus itself for the keys; the highlighted button shows where they are.
+    // Expanding tooltip content: it covers the bar and grows out of it. Without a search, it takes focus itself for the
+    // keys; the highlighted button shows where they are.
     &-drawer {
         color: var(--color);
         display: flex;
@@ -697,12 +650,10 @@
         }
     }
 
-    // Fades back in as the bar lands on the bar again.
     &-viewport {
         display: flex;
         min-height: 0;
         min-width: 0;
-        transition: opacity var(--fade-duration) var(--fade-timing-function) var(--fade-delay);
     }
 
 
