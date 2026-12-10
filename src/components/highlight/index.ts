@@ -409,7 +409,32 @@ export default component<A>(
             nodes: Record<Name, HTMLElement | null> = { active: null, pointer: null },
             parent: HTMLElement | null = null,
             resize: Observer | undefined,
-            self: Element | null = null;
+            self: Element | null = null,
+            // Motion near the items that started since the last frame, by element: what each transition moved
+            // ('t:' and its property) or which animation ran ('a:' and its name).
+            started = new Map<Element, Set<string>>();
+
+        // Takes up the motion 'follow' noted, in the frame's read phase: looking animations up forces a style
+        // recalculation, which in the event's own task runs once per event and then again for the frame.
+        function adopt() {
+            for (let [element, fired] of started) {
+                for (let animation of element.getAnimations()) {
+                    let key = animation instanceof CSSTransition
+                        ? `t:${animation.transitionProperty}`
+                        : `a:${(animation as CSSAnimation).animationName}`;
+
+                    if (fired.has(key) && animation.timeline instanceof DocumentTimeline && animation.effect?.getComputedTiming().endTime !== Infinity) {
+                        motions.add(animation);
+                    }
+                }
+            }
+
+            started.clear();
+
+            if (motions.size) {
+                following = true;
+            }
+        }
 
         // Over an item, the pointer layer follows it. Off one but still within the group, it keeps the last item across a
         // gap between two, and lets it go once the pointer is past the items' ends.
@@ -446,20 +471,14 @@ export default component<A>(
                 return;
             }
 
-            for (let animation of element.getAnimations()) {
-                let fired = property
-                    ? (animation as CSSTransition).transitionProperty === property
-                    : (animation as CSSAnimation).animationName === (e as AnimationEvent).animationName;
+            let fired = started.get(element);
 
-                if (fired && animation.timeline instanceof DocumentTimeline && animation.effect?.getComputedTiming().endTime !== Infinity) {
-                    motions.add(animation);
-                }
+            if (!fired) {
+                started.set(element, fired = new Set());
             }
 
-            if (motions.size) {
-                following = true;
-                schedule();
-            }
+            fired.add(property ? `t:${property}` : `a:${(e as AnimationEvent).animationName}`);
+            schedule();
         }
 
         function measure(name: Name, item: Element | null, box: DOMRect): Placement | null {
@@ -703,6 +722,7 @@ export default component<A>(
             }
 
             // Animation inspection and both layers' geometry belong to the read phase too.
+            adopt();
             following = following && moving();
 
             let box = parent.getBoundingClientRect(),
@@ -841,6 +861,7 @@ export default component<A>(
                         dequeue(update);
                         following = false;
                         motions.clear();
+                        started.clear();
 
                         for (let name of ['active', 'pointer'] as const) {
                             halt(glides[name]);
