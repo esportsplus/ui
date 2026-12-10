@@ -251,8 +251,10 @@ function edges(size: string, axis: Axis) {
     }
 
     // Returned as a reactive style, not set imperatively, because the template rewrites the whole
-    // style attribute whenever any other reactive style on the element changes.
+    // style attribute whenever any other reactive style on the element changes. The class attaches the scroll-driven
+    // fade only while there is content to scroll.
     return {
+        class: () => state.toggle !== undefined && timeline && (scrollable.x || scrollable.y) === 1 && '--scrollbar-overflowing',
         onconnect: (element: HTMLElement) => {
             mutation?.disconnect();
             resize?.disconnect();
@@ -411,6 +413,10 @@ const scrollbar = ({
 
     if (faded === 'both') {
         classes.push('--scrollbar-fade-both');
+    }
+
+    if ('class' in effect && effect.class) {
+        classes.push(effect.class);
     }
 
     let attributes = grab ? { ...effect, ...grab, class: [...classes, ...grab.class] } : { ...effect, class: classes };

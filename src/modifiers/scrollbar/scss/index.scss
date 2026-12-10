@@ -228,14 +228,16 @@
         }
 
         // Each edge reaches full strength once the content has scrolled the fade's size past it, however long the
-        // content is.
+        // content is. Only while there is content to scroll: every running animation is updated each time any
+        // animation on the page ticks, and a scroller that fits has no fade to drive.
         @supports (animation-timeline: scroll()) {
-            animation: scrollbar-fade-end 1ms linear both, scrollbar-fade-start 1ms linear both;
-            animation-range: calc(100% - var(--scrollbar-fade-size)) 100%, 0px var(--scrollbar-fade-size);
-            animation-timeline: scroll(self);
+            &.--scrollbar-overflowing {
+                animation: scrollbar-fade-end 1ms linear both, scrollbar-fade-start 1ms linear both;
+                animation-range: calc(100% - var(--scrollbar-fade-size)) 100%, 0px var(--scrollbar-fade-size);
+                animation-timeline: scroll(self);
+            }
 
-
-            &.--scrollbar-horizontal {
+            &.--scrollbar-overflowing.--scrollbar-horizontal {
                 animation-timeline: scroll(self x);
             }
         }
@@ -285,19 +287,21 @@
             // A timeline along an axis with nothing to scroll is inactive, leaving its animations without effect, so
             // the horizontal bar's strip holds the bar's thickness only while there is content to scroll sideways.
             @supports (animation-timeline: scroll()) {
-                animation:
-                    scrollbar-fade-x-end 1ms linear both,
-                    scrollbar-fade-x-start 1ms linear both,
-                    scrollbar-fade-y-end 1ms linear both,
-                    scrollbar-fade-y-start 1ms linear both,
-                    scrollbar-track-x 1ms linear both;
-                animation-range:
-                    calc(100% - var(--scrollbar-fade-size)) 100%,
-                    0px var(--scrollbar-fade-size),
-                    calc(100% - var(--scrollbar-fade-size)) 100%,
-                    0px var(--scrollbar-fade-size),
-                    normal;
-                animation-timeline: scroll(self x), scroll(self x), scroll(self y), scroll(self y), scroll(self x);
+                &.--scrollbar-overflowing {
+                    animation:
+                        scrollbar-fade-x-end 1ms linear both,
+                        scrollbar-fade-x-start 1ms linear both,
+                        scrollbar-fade-y-end 1ms linear both,
+                        scrollbar-fade-y-start 1ms linear both,
+                        scrollbar-track-x 1ms linear both;
+                    animation-range:
+                        calc(100% - var(--scrollbar-fade-size)) 100%,
+                        0px var(--scrollbar-fade-size),
+                        calc(100% - var(--scrollbar-fade-size)) 100%,
+                        0px var(--scrollbar-fade-size),
+                        normal;
+                    animation-timeline: scroll(self x), scroll(self x), scroll(self y), scroll(self y), scroll(self x);
+                }
             }
         }
 
