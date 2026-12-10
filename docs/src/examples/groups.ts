@@ -68,7 +68,7 @@ const groups: Record<string, Group[]> = {
     ],
     launcher: [
         { title: 'launcher', members: ['default', ['no search', 'No search'], ['alphabetical', 'Alphabetical']] },
-        { title: 'quick links', members: [['quick links (sortable group)', 'Default']] }
+        { title: 'quick links', members: [['quick links (sortable group)', 'Default'], ['quick links · inline', 'Inline']] }
     ],
     link: [
         { title: 'horizontal group', members: [['horizontal group', 'Background'], ['horizontal group · border', 'Border'], ['horizontal group · background + border', 'Background + border']] },

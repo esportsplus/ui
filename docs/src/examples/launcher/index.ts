@@ -78,6 +78,60 @@ function control(app: App) {
     `;
 }
 
+// A card of quick links trading tiles with a launcher under one sortable group. Lifted, the launcher grows out of its
+// button over the card; inline, it unfolds under the card, in the page.
+function links(inline: boolean) {
+    let all = apps(),
+        drawer = new ReactiveArray(all.slice(3)),
+        quick = new ReactiveArray(all.slice(0, 3)),
+        sorted = reactive({ last: 'drag a tile out of the launcher into the row; drop one on the grid button, or off the row, to put it back' });
+
+    function name(items: ReactiveArray<App>) {
+        return items === quick ? 'Quick links' : 'Launcher';
+    }
+
+    // Fires on the list the drag started from, with both ends: the place to persist the arrangement.
+    function onsort(app: App, from: number, to: number, source: ReactiveArray<App>, target: ReactiveArray<App>) {
+        sorted.last = `${app.label}: ${name(source)} #${from + 1} → ${name(target)} #${to + 1}`;
+    }
+
+    let options = {
+            [launcher.trigger]: { class: 'button --surface launcher-demo-trigger' },
+            control,
+            group: SHORTCUTS,
+            items: drawer,
+            onsort,
+            search: false
+        },
+        parts = inline
+            ? launcher.inline(options, trigger())
+            : { panel: undefined, trigger: launcher({ ...options, axis: 'y' }, trigger()) },
+        row = sortable(quick, (app, attributes) => html`
+            <div class='launcher-demo-shortcut' ${attributes}>
+                ${control(app)}
+                <span aria-hidden='true' class='launcher-demo-shortcut-label'>${app.label}</span>
+            </div>
+        `, { group: SHORTCUTS, onsort, ...launcher.returns<App>(SHORTCUTS) });
+
+    return html`
+        <div class='launcher-demo'>
+            <div class='launcher-demo-stack'>
+                <div class='launcher-demo-card --surface'>
+                    <div class='launcher-demo-head'>
+                        <span>Quick links</span>
+                        ${parts.trigger}
+                    </div>
+                    <div class='launcher-demo-row' ${row.attributes}>
+                        ${row.render()}
+                    </div>
+                </div>
+                ${parts.panel}
+            </div>
+            <span class='launcher-demo-status'>${() => sorted.last}</span>
+        </div>
+    `;
+}
+
 function trigger() {
     return icon({ 'aria-hidden': 'true' }, gridSvg);
 }
@@ -114,52 +168,12 @@ export default {
             title: 'alphabetical'
         },
         {
-            render: () => {
-                let all = apps(),
-                    drawer = new ReactiveArray(all.slice(3)),
-                    quick = new ReactiveArray(all.slice(0, 3)),
-                    sorted = reactive({ last: 'drag a tile out of the launcher into the row; drop one on the grid button, or off the row, to put it back' });
-
-                function name(items: ReactiveArray<App>) {
-                    return items === quick ? 'Quick links' : 'Launcher';
-                }
-
-                // Fires on the list the drag started from, with both ends: the place to persist the arrangement.
-                function onsort(app: App, from: number, to: number, source: ReactiveArray<App>, target: ReactiveArray<App>) {
-                    sorted.last = `${app.label}: ${name(source)} #${from + 1} → ${name(target)} #${to + 1}`;
-                }
-
-                let row = sortable(quick, (app, attributes) => html`
-                    <div class='launcher-demo-shortcut' ${attributes}>
-                        ${control(app)}
-                        <span aria-hidden='true' class='launcher-demo-shortcut-label'>${app.label}</span>
-                    </div>
-                `, { group: SHORTCUTS, onsort, ...launcher.returns<App>(SHORTCUTS) });
-
-                return html`
-                    <div class='launcher-demo'>
-                        <div class='launcher-demo-card --surface'>
-                            <div class='launcher-demo-head'>
-                                <span>Quick links</span>
-                                ${launcher({
-                                    [launcher.trigger]: { class: 'button --surface launcher-demo-trigger' },
-                                    axis: 'y',
-                                    control,
-                                    group: SHORTCUTS,
-                                    items: drawer,
-                                    onsort,
-                                    search: false
-                                }, trigger())}
-                            </div>
-                            <div class='launcher-demo-row' ${row.attributes}>
-                                ${row.render()}
-                            </div>
-                        </div>
-                        <span class='launcher-demo-status'>${() => sorted.last}</span>
-                    </div>
-                `;
-            },
+            render: () => links(false),
             title: 'quick links (sortable group)'
+        },
+        {
+            render: () => links(true),
+            title: 'quick links · inline'
         }
     ]
 } satisfies Entry;
