@@ -439,6 +439,9 @@ $sidebar-space: (
     // its place.
     &-sidebar {
         background-color: var(--background);
+        // Skipped once closed: its content is not drawn, focused, read out or animated. Unlike 'visibility' or 'inert',
+        // which every element inside inherits, switching it restyles none of the content.
+        content-visibility: hidden;
         display: flex;
         flex-direction: column;
         inset-block: 0;
@@ -447,15 +450,14 @@ $sidebar-space: (
         touch-action: pan-y;
         transition:
             translate var(--slide-duration) var(--slide-timing-function),
-            visibility 0s var(--slide-duration);
-        visibility: hidden;
+            content-visibility 0s var(--slide-duration) allow-discrete;
         z-index: var(--z-index);
 
         // Follows the pointer for the length of a drag, shown even while closed so it can be pulled out.
         &--dragging {
+            content-visibility: visible;
             cursor: grabbing;
             transition: none;
-            visibility: visible;
         }
 
         @each $side, $sign in ('left': -1, 'right': 1) {
@@ -496,20 +498,9 @@ $sidebar-space: (
 
         &.--peek,
         #{tokens.state(active)} {
+            content-visibility: visible;
             transition-delay: 0s;
             translate: var(--slide-translate, 0 0);
-            visibility: visible;
-        }
-
-        // Out of sight while closed, so whatever loops inside it waits rather than restyling every frame, and with it
-        // every other animation on the page. Important, as the app's own unlayered 'animation' shorthands would
-        // otherwise set it running again.
-        &:not(.--active, .--peek, #{&}--dragging) {
-            *,
-            *::before,
-            *::after {
-                animation-play-state: paused !important;
-            }
         }
     }
 

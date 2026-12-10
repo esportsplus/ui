@@ -304,15 +304,11 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
                 onconnect: (element: HTMLElement, on) => {
                     current.sidebar = element;
 
-                    // Inert in the same pass that hands focus out, so focus is moved before inert drops it.
+                    // Focus leaves as the slide out starts, rather than staying on content its end hides.
                     effect(() => {
-                        let visible = shown(sidebars, edge);
-
-                        if (!visible && element.contains(document.activeElement)) {
+                        if (!shown(sidebars, edge) && element.contains(document.activeElement)) {
                             trigger(sidebars, edge)?.focus({ preventScroll: true });
                         }
-
-                        element.inert = !visible;
                     });
 
                     // Likewise for the frames, the sidebar's children: focus in the outgoing frame goes to the incoming.
