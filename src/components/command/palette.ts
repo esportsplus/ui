@@ -336,7 +336,7 @@ function opener({ kbd: keys = [], label = 'Search', ...attributes }: Trigger, st
         ...(keys.length > 0 ? { 'aria-keyshortcuts': aria(keys, mac() ? 'Meta' : 'Control') } : {}),
         ...attributes,
         'aria-expanded': () => state.active ? 'true' : 'false',
-        class: ['command-trigger', attributes.class].flat(),
+        class: ['command-trigger', attributes.class, () => state.active && '--active'].flat(),
         kbd: keys,
         label,
         onclick: open

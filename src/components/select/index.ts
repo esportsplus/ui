@@ -467,6 +467,7 @@ function template(
                     'aria-activedescendant': () => state.active && `${id}-option-${menu.highlight}`,
                     'aria-controls': () => mounted.mounted && `${id}-list`,
                     'aria-expanded': () => state.active ? 'true' : 'false',
+                    class: () => state.active && '--active',
                     // A press inside the panel keeps focus here, so losing it is leaving the menu.
                     onblur: close,
                     onclick: () => {

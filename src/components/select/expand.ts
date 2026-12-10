@@ -225,6 +225,7 @@ function template({
                 ${{
                     'aria-expanded': () => status.active ? 'true' : 'false',
                     'aria-label': () => `${label}: ${options[selected()]?.label ?? ''}`,
+                    class: () => status.active && '--active',
                     onclick: (event: MouseEvent) => {
                         if (status.active || opening) {
                             close();

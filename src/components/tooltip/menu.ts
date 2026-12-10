@@ -386,10 +386,13 @@ function createMenu(context = false) {
                         'aria-disabled': disabled === true && 'true',
                         'aria-expanded': nested && (() => String(node.state.open)),
                         'aria-haspopup': nested && 'menu',
-                        // Taken as it binds: a panel just mounted is navigated before 'onconnect' runs, a frame on.
-                        class: (element: HTMLElement) => {
-                            node.button = element;
-                        },
+                        class: [
+                            // Taken as it binds: a panel just mounted is navigated before 'onconnect' runs, a frame on.
+                            (element: HTMLElement) => {
+                                node.button = element;
+                            },
+                            () => nested && node.state.open && '--active'
+                        ],
                         onclick: (event: MouseEvent) => {
                             if (disabled) {
                                 event.preventDefault();

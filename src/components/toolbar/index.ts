@@ -367,6 +367,8 @@ const toolbar = ({
 
     // A group's button. On the bar it opens the group's panel; in a panel, it opens the group in the panel's place.
     function bunch(member: Group, nested: boolean) {
+        let expanded = () => !nested && folder.active && read(trail)[0] === member;
+
         return html`
             <button
                 aria-controls='${id}-group'
@@ -374,8 +376,9 @@ const toolbar = ({
                 class='button --surface button--feedback toolbar-button toolbar-button--group'
                 type='button'
                 ${{
-                    'aria-expanded': () => !nested && folder.active && read(trail)[0] === member ? 'true' : 'false',
+                    'aria-expanded': () => expanded() ? 'true' : 'false',
                     'aria-label': () => `${naming(member).value || 'Group'}, ${member.items.$length} items`,
+                    class: () => expanded() && '--active',
                     onclick: (e: MouseEvent) => {
                         reveal(member, e.currentTarget as HTMLElement, nested, e.detail === 0);
                     }

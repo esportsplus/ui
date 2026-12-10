@@ -218,9 +218,11 @@
             --font-size: var(--font-size-400);
         }
 
-        // Items take the hover and pressed steps of the panel they sit in.
+        // Items take the hover and pressed steps of the panel they sit in. An item whose submenu is open is active, and
+        // stays highlighted as it would hovered.
         &-item {
             @extend %background-state;
+            --background-active: var(--item-background-hover);
             --background-hover: var(--item-background-hover);
             --background-pressed: var(--item-background-pressed);
             --color-danger: var(--color-red-400);

@@ -400,6 +400,7 @@ const shared = ({ axis, delay: { close: closing = 0, open: opening = 0 } = {}, d
 
             store.controls = on ? id : undefined;
             store.expanded = on ? 'true' : 'false';
+            trigger.classList.toggle('--active', on);
         }
         // A decorative surface repeats the trigger's own name, so it isn't announced twice.
         else if (element?.getAttribute('aria-hidden') !== 'true') {

@@ -801,6 +801,7 @@ function build({
                     'aria-expanded': () => state.active ? 'true' : 'false',
                     'aria-haspopup': inline ? undefined : 'dialog',
                     'aria-label': label,
+                    class: () => state.active && '--active',
                     onclick: () => {
                         if (state.active) {
                             state.active = false;
