@@ -102,6 +102,9 @@ type Rect = {
 // A throw may leave any way at all.
 const ANYWHERE: Direction[] = [{ axis: 'x', sign: -1 }, { axis: 'x', sign: 1 }, { axis: 'y', sign: -1 }, { axis: 'y', sign: 1 }];
 
+// Marks every list an item can be carried to, for as long as it is.
+const CARRYING = 'data-sortable-carrying';
+
 // Touch has to hold still briefly before a drag starts, otherwise swiping across the items could never scroll.
 const DELAY = 180;
 
@@ -126,8 +129,6 @@ const SLOP = 6;
 const SMOOTHING = 0.04;
 
 const SORTABLE_MARKS = Symbol('sortable.marks');
-
-const SORTABLE_STATE = Symbol('sortable.root');
 
 
 // Connected lists per group name, so a drag reaches every list it can drop into.
@@ -217,16 +218,20 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
         }
     }
 
-    // Marks the root from the lift until the copy starts landing. Not ':root:has(.sortable-drag)' in CSS: that makes
-    // every DOM change anywhere on the page restyle the whole document.
+    // Grabbing from the lift until the copy starts landing: over the lists it can go to, whose items slide under a
+    // pointer even while it holds still, and over whatever else the pointer moves onto.
     function carry(value: boolean) {
         if (carried === value) {
             return;
         }
 
         carried = value;
-        page().carrying += value ? 1 : -1;
+        // Before the lists change, so the hit test finds the page as drawn and restyles nothing.
         grab(value ? document.elementFromPoint(x, y) : null);
+
+        for (let i = 0, n = lists.length; i < n; i++) {
+            lists[i].container?.toggleAttribute(CARRYING, value);
+        }
     }
 
     // Takes the item out of its list for the target outside every list it was let go over, landing its copy on the
@@ -341,8 +346,9 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
         relocate(target, index);
     }
 
-    // The root's cursor reaches only what sets none of its own, so the element under the pointer is marked as well.
-    // Marking every element from the root instead would restyle the whole page on lift and again on drop.
+    // The pointer shows the cursor of the element under it, so outside the lists only that one is marked. A cursor on
+    // the root would reach only what sets none of its own, and every element inherits it: changing it restyles the whole
+    // page on lift and again on drop.
     function grab(element: Element | null) {
         if (element === cursor) {
             return;
@@ -791,17 +797,6 @@ function marks(element: HTMLElement) {
         let state = reactive({ over: false, target: false });
 
         setProperties(element, { class: () => [state.over && '--over', state.target && 'sortable-item--target'] });
-
-        return state;
-    });
-}
-
-// Drags carrying an item and not yet dropping it, counted across every list; the root grabs while there are any.
-function page() {
-    return bound(document.documentElement, SORTABLE_STATE, (element) => {
-        let state = reactive({ carrying: 0 });
-
-        setProperties(element, { class: () => state.carrying > 0 && 'sortable-grabbing' });
 
         return state;
     });

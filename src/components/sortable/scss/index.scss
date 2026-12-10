@@ -164,9 +164,9 @@
 
 
 // Grabbing wherever the pointer goes while an item is carried, over whatever sets its own cursor; released as it
-// drops. JS marks the root for as long, and the element under the pointer, which may set a cursor the root's never
-// reaches.
-:root.sortable-grabbing,
+// drops. JS marks the lists the item can go to, and the element under the pointer, whose cursor is the one shown.
+[data-sortable-carrying],
+[data-sortable-carrying] *,
 [data-sortable-grabbing] {
     cursor: grabbing !important;
 }
