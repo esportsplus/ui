@@ -939,4 +939,23 @@ export default <T>(
 };
 
 
+// Whether 'node' sits in a connected list of 'group', so what hosts one list can treat a press in the others as its own.
+const within = (group: string, node: Node | null) => {
+    let joined = groups.get(group);
+
+    if (!joined || !node) {
+        return false;
+    }
+
+    for (let list of joined) {
+        if (list.container?.contains(node)) {
+            return true;
+        }
+    }
+
+    return false;
+};
+
+
+export { within };
 export type { Combine as SortableCombine, Options as SortableOptions, Outside as SortableOutside };
