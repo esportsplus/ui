@@ -20,9 +20,11 @@
     }
 }
 
-// The sidebars' sizes and the space they take, which the script and the state classes change on the layout itself.
+// The sidebars' sizes, the space they take and the main area's least width, which the script, the state classes and the
+// app's own modifiers change on the layout itself.
 $sidebar-space: (
     '--left', '--left-column', '--left-keep', '--left-push', '--left-room', '--left-size', '--left-width',
+    '--main-min-width',
     '--right', '--right-column', '--right-claim', '--right-keep', '--right-push', '--right-room', '--right-size',
     '--right-width'
 );
