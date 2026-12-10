@@ -41,6 +41,15 @@
         }
     }
 
+    // Folded, its contents are skipped once the fold ends: not drawn, focused or read out. Unlike 'inert', which every
+    // element inside inherits, switching it restyles none of them. Opening shows them at once.
+    &#{&}--inline:not(#{&}--open) > &-panel > :is(#{&}-body, #{&}-footer) {
+        content-visibility: hidden;
+        transition:
+            content-visibility 0s var(--fold-duration) allow-discrete,
+            opacity var(--fade-duration) var(--fade-timing-function);
+    }
+
     // Under an item dragged in from another list of the group, which letting go puts back in the launcher.
     & > button.--over {
         --background: var(--background-active);

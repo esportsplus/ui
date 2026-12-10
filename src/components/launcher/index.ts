@@ -464,7 +464,6 @@ function build({
             // compiles each handler to a listener even when unset.
             keys: Attributes = inline
                 ? {
-                    inert: () => !state.active,
                     onkeydown: (e: KeyboardEvent) => {
                         escape(e);
 
@@ -774,7 +773,7 @@ function build({
             carrying.active = false;
             write(pointed, -1);
 
-            // Inline, the closed panel goes inert, which would drop the focus inside it on the page.
+            // Inline, focus leaves as the panel starts folding, rather than staying on content its end hides.
             if (inline && panel?.contains(document.activeElement)) {
                 trigger?.focus({ preventScroll: true });
             }
