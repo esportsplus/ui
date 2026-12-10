@@ -31,7 +31,7 @@
     --right-width: clamp(var(--sidebar-min-width), var(--right-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--right-keep) - var(--left-room)));
     --sidebar-max-width: calc(100% - 88px);
     --sidebar-min-width: 200px;
-    --slide-duration: 300ms;
+    --slide-duration: 240ms;
     --slide-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
     --space: 280px;
     // The sidebar toggles' size, and the room the corner groups' headers leave for one: the toggle and its inset, with
