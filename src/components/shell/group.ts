@@ -120,14 +120,16 @@ function glyph(context: Context, surface: Surface) {
 }
 
 function mode(context: Context) {
-    let label = () => context.state.layout.mode === 'mobile' ? 'Mobile layout' : 'Desktop layout',
+    let mobile = () => context.state.layout.mode === 'mobile',
+        label = () => mobile() ? 'Mobile layout' : 'Desktop layout',
         hover = tooltip.onhover.trigger({
             content: () => html`<span class='tooltip-message --surface' role='tooltip'>${label}</span>`
         });
 
+    // Keyed on the mode alone: a resize or focus rewrites the layout every frame, and each rebuild re-inserts the icon.
     return html`
         <span class='shell-mode tooltip' role='img' tabindex='0' ${hover.attributes} ${{ 'aria-label': label }}>
-            ${() => icon({ 'aria-hidden': 'true' }, context.state.layout.mode === 'mobile' ? phone : monitor)}
+            ${subtree(mobile, () => icon({ 'aria-hidden': 'true' }, mobile() ? phone : monitor))}
             ${hover.surface}
         </span>
     `;
@@ -292,6 +294,15 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
     // Tabs and placement render once from this snapshot: a change to either is structural and rebuilds the tree,
     // whereas reading the live layout would rebuild every tab when a press focuses the group, mid-press.
     let { group } = live(),
+        // What the header and body rebuild on: each a value the layout settles on, not the layout itself, which a
+        // resize or focus rewrites every frame.
+        collapsed = () => {
+            let { group: current, layout } = live();
+
+            return current.placement !== 'bottom' && layout.maximized !== null && layout.maximized !== current.id;
+        },
+        corner = () => context.corner(group.id),
+        maximized = () => live().layout.bottom.maximized,
         stationary = fixed(group),
         selected = computed(() => live().group.active),
         strip = new ReactiveArray<Surface>(group.surfaces),
@@ -401,19 +412,19 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
                         </button>
                     `}
                 </div>
-                ${group.placement === undefined && (() => context.corner(group.id) && mode(context))}
+                ${group.placement === undefined && subtree(corner, () => corner() && mode(context))}
                 ${group.placement === 'bottom' && html`
                     <button
                         class='button --surface shell-action'
                         type='button'
                         ${{
-                            'aria-label': () => live().layout.bottom.maximized ? 'Restore panel size' : 'Maximize panel',
-                            'aria-pressed': () => String(live().layout.bottom.maximized),
+                            'aria-label': () => maximized() ? 'Restore panel size' : 'Maximize panel',
+                            'aria-pressed': () => String(maximized()),
                             onclick: () => context.state.maximize(group.id),
-                            title: () => live().layout.bottom.maximized ? 'Restore panel size' : 'Maximize panel'
+                            title: () => maximized() ? 'Restore panel size' : 'Maximize panel'
                         }}
                     >
-                        ${() => icon({ 'aria-hidden': 'true' }, live().layout.bottom.maximized ? collapse : expand)}
+                        ${subtree(maximized, () => icon({ 'aria-hidden': 'true' }, maximized() ? collapse : expand))}
                     </button>
                 `}
             </div>`}
@@ -422,17 +433,13 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
                     () => live().group.surfaces.length === 0,
                     () => live().group.surfaces.length === 0 && launcher(context, group.id)
                 )}
-                ${() => {
-                    let { group: current, layout } = live();
-
-                    return current.placement !== 'bottom' && layout.maximized !== null && layout.maximized !== current.id && html`
-                        <button
-                            aria-label='Expand this group'
-                            class='shell-expand'
-                            type='button'
-                        ></button>
-                    `;
-                }}
+                ${subtree(collapsed, () => collapsed() && html`
+                    <button
+                        aria-label='Expand this group'
+                        class='shell-expand'
+                        type='button'
+                    ></button>
+                `)}
             </div>
             ${!(stationary && group.placement) && SIDES.map(edge)}
         </section>
