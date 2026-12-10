@@ -89,6 +89,9 @@ const LAYERS = new WeakSet<Element>();
 // Transitions that only repaint can't move an item, so they never start following.
 const PAINT = /^(?:backdrop-filter|background|box-shadow|clip-path|color|fill|filter|opacity|outline|stroke|text-decoration|text-shadow|visibility)(?:-|$)|-color$/;
 
+// Whether a container keeps its items on one line from its start, read once per container like 'ANCHORED'.
+const SINGLE = new WeakMap<Element, boolean>();
+
 // Measure every queued highlight before any of them writes styles or starts a glide.
 const pending = new Set<() => VoidFunction | undefined>();
 
@@ -375,6 +378,22 @@ function sibling(parent: Element, self: Element | null, node: EventTarget | null
     return element;
 }
 
+// Whether resizing the container leaves its items in place: anchored at its start, on one unwrapped line, as a tab strip
+// widening with a sidebar slide is. Only an item or one ahead of it resizing can move it then, and those are observed
+// themselves; wrapped, a narrower container can push an item onto the next line without resizing it.
+function single(container: Element) {
+    let value = SINGLE.get(container);
+
+    if (value === undefined) {
+        let style = getComputedStyle(container);
+
+        value = anchored(container) && style.display.includes('flex') && style.flexWrap === 'nowrap';
+        SINGLE.set(container, value);
+    }
+
+    return value;
+}
+
 // The last highlight to leave its container unmarks it. The binding stays until it has run: a container leaving along
 // with it parks the run, which the template replays should the container come back.
 function vacate(container: HTMLElement) {
@@ -468,6 +487,13 @@ export default component<A>(
                 property = 'propertyName' in e ? e.propertyName : null;
 
             if (!(element instanceof Element) || !near(element) || (property && PAINT.test(property))) {
+                return;
+            }
+
+            // An ancestor's motion, a sidebar sliding the page or a dialog scaling in, moves the items only by resizing
+            // what the observer watches, or by a transform that carries the layers with them. It matters only while
+            // the active layer waits for a box to appear on.
+            if (element !== parent && element.contains(parent) && layers.active.visible) {
                 return;
             }
 
@@ -827,8 +853,9 @@ export default component<A>(
                                 items ??= tracked();
 
                                 if (
-                                    node === container ||
-                                    items.some((item) => before(node, item) || (!!host && host.contains(item) && !anchored(host)))
+                                    node === container
+                                        ? !single(container)
+                                        : items.some((item) => before(node, item) || (!!host && host.contains(item) && !anchored(host)))
                                 ) {
                                     schedule();
                                     return;
