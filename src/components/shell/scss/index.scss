@@ -10,10 +10,21 @@
     syntax: '*';
 }
 
+// How far each sidebar is open, from 0 to 1, eased on the frame with its slide. A number, so it can ease; only the frame
+// reads it.
+@each $side in 'left' 'right' {
+    @property --#{$side}-shown {
+        inherits: false;
+        initial-value: 0;
+        syntax: '<number>';
+    }
+}
+
 // The sidebars' sizes and the space they take, which the script and the state classes change on the layout itself.
 $sidebar-space: (
-    '--left', '--left-keep', '--left-push', '--left-room', '--left-size', '--left-width',
-    '--right', '--right-claim', '--right-keep', '--right-push', '--right-room', '--right-size', '--right-width'
+    '--left', '--left-column', '--left-keep', '--left-push', '--left-room', '--left-size', '--left-width',
+    '--right', '--right-column', '--right-claim', '--right-keep', '--right-push', '--right-room', '--right-size',
+    '--right-width'
 );
 
 // Sized by what holds it: the groups' minimum widths would otherwise widen a grid or flex parent past its own width.
@@ -35,6 +46,10 @@ $sidebar-space: (
 
     // Children only, here and below, so a layout nested in a surface keeps its own state.
     @each $side in 'left' 'right' {
+        &--#{$side}-open > &-frame {
+            --#{$side}-shown: 1;
+        }
+
         &--#{$side}-open > &-frame > &-edge-grip--#{$side} {
             transition-delay: 0s;
             visibility: hidden;
@@ -219,18 +234,21 @@ $sidebar-space: (
     }
 
     // The sidebars either side of the center, each column the room a shrinking sidebar makes. Clipped, so a closed
-    // sidebar waits off its edge. The columns ease with the slide, so the main area's edge follows the sidebar's as it
-    // shrinks or grows; that lays the main area out on each frame of a slide. A shifting sidebar moves the main area
-    // instead, which keeps its width, so it is moved rather than laid out.
+    // sidebar waits off its edge. Only how far a sidebar is open eases, so the main area's edge follows the sidebar's
+    // through a slide, laying the main area out on each of its frames, while a width changed any other way (a route, a
+    // resize, a mode) applies at once. A shifting sidebar moves the main area instead, which keeps its width, so it is
+    // moved rather than laid out.
     &-frame {
         display: grid;
         flex: 1;
-        grid-template-columns: var(--left-room) minmax(0, 1fr) var(--right-room);
+        grid-template-columns: calc(var(--left-column) * var(--left-shown)) minmax(0, 1fr) calc(var(--right-column) * var(--right-shown));
         grid-template-rows: minmax(0, 1fr);
         min-height: 0;
         overflow: clip;
         position: relative;
-        transition: grid-template-columns var(--slide-duration) var(--slide-timing-function);
+        transition:
+            --left-shown var(--slide-duration) var(--slide-timing-function),
+            --right-shown var(--slide-duration) var(--slide-timing-function);
 
         // The column between the sidebars: the center, or the main area alone without the bottom dock.
         > .shell-center,

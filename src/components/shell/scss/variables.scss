@@ -11,6 +11,8 @@
     --inset: 6px;
     // The space each sidebar takes at its edge: none while it is closed.
     --left: 0px;
+    // The column a shrinking sidebar takes when fully open, kept while it closes so the frame can ease it to nothing.
+    --left-column: 0px;
     // What a shrinking sidebar holds the main area to; one that shifts or overlays leaves it its width.
     --left-keep: 0px;
     // How far a shifting sidebar moves the main area.
@@ -23,6 +25,7 @@
     --left-width: clamp(var(--sidebar-min-width), var(--left-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--left-keep) - var(--right-claim)));
     --main-min-width: 320px;
     --right: 0px;
+    --right-column: 0px;
     // The width an open, shrinking right sidebar takes before the left's, which the left makes room for.
     --right-claim: 0px;
     --right-keep: 0px;
@@ -63,6 +66,7 @@
         }
 
         &--#{$side}-shrink {
+            --#{$side}-column: var(--#{$side}-width);
             --#{$side}-keep: var(--main-min-width);
             --#{$side}-room: var(--#{$side});
         }
