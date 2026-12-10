@@ -20,6 +20,8 @@ type Frame = {
     peeking: boolean;
     resize?: HTMLElement;
     sidebar?: HTMLElement;
+    // The width a resize shows, until it ends and writes it to the layout.
+    size: number | null;
     space: string | undefined;
     translate: string | undefined;
 };
@@ -145,6 +147,7 @@ const frame = (): Frame => reactive({
     dragging: false,
     offset: 0,
     peeking: false,
+    size: null as number | null,
     space: undefined as string | undefined,
     translate: undefined as string | undefined
 });
@@ -211,9 +214,22 @@ const grip = (sidebars: Sidebars, edge: Edge) => {
 const resizer = (sidebars: Sidebars, edge: Edge) => separator(
     'x',
     () => {
-        let width = sidebars.frames[edge].sidebar?.offsetWidth;
+        let current = sidebars.frames[edge],
+            width = current.sidebar?.offsetWidth;
 
-        return width ? (delta) => sidebars.state.resizeDock(edge, width + delta * direction(edge)) : null;
+        if (!width) {
+            return null;
+        }
+
+        return (delta, done) => {
+            let next = width + delta * direction(edge);
+
+            if (done) {
+                sidebars.state.resizeDock(edge, next);
+            }
+
+            current.size = done ? null : next;
+        };
     },
     {
         class: `shell-sidebar-resize shell-sidebar-resize--${edge}`,

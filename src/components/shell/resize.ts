@@ -5,14 +5,21 @@ import { html, type Attributes } from '@esportsplus/template';
 type Axis = 'x' | 'y';
 
 type Drag = {
+    // The separator's box at the press. It moves only along the drag, and the pill only across it, so the box the pill
+    // is placed by holds for the whole drag without a layout read each move.
+    bounds: DOMRect;
     delta: number;
     dirty: boolean;
     frame: number;
+    moved: boolean;
     origin: number;
     pointer: number;
     target: HTMLElement;
-    update: (delta: number) => void;
+    update: Update;
 };
+
+// Applies a drag's delta: each frame while the pointer moves, then once more with 'done' as the drag ends.
+type Update = (delta: number, done: boolean) => void;
 
 
 // The fractions after dragging the separator after 'index' by 'delta' pixels, trading space with the next pane only
@@ -35,22 +42,24 @@ const resized = (sizes: readonly number[], index: number, delta: number, length:
 };
 
 // A separator dragged along 'axis', its pill following the pointer along it. 'start' reads the sizes the drag starts
-// from and returns what applies each delta, at most once a frame. The drag holds the pointer, so the page keeps the
-// separator's cursor and selects nothing without a page-wide rule, which would restyle every element on press and on
-// release.
-const separator = (axis: Axis, start: () => ((delta: number) => void) | null, attributes?: Attributes) => {
+// from and returns what applies each delta, at most once a frame, and the last once more as done: the caller shows the
+// sizes in between and writes the layout only then, so a drag doesn't rewrite the layout, and rerun all that reads it,
+// every frame. The drag holds the pointer, so the page keeps the separator's cursor and selects nothing without a
+// page-wide rule, which would restyle every element on press and on release.
+const separator = (axis: Axis, start: () => Update | null, attributes?: Attributes) => {
     let drag: Drag | null = null,
         pointer = reactive({ dragging: false, offset: 0 });
 
-    function commit() {
+    function apply() {
         if (!drag?.dirty) {
             return;
         }
 
         drag.dirty = false;
-        drag.update(drag.delta);
+        drag.update(drag.delta, false);
     }
 
+    // Ending any way, a cancel or teardown included, keeps the size the drag reached, as the layout shows it.
     function release() {
         let current = drag;
 
@@ -66,6 +75,10 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
         }
 
         pointer.dragging = false;
+
+        if (current.moved) {
+            current.update(current.delta, true);
+        }
     }
 
     function stop(e: PointerEvent) {
@@ -101,9 +114,11 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
                     e.preventDefault();
                     e.stopPropagation();
                     drag = {
+                        bounds: this.getBoundingClientRect(),
                         delta: 0,
                         dirty: false,
                         frame: 0,
+                        moved: false,
                         origin: axis === 'x' ? e.clientX : e.clientY,
                         pointer: e.pointerId,
                         target: this,
@@ -112,7 +127,7 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
                     pointer.dragging = true;
                 },
                 onpointermove: function(this: HTMLElement, e: PointerEvent) {
-                    let bounds = this.getBoundingClientRect();
+                    let bounds = drag?.pointer === e.pointerId ? drag.bounds : this.getBoundingClientRect();
 
                     pointer.offset = axis === 'x'
                         ? e.clientY - bounds.top - bounds.height / 2
@@ -125,10 +140,11 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
                     e.preventDefault();
                     drag.delta = (axis === 'x' ? e.clientX : e.clientY) - drag.origin;
                     drag.dirty = true;
+                    drag.moved = true;
                     drag.frame ||= requestAnimationFrame(() => {
                         if (drag) {
                             drag.frame = 0;
-                            commit();
+                            apply();
                         }
                     });
                 },
@@ -137,7 +153,6 @@ const separator = (axis: Axis, start: () => ((delta: number) => void) | null, at
                         return;
                     }
 
-                    commit();
                     release();
                 },
                 style: () => `--offset: ${pointer.offset}px;`

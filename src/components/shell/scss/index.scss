@@ -123,9 +123,10 @@ $sidebar-space: (
         position: relative;
     }
 
+    // Its 'flex' is the script's, as is each pane's: set as itself rather than through an inherited property, a resize
+    // restyles the dock or pane alone, not everything inside it.
     &-dock {
         display: flex;
-        flex: var(--flex);
         min-height: var(--min-height);
         min-width: 0;
         overflow: hidden;
@@ -427,7 +428,6 @@ $sidebar-space: (
 
     &-pane {
         display: flex;
-        flex: var(--flex);
         min-height: 0;
         min-width: 0;
         overflow: hidden;

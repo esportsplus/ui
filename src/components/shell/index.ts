@@ -226,6 +226,8 @@ const shell = component(
             // A tab is being dragged, which lights the docks and group halves it can drop onto.
             carrying = signal<Surface | null>(null),
             controller: Controller | undefined,
+            // The bottom dock's share while its separator is dragged, until the drag writes it to the layout.
+            docking = signal<number | null>(null),
             frames = { left: frame(), right: frame() },
             hosts = new Map<string, Host>(),
             // What a dragged tab does to the layout once its copy lands.
@@ -677,6 +679,8 @@ const shell = component(
         function split(current: Split, attributes: Attributes) {
             let axis = current.direction === 'row' ? 'x' as const : 'y' as const,
                 box = reactive({ length: 0 }),
+                // The sizes a separator's drag shows, until it ends and writes them to the layout.
+                held = signal<number[] | null>(null),
                 host: HTMLElement | null = null,
                 unobserve: VoidFunction | undefined;
 
@@ -739,12 +743,12 @@ const shell = component(
 
                                 if (maximized === null || !contains(current, maximized)) {
                                     // Shrinkable, so the others give way to a pane held at its minimum width.
-                                    return `${panes} --flex: 0 1 ${(sizes()[index] ?? 0) * 100}%;`;
+                                    return `${panes} flex: 0 1 ${((read(held) ?? sizes())[index] ?? 0) * 100}%;`;
                                 }
 
                                 return contains(current.children[index], maximized)
-                                    ? `${panes} --flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px); --min-width: 0px;`
-                                    : `${panes} --flex: 0 0 ${COLLAPSED}px; --min-width: 0px;`;
+                                    ? `${panes} flex: 0 0 calc(100% - ${(current.children.length - 1) * COLLAPSED}px); --min-width: 0px;`
+                                    : `${panes} flex: 0 0 ${COLLAPSED}px; --min-width: 0px;`;
                             }
                         })}
                         ${index < current.children.length - 1 && separator(axis, () => {
@@ -752,7 +756,15 @@ const shell = component(
                                 length = box.length,
                                 minimum = floor(index, length);
 
-                            return (delta) => state.resize(current.id, resized(from, index, delta, length, minimum), current.children.map((child) => child.id));
+                            return (delta, done) => {
+                                let next = resized(from, index, delta, length, minimum);
+
+                                if (done) {
+                                    state.resize(current.id, next, current.children.map((child) => child.id));
+                                }
+
+                                write(held, done ? null : next);
+                            };
                         })}
                     `)}
                 </div>
@@ -844,7 +856,15 @@ const shell = component(
                                     let share = bounded(state.layout.bottom.size),
                                         length = size.height;
 
-                                    return (delta) => state.resizeDock('bottom', resized([1 - share, share], 0, delta, length, MIN_FRACTION)[1]);
+                                    return (delta, done) => {
+                                        let next = resized([1 - share, share], 0, delta, length, MIN_FRACTION)[1];
+
+                                        if (done) {
+                                            state.resizeDock('bottom', next);
+                                        }
+
+                                        write(docking, done ? null : next);
+                                    };
                                 },
                                 { hidden: () => state.layout.bottom.maximized }
                             )}
@@ -855,7 +875,7 @@ const shell = component(
                                     onconnect: (element: HTMLElement) => {
                                         regions.bottom = element;
                                     },
-                                    style: () => `--flex: 0 0 ${bounded(state.layout.bottom.size) * 100}%;`
+                                    style: () => `flex: 0 0 ${bounded(read(docking) ?? state.layout.bottom.size) * 100}%;`
                                 }}
                             >
                                 ${region('bottom')}
@@ -957,13 +977,14 @@ const shell = component(
                         state.zoom(chosen);
                     },
                     style: () => {
-                        let { left, right } = state.layout;
+                        let { left, right } = state.layout,
+                            sizes = { left: frames.left.size ?? left.size, right: frames.right.size ?? right.size };
 
                         return {
                             '--left': frames.left.space,
-                            '--left-size': left.size === null ? undefined : `${left.size}px`,
+                            '--left-size': sizes.left === null ? undefined : `${sizes.left}px`,
                             '--right': frames.right.space,
-                            '--right-size': right.size === null ? undefined : `${right.size}px`
+                            '--right-size': sizes.right === null ? undefined : `${sizes.right}px`
                         };
                     }
                 }}
