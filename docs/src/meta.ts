@@ -87,6 +87,9 @@ const meta: Record<string, Meta> = {
     kv: {
         description: 'Stacked lines held to their capitals so spacing and centring are exact, with lines made of parts, and label-to-value rows joined by a leader, with hints, tones and drag to reorder.'
     },
+    launcher: {
+        description: 'A button that grows into a panel of tiles to launch from, with an optional search, keyboard navigation and an A to Z rail; its tiles drag out to any list sharing its sortable group, such as a row of quick links, and back.'
+    },
     link: {
         description: 'Inline and block navigation links with hover states.'
     },
@@ -160,7 +163,7 @@ const meta: Record<string, Meta> = {
         description: 'Independent toasters that stack your content: a close button, swipe-to-dismiss, a capped stack that fans out on hover, and a CSS clock that runs only on the front toast.'
     },
     toolbar: {
-        description: 'A bar of flat buttons and dividers the consumer defines, sortable by drag, that can morph into a drawer of more buttons with an optional search; as a dock, its buttons launch apps with a hop and a running dot, and a button thrown off it goes back to the drawer.'
+        description: 'A bar of flat buttons and dividers the consumer defines, sortable by drag, that can morph into a launcher of more buttons; as a dock, its buttons launch apps with a hop and a running dot, and a button thrown off it goes back to the drawer.'
     },
     tooltip: {
         description: 'Contextual popover for hints, menus, and hover details, including one shared tooltip that glides between the triggers bound to it, down to a navigation bar of dropdown panels.'

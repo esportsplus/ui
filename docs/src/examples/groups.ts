@@ -66,6 +66,10 @@ const groups: Record<string, Group[]> = {
         { title: 'tags', members: [['tag · topics', 'Default'], ['tag · paste + observed state', 'Paste and observed state'], ['tag · sortable', 'Sortable'], ['tag · surface', 'Surface'], ['tag · surface primary', 'Surface primary']] },
         { title: 'scrub', members: [['scrub · transform', 'Default'], ['scrub · bounded + observed state', 'Bounds and observed state'], ['scrub · pointer lock', 'Pointer lock']] }
     ],
+    launcher: [
+        { title: 'launcher', members: ['default', ['no search', 'No search'], ['alphabetical', 'Alphabetical']] },
+        { title: 'quick links', members: [['quick links (sortable group)', 'Default']] }
+    ],
     link: [
         { title: 'horizontal group', members: [['horizontal group', 'Background'], ['horizontal group · border', 'Border'], ['horizontal group · background + border', 'Background + border']] },
         { title: 'vertical group', members: [['vertical group', 'Background'], ['vertical group · border', 'Border'], ['vertical group · background + border', 'Background + border']] }

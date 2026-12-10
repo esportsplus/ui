@@ -1,0 +1,82 @@
+// Room under the trigger for the panel to grow into.
+.launcher-demo {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-500);
+    min-height: 480px;
+    padding-top: var(--size-600);
+
+    // An alphabetical launcher is as tall as its rail of letters.
+    &--alphabetical {
+        min-height: 560px;
+    }
+
+    // A pad of tiles in the launcher, and a round button in the quick row.
+    &-control.button {
+        --border-radius: var(--border-radius-500);
+        --padding-horizontal: 0px;
+        --padding-vertical: 0px;
+        aspect-ratio: 1;
+        justify-content: center;
+        width: var(--tile-size, 44px);
+
+        .icon {
+            --size: var(--size-500);
+        }
+    }
+
+    &-card {
+        background: var(--surface-background-default);
+        border: 1px solid var(--surface-border-default);
+        border-radius: var(--border-radius-600);
+        display: flex;
+        flex-direction: column;
+        gap: var(--size-400);
+        padding: var(--size-400);
+        width: min(100%, 360px);
+    }
+
+    &-head {
+        align-items: center;
+        display: flex;
+        font-weight: var(--font-weight-500);
+        justify-content: space-between;
+    }
+
+    // Four to a line, wrapping as more are dragged in, and still a drop target with every tile dragged out.
+    &-row {
+        display: grid;
+        gap: var(--size-300) var(--size-200);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        min-height: 64px;
+    }
+
+    &-shortcut {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        gap: var(--size-200);
+
+        &-label {
+            color: var(--color-text-300);
+            font-size: var(--font-size-300);
+        }
+
+        .launcher-demo-control.button {
+            --border-radius: 100%;
+        }
+    }
+
+    &-status {
+        color: var(--color-text-300);
+        font-size: var(--font-size-400);
+    }
+
+    &-trigger.button {
+        --background-default: transparent;
+        --border-radius: var(--border-radius-300);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
+    }
+}
