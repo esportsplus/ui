@@ -1,4 +1,3 @@
-@use '/tokens';
 @use 'css-utilities/reset';
 @use 'css-utilities/text';
 @use 'variables';
@@ -496,8 +495,8 @@ $sidebar-space: (
             grid-template-rows: minmax(0, 1fr);
         }
 
-        &.--peek,
-        #{tokens.state(active)} {
+        &--active,
+        &.--peek {
             content-visibility: visible;
             transition-delay: 0s;
             translate: var(--slide-translate, 0 0);

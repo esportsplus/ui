@@ -296,7 +296,9 @@ const sidebar = (sidebars: Sidebars, edge: Edge, content: Renderable<unknown>) =
             id='${sidebars.id}-${edge}'
             ${{
                 class: [
-                    () => sidebars.state.layout[edge].open ? '--active' : current.peeking && '--peek',
+                    // Not the shared '--active': rules across ui key descendants off it, so toggling it on a sidebar
+                    // rechecks those descendants in the whole sidebar.
+                    () => sidebars.state.layout[edge].open ? 'shell-sidebar--active' : current.peeking && '--peek',
                     () => current.dragging && 'shell-sidebar--dragging'
                 ],
                 // Delegated handlers stop at the nearest bound element, and the sidebar's content binds pointer events

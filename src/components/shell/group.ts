@@ -339,7 +339,9 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
             ${attributes}
             ${{
                 class: [
-                    () => context.state.layout.active === group.id && '--active',
+                    // Not the shared '--active': rules across ui key descendants off it, so toggling it on a group
+                    // rechecks those descendants in the whole group.
+                    () => context.state.layout.active === group.id && 'shell-group--active',
                     group.placement && `shell-group--${group.placement}`,
                     stationary && 'shell-group--static',
                     () => context.inset(group.id, 'left') && 'shell-group--inset-left',
