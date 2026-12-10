@@ -44,9 +44,10 @@
         --width: var(--size-500);
     }
 
-    &--e &-drawer.tooltip-content,
-    &--w &-drawer.tooltip-content {
-        --min-height: var(--toolbar-bar-height);
+    // Beside an upright bar, the drawer is never shorter than it.
+    &--e .launcher-panel.tooltip-content,
+    &--w .launcher-panel.tooltip-content {
+        --min-height: var(--launcher-anchor-height);
     }
 
     &--labels &-item {
@@ -69,47 +70,26 @@
     }
 
 
-    // Each button a cell of the drawer's surface. The primary fill's own active and hover steps lighten it, which in
-    // light lands back on the surface it sits in, so both take the fill itself, as a menu item's highlight does.
-    &-app {
-        @extend %background-state, %background-surface-primary, %box-shadow-surface, %color-state, %color-text;
-
-        --background-active: var(--surface-primary-default);
-        --background-default: transparent;
-        --background-hover: var(--surface-primary-default);
-        --border-radius: var(--border-radius-400);
-        --gap-horizontal: 0px;
-        --gap-vertical: var(--size-100);
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-300);
-        --surface-step: 1;
-
-
-        &-label {
-            --font-size: var(--font-size-300);
-            --font-weight: var(--font-weight-400);
-        }
-    }
-
-    // Tiles here, ringed on the drawer's card, their glyphs scaled to the tile; the cell carries the hover.
-    &-app > &-button {
+    // The drawer's and the groups' panels' tiles, ringed on their card, their glyphs scaled to the tile; the cell carries
+    // the hover.
+    .launcher-app > &-button {
         --background-hover: var(--background-default);
         --background-pressed: var(--background-default);
         --box-shadow-default: 0 0 0 var(--border-width-400) var(--surface-border-default);
         --size: var(--tile-size);
     }
 
-    &-app > &-button:not(#{&}-button--thumbnail) {
+    .launcher-app > &-button:not(#{&}-button--thumbnail) {
         --background-default: var(--surface-background-default);
     }
 
-    &-app > &-button > .icon,
-    &-app > &-button > svg {
+    .launcher-app > &-button > .icon,
+    .launcher-app > &-button > svg {
         --size: 45%;
     }
 
     // Held over, ringed in the primary colour as it swells.
-    &-app.sortable-item--target > &-button,
+    .launcher-app.sortable-item--target > &-button,
     &-item.sortable-item--target > &-button {
         --outline-color: var(--color-primary-400);
         --outline-offset: 2px;
@@ -198,133 +178,7 @@
         --width: var(--border-width-400);
     }
 
-    // A floating frame over the page, a level below what it opens from, as the command palette's dialog is.
-    &-drawer {
-        // '--toolbar-drawer-inset' is where the search's magnifier starts, from the apps' edge: written inline once
-        // measured, this until then, or without a search. '--toolbar-rail-max-height' is shared with the apps beside it.
-        &--alphabetical {
-            --toolbar-drawer-inset: var(--size-300);
-            --toolbar-rail-letter-height: 16px;
-            --toolbar-rail-max-height: min(calc(27 * var(--toolbar-rail-letter-height)), 60vh);
-        }
-
-        // How far a tile sits in from its column's edge, which the headings line up with.
-        &--alphabetical &-apps {
-            --tile-offset: calc((var(--column-width) - var(--tile-size)) / 2);
-        }
-
-        // Tall enough for the rail's letters at their own height, which it shares.
-        &--alphabetical &-view {
-            --max-height: var(--toolbar-rail-max-height);
-        }
-
-
-        // Come in once the bar has opened enough to hold them.
-        &-body,
-        &-footer {
-            --enter-delay: 0.08s;
-            --enter-duration: 0.12s;
-            --enter-timing-function: ease-out;
-
-            @media (prefers-reduced-motion: reduce) {
-                --enter-delay: 0s;
-            }
-        }
-
-        &-apps {
-            --column-width: 80px;
-            --gap-horizontal: var(--size-200);
-            --gap-vertical: var(--size-200);
-            --padding-horizontal: var(--size-300);
-            --padding-vertical: var(--size-300);
-            --tile-size: 48px;
-        }
-
-        // A level above the bar framing it, so it reads lighter in dark mode while the footer stays on the frame. Its
-        // radius nests inside the frame's across the margin.
-        &-body {
-            --background: var(--surface-background-default);
-            --border-radius: calc(var(--border-radius-600) - var(--margin-horizontal));
-            --margin-horizontal: 1px;
-            --margin-vertical: 1px;
-            --surface-step: 1;
-        }
-
-        &-empty {
-            --color: var(--color-text-300);
-            --font-weight: var(--font-weight-400);
-        }
-
-        &-footer {
-            --color: var(--color-text-300);
-            --font-size: var(--font-size-300);
-            --gap-horizontal: var(--size-400);
-            --gap-vertical: 0px;
-            --height: 44px;
-            --padding-horizontal: var(--size-400);
-
-            &-hint {
-                --gap-horizontal: var(--size-200);
-                --gap-vertical: 0px;
-            }
-        }
-
-        &-heading {
-            --color: var(--color-text-400);
-            --font-size: var(--font-size-400);
-            --font-weight: var(--font-weight-500);
-            --padding-horizontal: var(--size-200);
-            --padding-vertical: var(--size-300);
-        }
-
-        // On the card's own surface, 44px tall, as the command palette's search is. 'inherit' passes the drawer's
-        // '--font-size' through the input's own, which would otherwise refer to itself.
-        &-input.input {
-            --background-default: var(--surface-background-default);
-            --border-radius: var(--border-radius-500);
-            --font-size: inherit;
-            --padding-vertical: calc((44px - var(--size)) / 2);
-        }
-
-        &-kbd-icon.icon {
-            --size: 12px;
-        }
-
-        // Keycaps a level above the frame they rest on.
-        &-keys {
-            --gap-horizontal: var(--size-100);
-            --gap-vertical: 0px;
-            --surface-step: 1;
-        }
-
-        // Inset as the search drawer's field is, by its gap.
-        &-search {
-            --margin-horizontal: var(--size-100);
-            --margin-vertical: var(--size-100);
-        }
-
-        &-view {
-            --max-height: min(320px, 50vh);
-        }
-
-
-        // Chained through '.tooltip-content' so it wins over the tooltip's own surface regardless of stylesheet order.
-        // A level below the bar, as the command palette's dialog is below the page, on the bar's frame colour. It is
-        // never narrower than the bar, which 'cover()' measures as it opens.
-        &.tooltip-content {
-            --background-default: var(--surface-background-default);
-            --border-radius: var(--border-radius-600);
-            --color: var(--color-text-500);
-            --font-size: var(--font-size-400);
-            --min-height: auto;
-            --min-width: var(--toolbar-bar-width);
-            --scale: 1;
-            --surface-step: -1;
-            --width: 480px;
-        }
-    }
-
-    &-drawer-apps > .sortable-drag &-button {
+    .launcher-apps > .sortable-drag &-button {
         --size-rest: var(--button-size);
     }
 
@@ -469,65 +323,6 @@
         @include tokens.state(active) {
             --scale: 1;
             --transition-duration: 0.2s;
-        }
-    }
-
-
-    &-rail {
-        --max-height: var(--toolbar-rail-max-height);
-        --padding-horizontal: var(--size-200);
-        --padding-vertical: var(--size-300);
-
-
-        // At rest every letter is the same; the pointed one peaks and its two neighbours either side step back down, as
-        // the chat minimap's lines do. A letter with nothing under it fades, and still swells as it is passed.
-        &-letter {
-            --color: var(--color-text-300);
-            --font-size: var(--font-size-200);
-            --font-weight: var(--font-weight-500);
-            --height: var(--toolbar-rail-letter-height);
-            --opacity: 1;
-            --scale: 1;
-            --scale-far: 1.2;
-            --scale-near: 1.45;
-            --scale-peak: 1.9;
-            --transition-duration: 0.16s;
-            --transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-            --width: 20px;
-
-            @media (prefers-reduced-motion: reduce) {
-                --transition-duration: 0s;
-            }
-
-
-            &--empty {
-                --opacity: 0.35;
-            }
-
-            &--far {
-                --color: var(--color-text-400);
-                --scale: var(--scale-far);
-            }
-
-            &--near {
-                --color: var(--color-text-400);
-                --scale: var(--scale-near);
-            }
-
-            &.--active {
-                --color: var(--color-text-500);
-                --opacity: 1;
-                --scale: var(--scale-peak);
-            }
-
-            // The swell is motion, so it stays still; the colors still follow the pointer.
-            @media (prefers-reduced-motion: reduce) {
-                &--far,
-                &--near,
-                &.--active {
-                    --scale: 1;
-                }
-            }
         }
     }
 

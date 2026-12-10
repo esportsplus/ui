@@ -1,18 +1,12 @@
-import { computed, effect, flush, onCleanup, reactive, ReactiveArray, read, signal, write } from '@esportsplus/reactivity';
+import { effect, flush, onCleanup, reactive, ReactiveArray, read, signal, write } from '@esportsplus/reactivity';
 import { component, html, type Attributes, type Renderable } from '@esportsplus/template';
 import icon from '~/components/icon';
 import inlineEdit from '~/components/inline-edit';
-import overlay from '~/components/overlay';
-import { presence } from '~/components/overlay/popup';
-import searchbox from '~/components/search';
+import launcher from '~/components/launcher';
 import sortable, { type SortableCombine, type SortableOptions } from '~/components/sortable';
 import tooltip from '~/components/tooltip';
-import { lift as float, morph, position } from '~/components/tooltip/utilities';
-import scrollbar from '~/modifiers/scrollbar';
 import { observer } from '~/shared/resize';
-import arrowSvg from '@esportsplus/ui/svg/arrow.svg';
 import chevron from '@esportsplus/ui/svg/chevron.svg';
-import enter from '@esportsplus/ui/svg/enter.svg';
 import grid from '@esportsplus/ui/svg/grid.svg';
 import '~/components/button/scss/index.scss';
 import '~/modifiers/surface/scss/index.scss';
@@ -20,9 +14,7 @@ import './scss/index.scss';
 
 
 type A = Attributes & {
-    // Lays the drawer's buttons out by label, under '#' and A to Z headings, with a rail of those letters beside them:
-    // pointing along it scrolls to each letter's buttons, and leaving it leaves the drawer where it got to. Only the
-    // layout is sorted; 'apps' keeps its own order.
+    // Lays the drawer's buttons out by label, as 'launcher' does.
     alphabetical?: boolean;
     // The buttons kept out of the bar, in a drawer that opens from its own button; dragging moves them in and out of
     // 'items', and throwing one off the bar puts it back.
@@ -38,9 +30,9 @@ type A = Attributes & {
     drawer?: boolean;
     // A dragged button let go over the middle of another, on the bar or in a group's panel, groups the two, or over a
     // group, joins it at its end; what it is over swells the moment the pointer reaches its middle. A group opens a
-    // panel of its own buttons, sorted by dragging, and
-    // gives way to its last button once the others have left. Groups nest; the drawer only ever holds buttons, and
-    // a group dropped in it, or thrown off the bar, spreads its buttons there.
+    // panel of its own buttons, sorted by dragging, and gives way to its last button once the others have left. Groups
+    // nest; the drawer only ever holds buttons, and a group dropped in it, or thrown off the bar, spreads its buttons
+    // there.
     groups?: boolean;
     items: Entry[] | ReactiveArray<Entry>;
     label?: string;
@@ -128,16 +120,9 @@ const DIVIDER = Symbol();
 // A custom item's control, the one the arrow keys reach.
 const FOCUSABLE = 'button, input, select, textarea, [contenteditable], [tabindex]';
 
-// How long pointing at a letter takes to scroll there, ms: short enough to keep up with a sweep down the rail, which
-// retargets it on every letter.
-const GLIDE = 150;
-
 const GROUP = Symbol();
 
 const LABEL = Symbol();
-
-// An alphabetical drawer's headings and rail, '#' taking every label that starts with anything but a letter.
-const LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 
 const MEMBER = Symbol();
 
@@ -158,29 +143,6 @@ const TOOLTIP_DELAY = 240;
 
 let uid = 0;
 
-
-// Each button's letter and its place among them all, sorted by letter and then by label.
-function alphabetize(items: ReactiveArray<Button>) {
-    let places = new Map<Button, { letter: number, rank: number }>(),
-        sorted: { item: Button, label: string, letter: number }[] = [];
-
-    items.$length;
-
-    for (let i = 0, n = items.length; i < n; i++) {
-        // A group passing through on its way to being spread out has no label to file.
-        let label = grouped(items[i]) ? '' : text(items[i].label);
-
-        sorted.push({ item: items[i], label, letter: initial(label) });
-    }
-
-    sorted.sort((a, b) => a.letter - b.letter || a.label.localeCompare(b.label));
-
-    for (let i = 0, n = sorted.length; i < n; i++) {
-        places.set(sorted[i].item, { letter: sorted[i].letter, rank: i });
-    }
-
-    return places;
-}
 
 // Every button a member holds, however deep.
 function buttons(member: Member): Button[] {
@@ -232,31 +194,6 @@ function glyph(item: Button) {
 
 function grouped(value: unknown): value is Group {
     return typeof value === 'object' && value !== null && GROUP in value;
-}
-
-function hint(keys: Renderable<unknown>[], label: string) {
-    return html`
-        <span class='toolbar-drawer-footer-hint'>
-            <span aria-hidden='true' class='toolbar-drawer-keys --surface'>
-                ${keys.map((key) => html`<kbd class='button --surface button--kbd'>${key}</kbd>`)}
-            </span>
-            ${label}
-        </span>
-    `;
-}
-
-// The letter a label files under, accents aside: 'Éclair' under E, '1Password' under '#'.
-function initial(label: string) {
-    let letter = LETTERS.indexOf(label.normalize('NFD').charAt(0).toUpperCase());
-
-    return letter === -1 ? 0 : letter;
-}
-
-// Clicks anywhere in the drawer keep focus where the keys go, so typing and the arrow keys carry on after a stray click.
-function keep(e: MouseEvent) {
-    if (!(e.target instanceof HTMLInputElement)) {
-        e.preventDefault();
-    }
 }
 
 // A member as one cell of a group's preview: a button's face, small, or a group's own preview, smaller.
@@ -329,13 +266,13 @@ function thumbnail(src: string) {
     return new URL(src, document.baseURI).href;
 }
 
-// The copy dragged out of the drawer: its cell, with a stand-in for the button. CSS turns it into the bar's button as
-// it lifts.
+// The copy dragged out of the drawer or a group's panel: its tile, with a stand-in for the button. CSS turns it into
+// the bar's button as it lifts.
 function tile(item: Member) {
     return html`
-        <div class='toolbar-app --surface'>
+        <div class='launcher-app --surface'>
             ${stand(item)}
-            <span class='toolbar-app-label'>${item.label}</span>
+            <span class='launcher-app-label'>${item.label}</span>
         </div>
     `;
 }
@@ -373,141 +310,36 @@ const toolbar = ({
     state = reactive({ active: false }),
     ...attributes
 }: A) => {
-    // 'cancel' stops an open still seeding the drawer's shape from the bar's box. 'carrying' closes the drawer onto the
-    // bar while a button dragged out of it is carried, so it can be dropped there. 'extent' is the bar's size, which
-    // the drawer is never smaller than across it.
-    let cancel: VoidFunction | undefined,
-        carrying = reactive({ active: false }),
-        cells: HTMLElement | undefined,
-        dock = mode === 'dock',
+    let dock = mode === 'dock',
         entries = items instanceof ReactiveArray ? items : new ReactiveArray(items),
-        extent = reactive({ height: 0, width: 0 }),
-        field: HTMLInputElement | undefined,
         // A group's panel: whether it shows, and where on the bar it opens from, the middle of the group's slot.
         folder = reactive({ active: false, x: 0, y: 0 }),
-        // Stops keeping the drawer on the bar as the page moves.
-        following: VoidFunction | undefined,
-        frame = 0,
-        // An alphabetical drawer's headings, by letter, which the rail scrolls to.
-        headings: HTMLElement[] = [],
         // Also the name the bar, the drawer and the groups' panels trade buttons under.
         id = `toolbar-${++uid}`,
-        // An alphabetical drawer's inset, from 'align()'.
-        inset = reactive({ value: '' }),
-        // The drawer's search, and the button the keys rest on among those it shows: none (-1) until an arrow picks one.
-        launch = reactive({ index: -1, query: '' }),
         // Kept per button rather than per render, since moving between lists renders it afresh.
         launching = new WeakMap<Button, { launching: boolean }>(),
         marker = entries.indexOf(TOOLBAR_DRAWER),
         // Shows the buttons off the page for as long as 'measure()' reads them.
         measuring = reactive({ active: false }),
         more = mode === 'dock' ? 'All apps' : 'More',
-        // The drawer is rendered from its open until its close has played out.
-        mounted = presence(),
         // Each group's name as its panel edits it, which every place the name shows follows.
         names = new WeakMap<Group, { editing: boolean, saved: boolean, value: string }>(),
         // The bar's group button its panel opened from, which takes focus back as it closes.
         opener: HTMLElement | undefined,
-        panel: HTMLElement | undefined,
-        // The rail's letter under the pointer, none (-1) once it leaves.
-        pointed = signal(-1),
-        popup = drawn && overlay.popup({
-            ondismiss: () => {
-                cancel?.();
-                cancel = undefined;
-                mounted.preparing = false;
-            },
-            onclosed: () => {
-                following?.();
-                following = undefined;
-            },
-            // Opened through 'state' alone, the drawer is lifted and placed as it shows, without growing out of the bar.
-            onopen: () => {
-                if (!following) {
-                    cover();
-                }
-            },
-            pending: () => !!cancel,
-            popover: true,
-            presence: mounted,
-            state,
-            target: () => panel
-        }),
         running = new WeakMap<Button, { running: boolean }>(),
         // The page of buttons the bar shows: the first, and how many fit (none while they all do). 'order' moves with
         // every sort, which can reorder the bar without changing its length.
         scroll = reactive({ count: 0, first: 0, order: 0 }),
-        // The frame of a glide to a letter.
-        scrolling = 0,
         // A group's panel.
         sheet: HTMLElement | undefined,
         shelf: HTMLElement | undefined,
         // The drawer's buttons.
         stash = drawn ? (apps instanceof ReactiveArray ? apps : new ReactiveArray(apps ?? [])) : undefined,
-        // Each drawer button's element, for the keys to find the one above or below it.
-        tiles = new WeakMap<Button, HTMLElement>(),
         track: HTMLElement | undefined,
         // The groups a panel has opened into, from the bar's: it shows the last.
         trail = signal<Group[]>([]),
         vertical = direction === 'e' || direction === 'w',
-        viewport: HTMLElement | undefined,
-        // An alphabetical drawer's letter and place for each of its buttons.
-        alphabet = alphabetical && stash ? computed(() => alphabetize(stash)) : undefined,
-        // The letters an alphabetical drawer shows any button under, after its search.
-        filled = alphabet && computed(() => {
-            let letters = new Set<number>(),
-                list = shown(),
-                places = read(alphabet);
-
-            for (let i = 0, n = list.length; i < n; i++) {
-                letters.add(places.get(list[i])!.letter);
-            }
-
-            return letters;
-        });
-
-    // The button in the next row up or down whose middle is nearest across. Rows are read from the layout, since an
-    // alphabetical drawer's headings break them wherever the letter changes. Where there is none, the keys stay put.
-    function across(list: Button[], from: number, row: -1 | 1) {
-        let origin = tiles.get(list[from])?.getBoundingClientRect();
-
-        if (!origin) {
-            return from;
-        }
-
-        let best = from,
-            distance = Infinity,
-            middle = origin.left + origin.width / 2,
-            nearest = Infinity,
-            rects: (DOMRect | undefined)[] = [];
-
-        for (let i = 0, n = list.length; i < n; i++) {
-            let rect = rects[i] = tiles.get(list[i])?.getBoundingClientRect(),
-                offset = rect ? (rect.top - origin.top) * row : 0;
-
-            // A row away, not the same row drawn a pixel off.
-            if (offset > 1) {
-                nearest = Math.min(nearest, offset);
-            }
-        }
-
-        for (let i = 0, n = list.length; i < n; i++) {
-            let rect = rects[i];
-
-            if (!rect || Math.abs((rect.top - origin.top) * row - nearest) > 1) {
-                continue;
-            }
-
-            let gap = Math.abs(rect.left + rect.width / 2 - middle);
-
-            if (gap < distance) {
-                best = i;
-                distance = gap;
-            }
-        }
-
-        return best;
-    }
+        viewport: HTMLElement | undefined;
 
     // Whether a dragged entry can group with the member an element shows: a button or a group, held over another,
     // and never a group over something inside itself.
@@ -515,21 +347,6 @@ const toolbar = ({
         let target = (element as Slot)[MEMBER];
 
         return movable(entry) && !!target && target !== entry && !(grouped(entry) && contains(entry, target));
-    }
-
-    // Lines an alphabetical drawer's headings and first column of buttons up with the search's magnifier, which the
-    // search places once it has measured itself. Skipped while the drawer is out of the layout.
-    function align() {
-        let glass = field?.parentElement?.querySelector('.group-item--overlay.icon');
-
-        if (!alphabet || !cells?.offsetWidth || !glass || !panel) {
-            return;
-        }
-
-        inset.value = `${glass.getBoundingClientRect().left - cells.getBoundingClientRect().left}px`;
-
-        // Written synchronously, so 'grow()' measures the updated layout.
-        flush();
     }
 
     function arrow(step: -1 | 1) {
@@ -546,17 +363,6 @@ const toolbar = ({
                 ${sprite(chevron, ARROWS[vertical ? 'vertical' : 'horizontal'][step < 0 ? 0 : 1])}
             </button>
         `;
-    }
-
-    // The rail letters 'distance' either side of the pointed one mark themselves, so neither a ':has()' nor a run of
-    // sibling combinators has to find them.
-    function beside(index: number, distance: number) {
-        return () => {
-            let after = signal.selector(pointed, index - distance),
-                before = signal.selector(pointed, index + distance);
-
-            return (after || before) && `toolbar-rail-letter--${distance === 1 ? 'near' : 'far'}`;
-        };
     }
 
     // A group's button. On the bar it opens the group's panel; in a panel, it opens the group in the panel's place.
@@ -607,7 +413,7 @@ const toolbar = ({
     function contents(current: Group) {
         let list = sortable(current.items, (member, attributes) => html`
                 <div
-                    class='toolbar-app --surface'
+                    class='launcher-app --surface'
                     ${attributes}
                     ${{
                         onclick: relay,
@@ -617,7 +423,7 @@ const toolbar = ({
                     }}
                 >
                     ${grouped(member) ? bunch(member, true) : control(member)}
-                    <span class='toolbar-app-label'>${() => grouped(member) ? naming(member).value : text(member.label)}</span>
+                    <span class='launcher-app-label'>${() => grouped(member) ? naming(member).value : text(member.label)}</span>
                 </div>
             `, { combine: combining as SortableCombine<Member> | undefined, drag: tile, group: id, onland: landed, onlift: lifted, onsort: sorted, onthrow: stash ? thrown : undefined });
 
@@ -672,21 +478,6 @@ const toolbar = ({
         `;
     }
 
-    // The drawer over the bar in the top layer, kept on it as the page moves, and placed covering it: centered along the
-    // bar, growing away from it toward the side with room. Never smaller across than the bar, measured first.
-    function cover() {
-        if (!panel || !shelf) {
-            return;
-        }
-
-        extent.height = shelf.offsetHeight;
-        extent.width = shelf.offsetWidth;
-        flush();
-        following?.();
-        following = float(shelf, panel);
-        position(shelf, vertical ? 'x' : 'y', panel);
-    }
-
     function custom(entry: Custom) {
         let hint = entry.hint ?? entry.label;
 
@@ -711,239 +502,38 @@ const toolbar = ({
         return html`<span aria-hidden='true' class='toolbar-divider ${() => hidden(entry) && 'toolbar-divider--hidden'}'></span>`;
     }
 
-    // The drawer's slot: buttons sort around it, but it isn't dragged itself.
-    function door() {
+    // The drawer's slot: buttons sort around it, but it isn't dragged itself. Its launcher covers the bar and grows out
+    // of it, trading buttons with the bar and the groups' panels under the bar's name; while it is open the slot names
+    // nothing, so the bar's label stays shut over it.
+    function door(apps: ReactiveArray<Button>) {
         return html`
             <div
                 class='toolbar-item'
                 ${{
-                    class: () => hidden(TOOLBAR_DRAWER) && 'toolbar-item--hidden',
+                    class: [() => hidden(TOOLBAR_DRAWER) && 'toolbar-item--hidden', () => state.active && 'toolbar-item--quiet'],
                     onconnect: (element: Slot) => {
                         element[LABEL] = more;
                     }
                 }}
             >
-                <button
-                    aria-haspopup='dialog'
-                    aria-label='${more}'
-                    class='button --surface button--feedback toolbar-button'
-                    type='button'
-                    ${{
-                        'aria-controls': () => mounted.mounted && `${id}-drawer`,
-                        'aria-expanded': () => state.active ? 'true' : 'false',
-                        onclick: () => {
-                            if (state.active) {
-                                state.active = false;
-                            }
-                            else {
-                                unfold();
-                            }
-                        }
-                    }}
-                >
-                    ${sprite(grid)}
-                </button>
+                ${launcher({
+                    [launcher.trigger]: { class: 'button --surface button--feedback toolbar-button' },
+                    alphabetical,
+                    anchor: () => shelf,
+                    axis: vertical ? 'x' : 'y',
+                    control,
+                    drag: tile,
+                    group: id,
+                    items: apps,
+                    label: more,
+                    onland: tidy,
+                    onsort: sorted,
+                    search,
+                    sortable: sorting,
+                    state
+                }, sprite(grid))}
             </div>
         `;
-    }
-
-    // Beside the bar, centred on it, laid out as the command palette is: the search and the buttons in an inset card,
-    // and the keys that drive them on the frame around it. The buttons sort into the bar and back.
-    function drawer(apps: ReactiveArray<Button>) {
-        // The button the keys rest on, so a step only reaches the two buttons it moves between.
-        let current = signal<Button | undefined>(undefined),
-            // Without a search, the drawer itself takes focus and the keys. Kept out of the literal below, which
-            // compiles each handler to a listener even when unset.
-            keys: Attributes = search ? {} : { onkeydown: navigate, tabindex: '-1' },
-            library = sortable(apps, (item, attributes) => html`
-                <div
-                    class='toolbar-app --surface'
-                    ${sorting ? attributes : {}}
-                    ${{
-                        class: [() => !matches(item) && 'toolbar-app--hidden', () => signal.selector(current, item) && '--active'],
-                        onclick: relay,
-                        onconnect: (element: HTMLElement) => {
-                            tiles.set(item, element);
-                        },
-                        style: () => {
-                            // Unset for the moment a button dragged out of the drawer still shows there.
-                            let at = alphabet && read(alphabet).get(item);
-
-                            return at && `--toolbar-order: ${place(at.letter, at.rank)};`;
-                        }
-                    }}
-                >
-                    ${control(item)}
-                    <span class='toolbar-app-label'>${item.label}</span>
-                </div>
-            `, {
-                drag: tile,
-                group: id,
-                onland: () => {
-                    lift(false);
-                    tidy();
-                },
-                onlift: () => lift(true),
-                onsort: sorted
-            });
-
-        effect(() => {
-            write(current, shown()[selected()]);
-        });
-
-        return html`
-            <div
-                aria-label='${more}'
-                class='tooltip-content tooltip-content--expand toolbar-drawer --surface ${alphabet && 'toolbar-drawer--alphabetical'}'
-                id='${id}-drawer'
-                role='dialog'
-                ${keys}
-                ${{
-                    // Taken as it binds, so the open measures the drawer it has just mounted.
-                    class: (element: HTMLElement) => {
-                        panel = element;
-                    },
-                    // Followed while open, so a search that changes its rows keeps it against the bar, which it
-                    // pulls away from as it shrinks while growing upward. Only a change in its size re-places it:
-                    // placing turns transitions off, and the first report lands in the frame its grow starts.
-                    onconnect: (element: HTMLElement) => {
-                        let size = '',
-                            resize = observer(() => {
-                                let measured = `${element.offsetWidth}x${element.offsetHeight}`,
-                                    moved = size !== '' && measured !== size;
-
-                                align();
-                                size = measured;
-
-                                if (moved && state.active && shelf) {
-                                    position(shelf, vertical ? 'x' : 'y', element);
-                                }
-                            });
-
-                        resize.observe(element);
-                        onCleanup(resize.disconnect);
-                    },
-                    onmousedown: keep,
-                    style: () => ({
-                        '--toolbar-bar-height': `${extent.height}px`,
-                        '--toolbar-bar-width': `${extent.width}px`,
-                        '--toolbar-drawer-inset': inset.value || undefined
-                    })
-                }}
-            >
-                <div class='toolbar-drawer-body --surface'>
-                    ${search && html`
-                        <div class='toolbar-drawer-search'>
-                            ${searchbox.input({
-                                class: 'input--border toolbar-drawer-input',
-                                oninput: (e: Event) => {
-                                    launch.index = -1;
-                                    launch.query = (e.target as HTMLInputElement).value;
-                                },
-                                onconnect: (element: HTMLInputElement) => {
-                                    field = element;
-                                },
-                                onkeydown: navigate,
-                                spellcheck: false,
-                                value: () => launch.query
-                            })}
-                        </div>
-                    `}
-
-                    <div class='toolbar-drawer-main'>
-                        <div class='toolbar-drawer-view' ${scrollbar({ fade: true })}>
-                            <div
-                                class='toolbar-drawer-apps'
-                                ${sorting && library.attributes}
-                                ${{
-                                    onconnect: (element: HTMLElement) => {
-                                        cells = element;
-                                    },
-                                    // Taking the scroll back from a glide still under way.
-                                    onwheel: () => {
-                                        cancelAnimationFrame(scrolling);
-                                    }
-                                }}
-                            >
-                                ${library.render()}
-                                ${filled && LETTERS.map((letter, index) => html`
-                                    <div
-                                        aria-hidden='true'
-                                        class='toolbar-drawer-heading'
-                                        ${{
-                                            class: () => !read(filled).has(index) && 'toolbar-drawer-heading--hidden',
-                                            onconnect: (element: HTMLElement) => {
-                                                headings[index] = element;
-                                            },
-                                            style: () => `--toolbar-order: ${place(index)};`
-                                        }}
-                                    >
-                                        ${letter}
-                                    </div>
-                                `)}
-                            </div>
-                            ${() => !shown().length && html`
-                                <p class='toolbar-drawer-empty' role='status'>${launch.query.trim() ? 'No results' : 'Nothing here'}</p>
-                            `}
-                        </div>
-                        ${filled && rail(filled)}
-                    </div>
-                </div>
-
-                <div aria-hidden='true' class='toolbar-drawer-footer'>
-                    ${hint(['esc'], 'Close')}
-                    ${hint(['icon--left', '', 'icon--up', 'icon--down'].map((direction) => sprite(arrowSvg, `toolbar-drawer-kbd-icon ${direction}`)), 'Navigate')}
-                    ${hint([sprite(enter, 'toolbar-drawer-kbd-icon')], 'Open')}
-                </div>
-            </div>
-        `;
-    }
-
-    // Scrolls the drawer to a letter's heading, or with nothing under it, to the nearest letter after it that has
-    // anything (before it, past the last). Eased, and retargeted from wherever a glide already under way has got to.
-    function glide(letter: number, letters: Set<number>) {
-        let target = -1;
-
-        for (let i = letter, n = LETTERS.length; i < n && target === -1; i++) {
-            if (letters.has(i)) {
-                target = i;
-            }
-        }
-
-        for (let i = letter - 1; i >= 0 && target === -1; i--) {
-            if (letters.has(i)) {
-                target = i;
-            }
-        }
-
-        let heading = headings[target],
-            view = cells?.parentElement;
-
-        if (!cells || !heading || !view) {
-            return;
-        }
-
-        // The heading where the first one rests, at the top of the grid's padding.
-        let duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : GLIDE,
-            from = view.scrollTop,
-            start = performance.now(),
-            to = Math.max(0, Math.min(
-                heading.getBoundingClientRect().top - view.getBoundingClientRect().top + from - (parseFloat(getComputedStyle(cells).paddingTop) || 0),
-                view.scrollHeight - view.clientHeight
-            ));
-
-        let tick = (now: number) => {
-            let progress = duration ? Math.min((now - start) / duration, 1) : 1;
-
-            view.scrollTop = from + (to - from) * (1 - (1 - progress) ** 3);
-
-            if (progress < 1) {
-                scrolling = requestAnimationFrame(tick);
-            }
-        };
-
-        cancelAnimationFrame(scrolling);
-        tick(start);
     }
 
     // Off the bar's current page; hidden outright, so the page's own buttons lay out as if they were all there is.
@@ -973,27 +563,10 @@ const toolbar = ({
         }
     }
 
-    // Dragging a button out of the drawer shows the bar to drop it in; once it has landed, wherever that is, the drawer
-    // grows back out of the bar if it is still open.
-    function lift(active: boolean) {
-        carrying.active = active;
-    }
-
     // Lifted out of a group's panel: the panel closes once the pointer carries it away. Listened for only while it is
     // carried, rather than bound for the bar's whole life, since it runs on every move.
     function lifted() {
         addEventListener('pointermove', stray);
-    }
-
-    function matches(item: Button) {
-        // A group dropped in the drawer is spread out as it lands.
-        if (grouped(item)) {
-            return true;
-        }
-
-        let query = launch.query.trim().toLowerCase();
-
-        return !query || text(item.label).toLowerCase().includes(query);
     }
 
     // Whether the buttons outgrow the bar, and if so how many whole ones a page holds. Read with every button shown,
@@ -1049,40 +622,6 @@ const toolbar = ({
         }
 
         return current;
-    }
-
-    // The first arrow picks the first button, later ones step through the shown buttons as the grid lays them out;
-    // Enter presses the one they rest on, or the first shown before any is picked.
-    function navigate(e: KeyboardEvent) {
-        if (e.isComposing) {
-            return;
-        }
-
-        let list = shown(),
-            row = ({ ArrowDown: 1, ArrowUp: -1 } as Record<string, -1 | 1>)[e.key],
-            step = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key];
-
-        if (row || step) {
-            e.preventDefault();
-
-            if (list.length) {
-                launch.index = launch.index < 0
-                    ? 0
-                    : row ? across(list, selected(), row) : Math.min(Math.max(selected() + step, 0), list.length - 1);
-
-                // Scrolling needs the element, which the rendered '--active' marks once the step has landed.
-                requestAnimationFrame(() => {
-                    cells?.querySelector('.toolbar-app.--active')?.scrollIntoView({ block: 'nearest' });
-                });
-            }
-        }
-        else if (e.key === 'Enter') {
-            e.preventDefault();
-
-            // Clicked rather than opened, so the consumer's own handlers on the button run as a click's would.
-            (cells?.querySelector('.toolbar-app.--active > .toolbar-button') ?? cells?.querySelector('.toolbar-app:not(.toolbar-app--hidden) > .toolbar-button'))
-                ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        }
     }
 
     // Pressing a button closes the drawer and any group's panel; in a dock, it also launches the app.
@@ -1184,12 +723,6 @@ const toolbar = ({
         `;
     }
 
-    // Where a heading, or a button under it, falls in an alphabetical drawer: each letter's heading, then its buttons
-    // in order. Laid out by CSS 'order', so the drawer's own order stays the consumer's.
-    function place(letter: number, rank = -1) {
-        return letter * ((stash?.$length ?? 0) + 1) + rank + 1;
-    }
-
     // Groups down to one member give way to it, in their place, and empty ones go, deepest first.
     function prune<T>(items: ReactiveArray<T>) {
         for (let i = items.length - 1; i >= 0; i--) {
@@ -1215,82 +748,6 @@ const toolbar = ({
                 sorted(only, 0, i, entry.items, items);
             }
         }
-    }
-
-    // The letters beside an alphabetical drawer. The pointer's letter is read from where it falls along the rail, which
-    // the letters share evenly, so a touch dragged along it scrubs as a mouse does, and their swell moves none of them.
-    // Hidden from assistive tech, which has the search to find a button by name.
-    function rail(letters: NonNullable<typeof filled>) {
-        let element: HTMLElement | undefined;
-
-        function leave() {
-            write(pointed, -1);
-        }
-
-        function point(e: PointerEvent) {
-            let first = element?.firstElementChild,
-                last = element?.lastElementChild;
-
-            if (!first || !last) {
-                return;
-            }
-
-            // From the first letter's top to the last's bottom, inside the rail's padding.
-            let top = first.getBoundingClientRect().top,
-                height = last.getBoundingClientRect().bottom - top,
-                letter = Math.max(0, Math.min(Math.floor((e.clientY - top) / height * LETTERS.length), LETTERS.length - 1));
-
-            if (letter === read(pointed)) {
-                return;
-            }
-
-            write(pointed, letter);
-            glide(letter, read(letters));
-        }
-
-        return html`
-            <div
-                aria-hidden='true'
-                class='toolbar-rail'
-                ${{
-                    onconnect: (connected: HTMLElement) => {
-                        element = connected;
-                    },
-                    onpointercancel: leave,
-                    onpointerdown: (e: PointerEvent) => {
-                        // Held by a touch, which would otherwise leave it at the first letter it crosses.
-                        if (e.pointerType !== 'mouse') {
-                            element?.setPointerCapture(e.pointerId);
-                        }
-
-                        point(e);
-                    },
-                    onpointerleave: leave,
-                    onpointermove: point,
-                    onpointerup: (e: PointerEvent) => {
-                        if (e.pointerType !== 'mouse') {
-                            leave();
-                        }
-                    }
-                }}
-            >
-                ${LETTERS.map((letter, index) => html`
-                    <span
-                        class='toolbar-rail-letter'
-                        ${{
-                            class: [
-                                () => !read(letters).has(index) && 'toolbar-rail-letter--empty',
-                                () => signal.selector(pointed, index) && '--active',
-                                beside(index, 1),
-                                beside(index, 2)
-                            ]
-                        }}
-                    >
-                        ${letter}
-                    </span>
-                `)}
-            </div>
-        `;
     }
 
     // A button's length along the bar: the shortest, so a page never holds more than fit. Dividers aren't buttons.
@@ -1331,7 +788,7 @@ const toolbar = ({
 
         if (keyed) {
             requestAnimationFrame(() => {
-                sheet?.querySelector<HTMLElement>('.toolbar-app > .toolbar-button')?.focus();
+                sheet?.querySelector<HTMLElement>('.launcher-app > .toolbar-button')?.focus();
             });
         }
     }
@@ -1355,35 +812,14 @@ const toolbar = ({
 
         for (let i = 0, n = children.length; i < n; i++) {
             let child = children[i],
+                // The drawer's button sits in its launcher, which has no box of its own.
                 control = child.classList.contains('toolbar-item')
-                    ? child.querySelector<HTMLElement>(':scope > .toolbar-button')
+                    ? child.querySelector<HTMLElement>(':scope > .toolbar-button, :scope > .launcher > .toolbar-button')
                     : child.classList.contains('toolbar-custom') ? child.querySelector<HTMLElement>(FOCUSABLE) : null;
 
             if (control && !control.closest('[hidden], .toolbar-custom--hidden, .toolbar-item--hidden') && !control.matches(':disabled')) {
                 list.push(control);
             }
-        }
-
-        return list;
-    }
-
-    function selected() {
-        return launch.index < 0 ? -1 : Math.min(launch.index, shown().length - 1);
-    }
-
-    function shown() {
-        if (!stash) {
-            return [];
-        }
-
-        stash.$length;
-
-        let list = stash.filter(matches);
-
-        if (alphabet) {
-            let places = read(alphabet);
-
-            list.sort((a, b) => places.get(a)!.rank - places.get(b)!.rank);
         }
 
         return list;
@@ -1404,8 +840,9 @@ const toolbar = ({
 
     // Dividers, custom items and the drawer's button sort with the rest, but only buttons and groups are dragged.
     function slot(entry: Entry, attributes: Attributes) {
+        // The marker only stays among the entries with a drawer to open.
         if (entry === TOOLBAR_DRAWER) {
-            return door();
+            return stash && door(stash);
         }
 
         if (DIVIDER in entry) {
@@ -1540,26 +977,6 @@ const toolbar = ({
         }
     }
 
-    // Opens the drawer out of the bar, as 'tooltip.onclick' opens expanding content: mounted first, so it is lifted,
-    // placed and given the bar's box to grow from before it opens.
-    function unfold() {
-        cancel?.();
-        mounted.preparing = true;
-        flush();
-        cover();
-
-        if (!panel || !shelf) {
-            mounted.preparing = false;
-            return;
-        }
-
-        cancel = morph(shelf, () => {
-            cancel = undefined;
-            state.active = true;
-            mounted.preparing = false;
-        }, panel, shelf);
-    }
-
     if (!stash && marker !== -1) {
         entries.splice(marker, 1);
     }
@@ -1586,34 +1003,16 @@ const toolbar = ({
         }),
         tip = tooltip.shared({ 'aria-hidden': 'true', axis: vertical ? 'x' : 'y', class: 'toolbar-label', delay: { open: delay }, swap: false });
 
-    // Every opening starts afresh, on all the buttons, with the keys going to the drawer. A microtask on, the popup has
-    // put focus back where it was; a frame after that, the drawer's search has connected.
+    // Opening the drawer closes any group's panel, and the button's label, shown or still waiting out its delay, which
+    // would otherwise take the first Escape.
     if (stash) {
-        onCleanup(() => {
-            cancel?.();
-            following?.();
-        });
-
         effect(() => state.active, (open) => {
-            cancelAnimationFrame(frame);
-
             if (!open) {
-                carrying.active = false;
-                write(pointed, -1);
                 return;
             }
 
-            launch.index = -1;
-            launch.query = '';
             shut();
-            // The button's label, shown or still waiting out its delay, would otherwise take the first Escape.
             tip.close();
-            queueMicrotask(() => {
-                frame = requestAnimationFrame(() => {
-                    align();
-                    (field ?? panel)?.focus({ preventScroll: true });
-                });
-            });
         });
     }
 
@@ -1628,15 +1027,13 @@ const toolbar = ({
 
     return html`
         <div
-            class='toolbar --surface toolbar--${direction} ${labels && 'toolbar--labels'} ${stash && 'tooltip'}'
+            class='toolbar --surface toolbar--${direction} ${labels && 'toolbar--labels'}'
             ${attributes}
             ${!labels && tip.delegate({ content: name, edge: true, selector: '.toolbar-item:not(.toolbar-item--quiet), .toolbar-custom--hinted' })}
-            ${popup}
             ${{
                 'aria-label': label,
                 'aria-orientation': vertical ? 'vertical' : 'horizontal',
                 class: [
-                    () => carrying.active && 'toolbar--carrying',
                     () => measuring.active && 'toolbar--measuring',
                     () => state.active && 'toolbar--open',
                     () => scroll.count > 0 && 'toolbar--overflowing'
@@ -1686,7 +1083,6 @@ const toolbar = ({
             </div>
             ${arrows && arrow(1)}
             ${tip.render()}
-            ${stash && (() => mounted.mounted && drawer(stash))}
             ${pane()}
         </div>
     `;
