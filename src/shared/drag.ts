@@ -26,6 +26,8 @@ type Drag = Velocity & {
     originX: number;
     originY: number;
     pointer: number;
+    // The press, checked once it turns into a drag for a claim by a gesture handled after this one's.
+    press: PointerEvent;
     // What was pressed, checked for a scrollbar under the press only once the press turns into a drag.
     target: Element | null;
     width: number;
@@ -94,6 +96,10 @@ const REST = 100;
 const SAMPLE = 16;
 
 const THRESHOLD = 4;
+
+
+// Presses another gesture has taken, such as a sortable item lifting, which no drag here follows.
+let claimed = new WeakSet<PointerEvent>();
 
 
 // Let go moving fast and mostly the way out, it was flicked. Let go far enough out, it was dragged away, unless it
@@ -228,6 +234,12 @@ const coast = (element: HTMLElement, release: Release): Fling | null => {
     return { duration, easing: FLING_EASING, x: (way?.ux ?? 0) * travel, y: (way?.uy ?? 0) * travel };
 };
 
+// Takes a press from every drag here, for a gesture of its own. Read only once a press turns into a drag, so a gesture
+// handled after a drag's own press handler, as a delegated one is after a direct one, still takes it in time.
+const claim = (e: PointerEvent) => {
+    claimed.add(e);
+};
+
 const drag = ({ begin, capture, measure, move, release }: Options) => {
     let current: Drag | null = null;
 
@@ -262,6 +274,7 @@ const drag = ({ begin, capture, measure, move, release }: Options) => {
                 originX: e.clientX,
                 originY: e.clientY,
                 pointer: e.pointerId,
+                press: e,
                 target: e.target as Element | null,
                 width: 0,
                 x: 0,
@@ -285,7 +298,7 @@ const drag = ({ begin, capture, measure, move, release }: Options) => {
                     return;
                 }
 
-                if (scrollbar(current)) {
+                if (claimed.has(current.press) || scrollbar(current)) {
                     current = null;
                     return;
                 }
@@ -409,5 +422,5 @@ const toward = ({ x, y }: Edge) => {
 const velocity = (now = performance.now()): Velocity => ({ sampleX: 0, sampleY: 0, time: now, vx: 0, vy: 0 });
 
 
-export { coast, drag, fling, INTERACTIVE, sample, toward, velocity };
+export { claim, coast, drag, fling, INTERACTIVE, sample, toward, velocity };
 export type { Direction, Drag, Fling, Release, Velocity };

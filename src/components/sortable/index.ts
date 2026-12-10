@@ -2,7 +2,7 @@ import { flush, reactive, read, signal, write, type ReactiveArray, type Signal }
 import { html, setProperties, type Attributes, type Renderable } from '@esportsplus/template';
 import { finished, measure, slides, timing } from '~/shared/animation';
 import { bound } from '~/shared/bound';
-import { coast, sample, velocity, type Direction, type Fling } from '~/shared/drag';
+import { claim, coast, sample, velocity, type Direction, type Fling } from '~/shared/drag';
 import press from '~/shared/press';
 import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
@@ -883,6 +883,8 @@ export default <T>(
                     return;
                 }
 
+                // Kept from any drag-to-dismiss around the list, such as a sidebar or overlay it sits in.
+                claim(e);
                 drag(list as List<unknown>, element, item, e, {
                     group,
                     onland: onland as Options<unknown>['onland'],
