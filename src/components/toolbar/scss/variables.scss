@@ -297,9 +297,10 @@
             --surface-step: 1;
         }
 
+        // Inset as the search drawer's field is, by its gap.
         &-search {
-            --margin-horizontal: var(--size-300);
-            --margin-vertical: var(--size-300);
+            --margin-horizontal: var(--size-100);
+            --margin-vertical: var(--size-100);
         }
 
         &-view {
