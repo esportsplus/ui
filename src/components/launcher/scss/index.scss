@@ -1,0 +1,244 @@
+@use 'css-utilities/text';
+@use 'variables';
+
+// Boxless, so the trigger sits in whatever holds it as it would alone; the panel is lifted into the top layer.
+.launcher {
+    display: contents;
+
+
+    // A tile carried out: the panel closes onto its anchor to show what's under it, letting the pointer through to drop
+    // the tile there, and grows back out once it has landed. Chained to outrank the open expanding content.
+    &#{&}--carrying > &-panel.tooltip-content--expand {
+        clip-path: inset(var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left) round var(--morph-radius));
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    // Under an item dragged in from another list of the group, which letting go puts back in the launcher.
+    & > button.--over {
+        --background: var(--background-active);
+        --color: var(--color-active);
+    }
+
+    // The panel's contents come in once its shape has opened enough to hold them.
+    &--open > &-panel > &-body,
+    &--open > &-panel > &-footer {
+        opacity: 1;
+        transition: opacity var(--enter-duration) var(--enter-timing-function) var(--enter-delay);
+    }
+
+
+    // Out of the search. Chained to outrank the tile's own display, whatever order the rules are sorted into.
+    &-app#{&}-app--hidden {
+        display: none;
+    }
+
+    &-app {
+        align-items: center;
+        background: var(--background);
+        border-radius: var(--border-radius);
+        color: var(--color);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-vertical) var(--gap-horizontal);
+        min-width: 0;
+        padding-block: var(--padding-vertical);
+        padding-inline: var(--padding-horizontal);
+
+
+        &-label {
+            @extend %text-truncate;
+            font-size: var(--font-size);
+            font-weight: var(--font-weight);
+            user-select: none;
+        }
+    }
+
+    // Columns of one width, so each tile is centred the same distance in from its column's edge: the grid starts that
+    // far short of the magnifier, putting the first column's tiles under it, and the headings take the same distance
+    // back.
+    &-panel--alphabetical &-apps {
+        grid-template-columns: repeat(auto-fill, var(--column-width));
+        padding-inline-start: max(0px, calc(var(--launcher-inset) - var(--tile-offset)));
+    }
+
+    &-panel--alphabetical &-heading {
+        padding-inline: var(--tile-offset) var(--padding-horizontal);
+    }
+
+    // Each heading, then its tiles in order, by the place 'launcher' writes; the consumer's own order is left alone. A
+    // tile dragged out, still showing there for a moment, has no place yet.
+    &-panel--alphabetical &-app,
+    &-panel--alphabetical &-heading {
+        order: var(--launcher-order, 0);
+    }
+
+    &-apps {
+        align-content: start;
+        display: grid;
+        gap: var(--gap-vertical) var(--gap-horizontal);
+        grid-template-columns: repeat(auto-fill, minmax(var(--column-width), 1fr));
+        // Stays a drop target while a search leaves it empty.
+        min-height: var(--column-width);
+        padding-block: var(--padding-vertical);
+        padding-inline: var(--padding-horizontal);
+
+
+        // A dragged copy is the box its tile takes; the control casts its own shadow, so the box casts none.
+        > .sortable-drag {
+            box-shadow: none;
+        }
+    }
+
+    // The search and the tiles sit in an inset card; the footer's legends rest on the frame around it. Both leave at
+    // once, ahead of the shape closing over them. Grows into any height the panel is held to beyond its contents, so the
+    // footer stays at the bottom.
+    &-body {
+        background: var(--background);
+        border-radius: var(--border-radius);
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        margin-block: var(--margin-vertical) 0;
+        margin-inline: var(--margin-horizontal);
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    &-body,
+    &-footer {
+        opacity: 0;
+        transition: opacity var(--fade-duration) var(--fade-timing-function);
+    }
+
+    // Over the emptied grid, which keeps its height as a drop target, so it passes the pointer through to it.
+    &-empty {
+        align-items: center;
+        color: var(--color);
+        display: flex;
+        font-weight: var(--font-weight);
+        inset: 0;
+        justify-content: center;
+        margin: 0;
+        pointer-events: none;
+        position: absolute;
+    }
+
+    // The row below the tiles.
+    &-footer {
+        align-items: center;
+        color: var(--color);
+        display: flex;
+        flex-shrink: 0;
+        font-size: var(--font-size);
+        gap: var(--gap-vertical) var(--gap-horizontal);
+        height: var(--height);
+        padding-inline: var(--padding-horizontal);
+        user-select: none;
+
+
+        &-hint {
+            align-items: center;
+            display: flex;
+            gap: var(--gap-vertical) var(--gap-horizontal);
+
+
+            // Close stays on the left; the rest pack to the end.
+            &:first-child {
+                margin-inline-end: auto;
+            }
+        }
+    }
+
+    // An alphabetical panel's letter, over its tiles across the grid.
+    &-heading {
+        color: var(--color);
+        font-size: var(--font-size);
+        font-weight: var(--font-weight);
+        grid-column: 1 / -1;
+        padding-block: var(--padding-vertical) 0;
+        padding-inline: var(--padding-horizontal);
+        user-select: none;
+
+
+        &--hidden {
+            display: none;
+        }
+    }
+
+    // Keycaps here are legends, not controls, so they take no hover or press.
+    &-keys {
+        display: flex;
+        gap: var(--gap-vertical) var(--gap-horizontal);
+        pointer-events: none;
+    }
+
+    // The tiles, and an alphabetical panel's rail beside them, as tall as each other.
+    &-main {
+        display: flex;
+        min-height: 0;
+    }
+
+    // Expanding tooltip content: it covers the anchor and grows out of it. Without a search, it takes focus itself for
+    // the keys; the highlighted tile shows where they are. The host's pointer cursor stops here.
+    &-panel {
+        color: var(--color);
+        cursor: auto;
+        display: flex;
+        flex-direction: column;
+        font-size: var(--font-size);
+        min-height: var(--min-height);
+        outline: none;
+    }
+
+    // The letters share the rail evenly, which is how the pointer's letter is found. Each swells in place; '--scale'
+    // leaves the layout alone.
+    &-rail {
+        cursor: default;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        max-height: var(--max-height);
+        padding-block: var(--padding-vertical);
+        padding-inline: var(--padding-horizontal);
+        touch-action: none;
+        user-select: none;
+
+
+        &-letter {
+            align-items: center;
+            color: var(--color);
+            display: flex;
+            flex: 1 1 var(--height);
+            font-size: var(--font-size);
+            font-weight: var(--font-weight);
+            justify-content: center;
+            line-height: 1;
+            min-height: 0;
+            opacity: var(--opacity);
+            pointer-events: none;
+            scale: var(--scale);
+            transition-duration: var(--transition-duration);
+            transition-property: color, opacity, scale;
+            transition-timing-function: var(--transition-timing-function);
+            width: var(--width);
+        }
+    }
+
+    // Insets the search in the card above the tiles.
+    &-search {
+        flex-shrink: 0;
+        margin-block: var(--margin-vertical) 0;
+        margin-inline: var(--margin-horizontal);
+    }
+
+    &-view {
+        flex: 1 1 auto;
+        max-height: var(--max-height);
+        min-width: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        position: relative;
+    }
+}
