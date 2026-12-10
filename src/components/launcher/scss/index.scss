@@ -14,6 +14,33 @@
         pointer-events: none;
     }
 
+    // Inline, the panel folds open in the page's flow, from no height to its own, rather than growing over the page.
+    // Chained to outrank the boxless launcher.
+    &#{&}--inline {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows var(--fold-duration) var(--fold-timing-function);
+    }
+
+    &#{&}--inline#{&}--open {
+        grid-template-rows: 1fr;
+    }
+
+    // Measured for the footer, which drops its navigation legend when the page holds the panel narrower than all three.
+    &--inline > &-panel {
+        background: var(--background);
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        container-type: inline-size;
+        overflow: hidden;
+    }
+
+    @container (width < 440px) {
+        &--inline &-footer-hint:nth-child(2) {
+            display: none;
+        }
+    }
+
     // Under an item dragged in from another list of the group, which letting go puts back in the launcher.
     & > button.--over {
         --background: var(--background-active);

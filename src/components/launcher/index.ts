@@ -45,13 +45,19 @@ type A<T extends Item> = Attributes & {
 
 type Item = { label?: Label };
 
+// Placed by the page, so with nothing to grow out of.
+type Inline<T extends Item> = A<T> & { anchor?: never; axis?: never };
+
 type Label = string | (() => string);
 
 type Launcher = {
     <T extends Item>(attributes: A<T>, trigger: Renderable<unknown>): Renderable<unknown>;
+    inline: <T extends Item>(attributes: Inline<T>, trigger: Renderable<unknown>) => Parts;
     returns: typeof returns;
     trigger: typeof LAUNCHER_TRIGGER;
 };
+
+type Parts = { panel: Renderable<unknown>; trigger: Renderable<unknown> };
 
 // A launcher sharing a sortable group, for the group's other lists to give items back to.
 type Home = {
@@ -150,8 +156,10 @@ function text(label: Label | undefined) {
 
 
 // A trigger opening a panel of tiles, laid out as the command palette is: the search and the tiles in an inset card,
-// and the keys that drive them on the frame around it. The panel covers its anchor and grows out of it.
-const launcher = ({
+// and the keys that drive them on the frame around it. Lifted, the panel covers its anchor and grows out of it, and
+// the trigger holds it. Inline, the panel unfolds in the page wherever it is placed, apart from the trigger, and the
+// page scrolls it.
+function build({
     [LAUNCHER_TRIGGER]: triggered,
     alphabetical = false,
     anchor,
@@ -168,7 +176,7 @@ const launcher = ({
     sortable: sorting = true,
     state = reactive({ active: false }),
     ...attributes
-}: A<Item>, content: Renderable<unknown>) => {
+}: A<Item>, content: Renderable<unknown>, inline: boolean): Parts {
     // 'cancel' stops an open still seeding the panel's shape from the anchor's box. 'carrying' closes the panel onto its
     // anchor while a tile dragged out of it is carried, so whatever is under it can take the tile. 'extent' is the
     // anchor's size, which the panel is never smaller than across it.
@@ -191,7 +199,7 @@ const launcher = ({
         panel: HTMLElement | undefined,
         // The rail's letter under the pointer, none (-1) once it leaves.
         pointed = signal(-1),
-        popup = overlay.popup({
+        popup = !inline && overlay.popup({
             contains: (root, node) => !!node && (root.contains(node) || (!!group && within(group, node))),
             ondismiss: () => {
                 cancel?.();
@@ -349,6 +357,17 @@ const launcher = ({
         tick(start);
     }
 
+    // Inline, nothing outside the panel closes it, so Escape does, handing the keys back to the trigger.
+    function escape(e: KeyboardEvent) {
+        if (e.key !== 'Escape' || e.defaultPrevented) {
+            return;
+        }
+
+        e.preventDefault();
+        state.active = false;
+        trigger?.focus({ preventScroll: true });
+    }
+
     function matches(item: Item) {
         let query = launch.query.trim().toLowerCase();
 
@@ -392,6 +411,11 @@ const launcher = ({
     // Opens the panel out of its anchor, as 'tooltip.onclick' opens expanding content: mounted first, so it is lifted,
     // placed and given the anchor's box to grow from before it opens.
     function open() {
+        if (inline) {
+            state.active = true;
+            return;
+        }
+
         cancel?.();
         mounted.preparing = true;
         flush();
@@ -438,7 +462,19 @@ const launcher = ({
         let current = signal<Item | undefined>(undefined),
             // Without a search, the panel itself takes focus and the keys. Kept out of the literal below, which
             // compiles each handler to a listener even when unset.
-            keys: Attributes = search ? {} : { onkeydown: navigate, tabindex: '-1' },
+            keys: Attributes = inline
+                ? {
+                    inert: () => !state.active,
+                    onkeydown: (e: KeyboardEvent) => {
+                        escape(e);
+
+                        if (!search) {
+                            navigate(e);
+                        }
+                    },
+                    ...(search ? {} : { tabindex: '-1' })
+                }
+                : search ? {} : { onkeydown: navigate, tabindex: '-1' },
             library = sortable(entries, (item, attributes) => html`
                 <div
                     class='launcher-app --surface'
@@ -485,9 +521,9 @@ const launcher = ({
         return html`
             <div
                 aria-label='${label}'
-                class='tooltip-content tooltip-content--expand launcher-panel --surface ${alphabet && 'launcher-panel--alphabetical'}'
+                class='${!inline && 'tooltip-content tooltip-content--expand'} launcher-panel --surface ${alphabet && 'launcher-panel--alphabetical'}'
                 id='${id}-panel'
-                role='dialog'
+                role='${inline ? 'region' : 'dialog'}'
                 ${keys}
                 ${{
                     // Taken as it binds, so the open measures the panel it has just mounted.
@@ -506,6 +542,15 @@ const launcher = ({
 
                                 align();
                                 size = measured;
+
+                                // Inline, it is reported each frame it unfolds; the page scrolls along to keep it in view.
+                                if (inline) {
+                                    if (state.active) {
+                                        element.scrollIntoView({ block: 'nearest' });
+                                    }
+
+                                    return;
+                                }
 
                                 if (moved && state.active && from) {
                                     position(from, axis, element);
@@ -728,6 +773,12 @@ const launcher = ({
         if (!active) {
             carrying.active = false;
             write(pointed, -1);
+
+            // Inline, the closed panel goes inert, which would drop the focus inside it on the page.
+            if (inline && panel?.contains(document.activeElement)) {
+                trigger?.focus({ preventScroll: true });
+            }
+
             return;
         }
 
@@ -741,20 +792,14 @@ const launcher = ({
         });
     });
 
-    return html`
-        <div
-            class='launcher tooltip'
-            ${attributes}
-            ${popup}
-            ${{ class: [() => carrying.active && 'launcher--carrying', () => state.active && 'launcher--open'] }}
-        >
+    let button = html`
             <button
-                aria-haspopup='dialog'
                 type='button'
                 ${triggered}
                 ${{
-                    'aria-controls': () => mounted.mounted && `${id}-panel`,
+                    'aria-controls': () => (inline || mounted.mounted) && `${id}-panel`,
                     'aria-expanded': () => state.active ? 'true' : 'false',
+                    'aria-haspopup': inline ? undefined : 'dialog',
                     'aria-label': label,
                     onclick: () => {
                         if (state.active) {
@@ -771,11 +816,34 @@ const launcher = ({
             >
                 ${content}
             </button>
-            ${() => mounted.mounted && render()}
-        </div>
-    `;
-};
+        `,
+        classes = { class: [() => carrying.active && 'launcher--carrying', () => state.active && 'launcher--open'] };
 
+    // Inline, the panel stays rendered while folded away, so the group's other lists can always find its tiles.
+    if (inline) {
+        return {
+            panel: html`<div class='launcher launcher--inline' ${attributes} ${classes}>${render()}</div>`,
+            trigger: html`<div class='launcher'>${button}</div>`
+        };
+    }
+
+    return {
+        panel: undefined,
+        trigger: html`
+            <div class='launcher tooltip' ${attributes} ${popup} ${classes}>
+                ${button}
+                ${() => mounted.mounted && render()}
+            </div>
+        `
+    };
+}
+
+
+// The trigger and the panel apart, each rendered where the page wants it: the panel unfolds in the page's flow rather
+// than over it, so the page scrolls it, and no press outside closes it.
+const inline = (attributes: Inline<Item>, content: Renderable<unknown>) => build(attributes, content, true);
+
+const launcher = (attributes: A<Item>, content: Renderable<unknown>) => build(attributes, content, false).trigger;
 
 // Options for another list of a launcher's sortable group: an item let go over the launcher's trigger, or thrown off
 // the list, goes back to the launcher, at the end of its items. Spread into the list's sortable options.
@@ -822,5 +890,5 @@ const returns = <T extends Item>(group: string): Pick<SortableOptions<T>, 'onthr
 };
 
 
-export default component(launcher, { returns, trigger: LAUNCHER_TRIGGER }) as unknown as Launcher;
-export type { A, Item, Label };
+export default component(launcher, { inline, returns, trigger: LAUNCHER_TRIGGER }) as unknown as Launcher;
+export type { A, Inline, Item, Label, Parts };

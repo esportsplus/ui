@@ -6,6 +6,20 @@
 .launcher {
     --fade-duration: 0.08s;
     --fade-timing-function: linear;
+    // An inline panel unfolds as long, and on the same curve, as a lifted one grows out of its anchor.
+    --fold-duration: 0.4s;
+    --fold-timing-function: linear(0, 0.072, 0.22, 0.382, 0.529, 0.651, 0.747, 0.82, 0.874, 0.913, 0.94, 0.96, 0.973, 0.982, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+        --fold-duration: 0s;
+    }
+
+
+    // The page scrolls an inline panel, so its tiles take what height they need. An alphabetical one keeps its own
+    // scroll, which the rail glides.
+    &--inline > &-panel:not(&-panel--alphabetical) &-view {
+        --max-height: none;
+    }
 
 
     // Each tile a cell of the panel's surface. The primary fill's own active and hover steps lighten it, which in light
@@ -128,7 +142,9 @@
 
     // Chained through '.tooltip-content' so it wins over the tooltip's own surface regardless of stylesheet order. A
     // level below what it opens from, on its frame colour. It is never narrower than its anchor, measured as it opens.
-    &-panel.tooltip-content {
+    // An inline panel takes the same frame in the page.
+    &-panel.tooltip-content,
+    &--inline > &-panel {
         --background-default: var(--surface-background-default);
         --border-radius: var(--border-radius-600);
         --color: var(--color-text-500);
@@ -138,6 +154,15 @@
         --scale: 1;
         --surface-step: -1;
         --width: 480px;
+    }
+
+    // The tooltip's surface and shadow, which a lifted panel takes from '.tooltip-content'. Folded to nothing, so its
+    // minimum height is none.
+    &--inline > &-panel {
+        @extend %background-state, %box-shadow-state;
+
+        --box-shadow-default: var(--surface-shadow-default);
+        --min-height: 0;
     }
 
     &-rail {
