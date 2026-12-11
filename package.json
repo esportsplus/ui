@@ -69,5 +69,5 @@
         "**/*.scss"
     ],
     "type": "module",
-    "version": "0.109.3"
+    "version": "0.110.0"
 }
