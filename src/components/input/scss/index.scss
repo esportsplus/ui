@@ -114,8 +114,10 @@
     // Sinks 1px while pressed, as 'button--tactile' does. Held by ':active' rather than the pressed state, since the
     // press focuses the field and focus is its active state. Inside a group with overlay items the group sinks
     // instead, so the items floating over the field go with it; they center by 'translate', which the field's own
-    // would fight. A press on a field already focused ('--focused') holds it still.
-    &--tactile:active:not(.--focused, .group:has(> .group-item--overlay) > *) {
+    // would fight. A press on a field already focused ('--focused') holds it still. The group's ':has()' sits in
+    // ':where()' so ending in the field's own class keeps the specificity '*' gave. Ending in '*', beside any
+    // ':root:has()' rule (a consumer's included), it would restyle the whole page on every DOM change in Chrome.
+    &--tactile:active:not(.--focused, .group:where(:has(> .group-item--overlay)) > #{&}--tactile) {
         translate: var(--translate-pressed);
     }
 

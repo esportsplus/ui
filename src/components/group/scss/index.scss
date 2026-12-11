@@ -48,7 +48,11 @@
         grid-row: 2;
     }
 
-    &--grid:has(> #{&}-description) > :not(#{&}-description, #{&}-label) {
+    // Read off a sibling description rather than the grid's ':has()'. A non-subject ':has()' whose subject has no
+    // class or attribute, beside any ':root:has()' rule (a consumer's included), restyles the whole page on every DOM
+    // change in Chrome.
+    &--grid > #{&}-description ~ :not(#{&}-description, #{&}-label),
+    &--grid > :not(#{&}-description, #{&}-label):has(~ #{&}-description) {
         grid-column: 2;
         grid-row: 1 / span 2;
     }
@@ -133,15 +137,20 @@
     // after it the end, inset by the gap above and below it. The control's padding makes room on each side an item
     // takes: its own padding, the inset and the item, less its border, which its own padding already insets by.
     // Resolved on the control, since the padding is its own. Qualified by the group so the item's position wins over
-    // its own regardless of stylesheet order.
+    // its own regardless of stylesheet order. The control's rules double the class rather than repeat the group's
+    // ':has()', which an item sibling already implies; see the '--grid' control for why.
+    &#{&} > #{&}-item--overlay ~ :not(#{&}-item--overlay) {
+        padding-inline-start: calc(var(--padding-vertical, 0px) + var(--start-inset) + var(--start-width) - var(--border-width, 0px));
+    }
+
+    &#{&} > :not(#{&}-item--overlay):has(~ #{&}-item--overlay) {
+        padding-inline-end: calc(var(--padding-vertical, 0px) + var(--end-inset) + var(--end-width) - var(--border-width, 0px));
+    }
+
     &:has(> #{&}-item--overlay) {
         & > .group-item--overlay {
             @extend %absolute-vertical;
             z-index: 1;
-        }
-
-        & > .group-item--overlay ~ :not(.group-item--overlay) {
-            padding-inline-start: calc(var(--padding-vertical, 0px) + var(--start-inset) + var(--start-width) - var(--border-width, 0px));
         }
 
         // An icon is decoration, so a press on it lands on the control under it; other items keep their own.
@@ -155,10 +164,6 @@
 
         & > :not(.group-item--overlay) ~ .group-item--overlay {
             inset-inline-end: var(--end-inset);
-        }
-
-        & > :not(.group-item--overlay):has(~ .group-item--overlay) {
-            padding-inline-end: calc(var(--padding-vertical, 0px) + var(--end-inset) + var(--end-width) - var(--border-width, 0px));
         }
     }
 
