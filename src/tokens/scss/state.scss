@@ -4,15 +4,16 @@
 @use '../../shared/scss/string';
 
 // The selector each state matches. Hover and pressed brighten and darken the default without moving the element, and
-// '--hover' / '--pressed' let a script mark what the pointer would, such as a key held on the keyboard.
+// '--hover' / '--pressed' let a script mark what the pointer would, such as a key held on the keyboard. A disabled
+// element never takes either, so it stays at its default under the pointer.
 $state: (
     active: '&.--active',
-    default: '&:not(.--active):not(:hover, .--hover)',
+    default: '&:not(.--active):is(.--disabled, :disabled, :not(:hover, .--hover))',
     disabled: '&.--disabled',
     enabled: '&:not(.--disabled)',
-    hover: '&:not(.--active):is(:hover, .--hover)',
+    hover: '&:not(.--active, .--disabled, :disabled):is(:hover, .--hover)',
     inactive: '&:not(.--active)',
-    pressed: '&:not(.--active):is(:active, .--pressed)'
+    pressed: '&:not(.--active, .--disabled, :disabled):is(:active, .--pressed)'
 );
 
 
