@@ -3,12 +3,11 @@
 
 .kv {
     --font-size: var(--font-size-400);
-    --gap-vertical: var(--size-200);
+    --gap-vertical: 10px;
 
 
     &--row {
         --font-size: var(--font-size-300);
-        --gap-vertical: var(--size-200);
     }
 
 
