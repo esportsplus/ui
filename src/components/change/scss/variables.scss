@@ -2,7 +2,7 @@
 
 .change {
     --color: currentColor;
-    --font-family: inherit;
+    --font-family: var(--font-family--number);
     --font-size: inherit;
     --font-weight: var(--font-weight-500);
     --gap: 3px;

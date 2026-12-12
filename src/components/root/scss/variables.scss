@@ -33,6 +33,8 @@
         );
     }
 
+    // The face figures are set in. Unset until an app names one, so they keep the text's own face.
+    --font-family--number: initial;
     --font-size: var(--font-size-400);
     --font-weight: var(--font-weight-400);
     --min-width: 320px;
