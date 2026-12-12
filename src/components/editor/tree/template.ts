@@ -1254,7 +1254,7 @@ export default ({
 
         return html`
             <span aria-hidden='true' class='file-tree-twistie'>
-                ${open && icon({ class: 'file-tree-chevron' }, remap.chevron ?? chevron)}
+                ${open && icon({ class: ['file-tree-chevron', pinned ? '--active' : () => read(open) && '--active'] }, remap.chevron ?? chevron)}
             </span>
             ${() => !header(row) && render(element, open !== null && read(open))}
             ${() => {

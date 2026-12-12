@@ -1,3 +1,4 @@
+@use '/tokens';
 @use 'css-utilities/background';
 @use 'css-utilities/border';
 @use 'css-utilities/color';
@@ -64,8 +65,11 @@
         --color-hover: var(--hover-color);
         --color-pressed: var(--color-hover);
 
-        &[aria-expanded='false'] #{&}-icon.icon {
-            --rotate: 0deg;
+        // The icon carries '--active' while its block is open, rather than the button, so the button keeps its hover.
+        #{&}-icon.icon {
+            @include tokens.state(inactive) {
+                --rotate: 0deg;
+            }
         }
     }
 

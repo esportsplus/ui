@@ -77,12 +77,12 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
             scale: -1 1;
 
 
-            [aria-expanded='true'] > * > & {
+            @include tokens.state(active) {
                 rotate: -90deg;
             }
         }
 
-        [aria-expanded='true'] > * > & {
+        @include tokens.state(active) {
             rotate: 90deg;
         }
     }

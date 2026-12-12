@@ -190,7 +190,7 @@ export default component(
                                                     onclick: () => toggle(index)
                                                 }}
                                             >
-                                                ${icon({ 'aria-hidden': 'true', class: 'code-viewer-fold-icon' }, chevron)}
+                                                ${icon({ 'aria-hidden': 'true', class: ['code-viewer-fold-icon', () => !rows[index].folded && '--active'] }, chevron)}
                                             </button>
                                         `
                                         : html`<span class='code-viewer-fold'></span>`}

@@ -116,35 +116,42 @@
         --gap-horizontal: 0px;
     }
 
-    // 1 while the panel shows, 0 while hidden; the pill's width and offset both derive from it.
+    // 1 while the panel shows, 0 while hidden; the pill's width and offset both derive from it. Its glyph carries
+    // '--active' while the panel shows, rather than the button, so the button keeps its hover and pressed states.
     &--sidebar {
         --open: 1;
 
 
-        // Hidden panels thin the pill to a line; hover and focus preview the opposite state unless a toggle just
-        // happened under them.
-        &:not(&-held) {
-            &[aria-expanded='false']:focus-visible {
-                --open: 1;
-            }
-
-            &[aria-expanded='true']:focus-visible {
+        > .icon {
+            @include tokens.state(inactive) {
                 --open: 0;
-            }
-
-            @media (hover: hover) {
-                &[aria-expanded='false']:hover {
-                    --open: 1;
-                }
-
-                &[aria-expanded='true']:hover {
-                    --open: 0;
-                }
             }
         }
 
-        &[aria-expanded='false'] {
-            --open: 0;
+        // Hidden panels thin the pill to a line; hover and focus preview the opposite state unless a toggle just
+        // happened under them.
+        &:not(&-held) {
+            &:focus-visible > .icon {
+                @include tokens.state(active) {
+                    --open: 0;
+                }
+
+                @include tokens.state(inactive) {
+                    --open: 1;
+                }
+            }
+
+            @media (hover: hover) {
+                &:hover > .icon {
+                    @include tokens.state(active) {
+                        --open: 0;
+                    }
+
+                    @include tokens.state(inactive) {
+                        --open: 1;
+                    }
+                }
+            }
         }
 
         path {
@@ -255,8 +262,11 @@
     &#{&}--trigger {
         --padding-horizontal: var(--size-300);
 
-        &[aria-expanded='true'] .icon--rotate {
-            --rotate: 270deg;
+        // The menu marks its trigger '--active' while open.
+        @include tokens.state(active) {
+            .icon--rotate {
+                --rotate: 270deg;
+            }
         }
     }
 }
