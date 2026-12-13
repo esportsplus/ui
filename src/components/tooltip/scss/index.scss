@@ -738,6 +738,34 @@
         display: block;
         z-index: -1;
     }
+
+    // Holds its trigger's room while that's raised over the backdrop.
+    &:has(> [data-tooltip-raised]) {
+        height: var(--tooltip-trigger-height);
+        width: var(--tooltip-trigger-width);
+    }
+
+    // The box the browser gives a popover, undone at no specificity, so the trigger's own background, border, colour,
+    // padding and size still win.
+    :where(& > [data-tooltip-raised]) {
+        background-color: transparent;
+        border: 0;
+        color: inherit;
+        height: var(--tooltip-trigger-height);
+        overflow: visible;
+        padding: 0;
+        width: var(--tooltip-trigger-width);
+    }
+
+    // Raised over the backdrop into the top layer, fixed where it sat. Qualified through the host so its place outranks
+    // the trigger's own.
+    > [data-tooltip-raised] {
+        inset: auto;
+        left: var(--tooltip-trigger-x);
+        margin: 0;
+        position: fixed;
+        top: var(--tooltip-trigger-y);
+    }
 }
 
 

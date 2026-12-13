@@ -2,10 +2,13 @@ import { component, html, type Attributes, type Renderable } from '@esportsplus/
 import { flush, onCleanup, reactive } from '@esportsplus/reactivity';
 import overlay from '~/components/overlay';
 import { presence } from '~/components/overlay/popup';
+import { follow } from '~/shared/follow';
 import { content as surface, lift, morph, morphs, position, type Axis } from './utilities';
 
 
-type A = Attributes & {
+type A = Attributes & Options;
+
+type Options = {
     [TOOLTIP_BACKDROP]?: Attributes,
     // Keeps the content beside the trigger ('x'), above and below it ('y'), or centered over it ('c'); left out, beside
     // or above and below.
@@ -34,12 +37,85 @@ type A = Attributes & {
 const TOOLTIP_BACKDROP = Symbol.for('@esportsplus/ui/tooltip.backdrop');
 
 
-// Into the top layer just ahead of the content 'lift()' raises, so it lies under it.
+// Raises the trigger, the host's first element, into the top layer over the backdrop, so the whole of it shows and
+// takes its own clicks, a toggle's included: fixed where it sat, with the host holding its room. The content 'lift()'
+// raises after it lies over it. Kept on the host while it's open; returns the stop, which sets it back. Raw DOM, as the
+// trigger is the consumer's markup and its place is measured.
+function hoist(host: HTMLElement, trigger: HTMLElement) {
+    let box = host.getBoundingClientRect(),
+        rect = trigger.getBoundingClientRect(),
+        x = rect.left - box.left,
+        y = rect.top - box.top,
+        update = () => {
+            let { left, top } = host.getBoundingClientRect();
+
+            trigger.style.setProperty('--tooltip-trigger-x', `${left + x}px`);
+            trigger.style.setProperty('--tooltip-trigger-y', `${top + y}px`);
+        };
+
+    host.style.setProperty('--tooltip-trigger-height', `${box.height}px`);
+    host.style.setProperty('--tooltip-trigger-width', `${box.width}px`);
+    trigger.style.setProperty('--tooltip-trigger-height', `${trigger.offsetHeight}px`);
+    trigger.style.setProperty('--tooltip-trigger-width', `${trigger.offsetWidth}px`);
+    update();
+    // Marked by attribute: the host's and the trigger's classes are bound, and a binding rewrites the whole list.
+    trigger.setAttribute('data-tooltip-raised', '');
+    trigger.setAttribute('popover', 'manual');
+    trigger.showPopover();
+
+    let stop = follow(host, update);
+
+    return () => {
+        stop();
+
+        if (trigger.matches(':popover-open')) {
+            trigger.hidePopover();
+        }
+
+        trigger.removeAttribute('data-tooltip-raised');
+        trigger.removeAttribute('popover');
+
+        for (let name of ['--tooltip-trigger-height', '--tooltip-trigger-width', '--tooltip-trigger-x', '--tooltip-trigger-y']) {
+            host.style.removeProperty(name);
+            trigger.style.removeProperty(name);
+        }
+    };
+}
+
+// Into the top layer just ahead of the content 'lift()' raises, so it lies under it, with the trigger raised over it.
+// Only a trigger that is one element can be raised; text beside it would stay behind, dimmed. Returns the stop for the
+// trigger.
 function raise(host: HTMLElement) {
     let backdrop = host.querySelector<HTMLElement>(':scope > .overlay-backdrop');
 
-    if (backdrop && !backdrop.matches(':popover-open')) {
+    if (!backdrop) {
+        return;
+    }
+
+    if (!backdrop.matches(':popover-open')) {
         backdrop.showPopover();
+    }
+
+    let content = surface(host),
+        nodes = host.childNodes,
+        parts = 0,
+        trigger: Node | undefined;
+
+    for (let i = 0, n = nodes.length; i < n; i++) {
+        let node = nodes[i];
+
+        if (node === backdrop || node === content) {
+            continue;
+        }
+
+        if (node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent?.trim())) {
+            parts++;
+            trigger = node;
+        }
+    }
+
+    if (parts === 1 && trigger instanceof HTMLElement && !trigger.matches(':popover-open')) {
+        return hoist(host, trigger);
     }
 }
 
@@ -49,12 +125,14 @@ export default component(
         let cancel: VoidFunction | undefined,
             following: VoidFunction | undefined,
             host: HTMLElement | undefined,
+            lit: VoidFunction | undefined,
             local = reactive({ morphing: false }),
             mounted = presence();
 
         onCleanup(() => {
             cancel?.();
             following?.();
+            lit?.();
         });
 
         let popup = overlay.popup({
@@ -68,6 +146,8 @@ export default component(
             onclosed: () => {
                 following?.();
                 following = undefined;
+                lit?.();
+                lit = undefined;
 
                 let backdrop = host?.querySelector<HTMLElement>(':scope > .overlay-backdrop');
 
@@ -79,7 +159,8 @@ export default component(
             onopen: () => {
                 if (manual && host) {
                     following?.();
-                    raise(host);
+                    lit?.();
+                    lit = raise(host);
                     following = lift(host);
                     position(host, axis);
                 }
@@ -114,7 +195,8 @@ export default component(
                         mounted.preparing = true;
                         flush();
                         following?.();
-                        raise(this);
+                        lit?.();
+                        lit = raise(this);
                         following = lift(this);
                         position(this, axis);
                         cancel = morph(this, () => {
@@ -145,3 +227,5 @@ export default component(
     },
     { backdrop: TOOLTIP_BACKDROP }
 );
+
+export type { Options };
