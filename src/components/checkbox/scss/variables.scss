@@ -162,7 +162,7 @@
     :where([data-theme='dark']) &,
     :where([data-theme='light']) & {
         --background: var(--background-default);
-        --background-active: var(--color-primary-500);
+        --background-active: var(--surface-primary-default);
         --background-default: transparent;
         --indicator-color-default: var(--color-surface);
     }

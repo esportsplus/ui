@@ -22,7 +22,7 @@
         @extend %color-state;
         --color-default: var(--color-text-300);
         --color-hover: var(--color-text-500);
-        --focus-color: var(--color-primary-400);
+        --focus-color: var(--surface-border-active);
         --focus-width: var(--border-width-500);
     }
 

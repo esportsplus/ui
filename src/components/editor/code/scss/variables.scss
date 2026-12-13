@@ -20,9 +20,9 @@
     --caret-width: var(--border-width-500);
     --color: var(--color-text-500);
     --comment-color: var(--color-text-300);
-    --conflict-base-background: oklch(from var(--color-primary-300) l c h / 0.12);
+    --conflict-base-background: var(--surface-background-active);
     --conflict-current-background: oklch(from var(--color-green-400) l c h / 0.16);
-    --conflict-divider-background: oklch(from var(--color-primary-300) l c h / 0.2);
+    --conflict-divider-background: var(--surface-background-pressed);
     --conflict-incoming-background: oklch(from var(--color-blue-400) l c h / 0.16);
     --diagnostic-error-color: var(--invalid-color);
     --diagnostic-hint-color: var(--muted-color);
@@ -54,7 +54,7 @@
     --minimap-display: none;
     --minimap-offset: 0px;
     --minimap-opacity: 0.7;
-    --minimap-slider-background: oklch(from var(--color-primary-500) l c h / 0.1);
+    --minimap-slider-background: oklch(from var(--color-text-500) l c h / 0.1);
     --minimap-width: 80px;
     --muted-color: var(--color-text-300);
     --number-color: light-dark(var(--color-blue-400), oklch(from var(--color-blue-400) 0.78 0.12 h));
@@ -65,7 +65,7 @@
     --operator-color: var(--color-text-400);
     --overflow-wrap: normal;
     --overlay-visibility: visible;
-    --placeholder-background: oklch(from var(--color-primary-300) l c h / 0.15);
+    --placeholder-background: var(--surface-background-active);
     --placeholder-color: var(--color-text-300);
     --property-color: light-dark(var(--color-blue-500), oklch(from var(--color-blue-500) 0.8 0.1 h));
     --regexp-color: light-dark(var(--color-red-500), oklch(from var(--color-red-500) 0.75 0.14 h));
@@ -79,7 +79,7 @@
     --type-color: light-dark(var(--color-blue-300), oklch(from var(--color-blue-300) 0.76 0.13 h));
     --variable-color: var(--color);
     --white-space: pre;
-    --whitespace-color: oklch(from var(--color-primary-300) l c h / 0.6);
+    --whitespace-color: oklch(from var(--color-text-300) l c h / 0.6);
 
 
     @media (forced-colors: active) {

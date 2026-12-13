@@ -93,7 +93,7 @@
         --background-default: oklch(from var(--color-blue-400) l c h / 0.06);
         --background-hover: oklch(from var(--color-blue-400) l c h / 0.12);
         --background-pressed: var(--background-hover);
-        --color-default: var(--color-primary-300);
+        --color-default: var(--color-text-400);
         --color-hover: var(--hover-color);
         --color-pressed: var(--color-hover);
         --gap-horizontal: var(--size-200);
@@ -157,7 +157,7 @@
     --disabled-opacity: 0.45;
     // One tile holds two whole stripes, so tiles meet seamlessly.
     --empty-background: linear-gradient(-45deg, var(--empty-color) 0 25%, transparent 25% 50%, var(--empty-color) 50% 75%, transparent 75%);
-    --empty-color: oklch(from var(--color-primary-500) l c h / 0.05);
+    --empty-color: oklch(from var(--color-text-500) l c h / 0.05);
     --font-size: var(--font-size-400);
     --function-color: light-dark(var(--color-purple-300), oklch(from var(--color-purple-300) 0.8 0.13 h));
     --height: 420px;

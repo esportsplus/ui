@@ -10,7 +10,7 @@
     &--hint {
         --color-default: inherit;
         --color-hover: var(--color-text-500);
-        --focus-color: var(--color-primary-400);
+        --focus-color: var(--surface-border-active);
         --focus-radius: var(--border-radius-200);
         --focus-width: var(--border-width-500);
         --transition-duration: 0.15s;

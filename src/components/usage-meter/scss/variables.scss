@@ -57,7 +57,7 @@
     }
 
     &-fill {
-        --background: var(--color-primary-500);
+        --background: var(--surface-primary-default);
         --transition-duration: 500ms;
         --transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -67,7 +67,7 @@
     }
 
     &-footer {
-        --color: color-mix(in oklch, var(--color-primary-300) 70%, transparent);
+        --color: var(--color-text-300);
         --display: flex;
         --font-size: var(--font-size-300);
     }

@@ -88,10 +88,10 @@
         --size: 45%;
     }
 
-    // Held over, ringed in the primary colour as it swells.
+    // Held over, ringed in the active border as it swells.
     .launcher-app.sortable-item--target > &-button,
     &-item.sortable-item--target > &-button {
-        --outline-color: var(--color-primary-400);
+        --outline-color: var(--surface-border-active);
         --outline-offset: 2px;
         --outline-width: var(--border-width-500);
         --target-scale: 1.12;
@@ -310,7 +310,7 @@
     // A dock's running light, inside the button between its glyph and its screen-edge side, lit as the icon first
     // lands: 55% into the hop, not on click. '--offset' is from the button's screen-edge side.
     &-light {
-        --background: var(--color-primary-500);
+        --background: var(--surface-primary-default);
         --border-radius: 50%;
         --delay: calc(var(--hop-duration) * 0.55);
         --offset: 3px;

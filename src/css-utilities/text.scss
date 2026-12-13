@@ -96,7 +96,7 @@
         --duration: 15s;
         --line-size: 0.06em;
         --offset: 0.04em;
-        --shadow-color: var(--color-primary-500);
+        --shadow-color: var(--color-text-300);
         display: inline-flex;
         position: relative;
         z-index: 0;
@@ -131,9 +131,9 @@
     // The text keeps a translucent fill, so the clipped band behind it reads as a glint passing through the letters.
     // Prefixed, so the host component's own '--color' is left alone.
     &-shiny {
-        --shine-color: oklch(from var(--color-primary-500) l c h / 0.8);
+        --shine-color: oklch(from var(--color-text-500) l c h / 0.8);
         --shine-duration: 8s;
-        --shine-text-color: oklch(from var(--color-primary-300) l c h / 0.7);
+        --shine-text-color: oklch(from var(--color-text-400) l c h / 0.7);
         --shine-timing-function: ease;
         --shine-width: 100px;
         animation: text-shiny var(--shine-duration) var(--shine-timing-function) infinite;

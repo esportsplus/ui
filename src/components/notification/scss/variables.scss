@@ -141,9 +141,9 @@
 
         // Chained through the button so it outranks the button's own, whichever loads first.
         &-read.button {
-            --color-default: var(--color-primary-400);
-            --color-hover: var(--color-primary-300);
-            --color-pressed: var(--color-primary-500);
+            --color-default: var(--color-text-400);
+            --color-hover: var(--color-text-500);
+            --color-pressed: var(--color-text-400);
             --font-size: var(--font-size-300);
             --font-weight: var(--font-weight-500);
             // Its underline hangs below the text by its offset, so lifted by as much to sit the text centred.

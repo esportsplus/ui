@@ -45,7 +45,7 @@
     }
 
     &-link {
-        --underline-color: oklch(from var(--color-primary-500) l c h / 0.4);
+        --underline-color: oklch(from var(--color-text-500) l c h / 0.4);
         --underline-offset: var(--size-100);
     }
 
@@ -77,6 +77,6 @@
 
     // Chained through '.icon' so it wins over the icon's own color regardless of stylesheet order.
     &-separator.icon {
-        --color: oklch(from var(--color-primary-300) l c h / 0.5);
+        --color: var(--color-text-300);
     }
 }

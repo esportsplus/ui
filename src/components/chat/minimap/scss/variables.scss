@@ -107,10 +107,10 @@
     // The lines hold their length under reduced motion; the nav still fades.
     &-line {
         --background: var(--background-default);
-        --background-active: var(--color-primary-400);
-        --background-default: color-mix(in oklab, var(--color-primary-500) 20%, transparent);
-        --background-far: color-mix(in oklab, var(--color-primary-500) 40%, transparent);
-        --background-near: color-mix(in oklab, var(--color-primary-500) 60%, transparent);
+        --background-active: var(--surface-primary-default);
+        --background-default: color-mix(in oklab, var(--surface-primary-default) 20%, transparent);
+        --background-far: color-mix(in oklab, var(--surface-primary-default) 40%, transparent);
+        --background-near: color-mix(in oklab, var(--surface-primary-default) 60%, transparent);
         --height: 2px;
         --length: var(--length-default);
         --length-default: 12px;

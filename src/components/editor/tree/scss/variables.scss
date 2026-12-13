@@ -138,7 +138,7 @@ $icons: (
     --message-font-size: var(--font-size-200);
     --modified-color: light-dark(oklch(from var(--color-yellow-500) 0.62 c h), oklch(from var(--color-yellow-500) 0.76 c h));
     --notice-color: var(--color-text-300);
-    --open-color: var(--color-primary-300);
+    --open-color: var(--color-text-500);
     --row-height: 22px;
     // Inside each row; the guides and the error message line up with it.
     --row-padding-horizontal: var(--size-200);
@@ -343,7 +343,7 @@ $icons: (
 
     // The symlink and read-only glyphs beside the name.
     &-marker.icon {
-        --color: var(--color-primary-300);
+        --color: var(--color-text-300);
         --size: var(--size-300);
     }
 
@@ -417,7 +417,7 @@ $icons: (
 
     // The slash between a compact row's folders.
     &-separator {
-        --color: var(--color-primary-300);
+        --color: var(--color-text-300);
         --margin-horizontal: 1px;
     }
 

@@ -3,7 +3,7 @@
     --entrance-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --font-weight: var(--font-weight-500);
     --months-height: var(--size-400);
-    --outline-color: var(--color-primary-500);
+    --outline-color: var(--surface-border-active);
     --outline-space: 3px;
     --pitch: var(--size-300);
     // Per column, so the whole year sweeps in under half a second and reads as one gesture.
@@ -27,7 +27,7 @@
         --level-2: color-mix(in oklab, var(--level-color) 45%, transparent);
         --level-3: color-mix(in oklab, var(--level-color) 70%, transparent);
         --level-4: var(--level-color);
-        --level-color: var(--color-primary-500);
+        --level-color: var(--surface-primary-default);
     }
 
 

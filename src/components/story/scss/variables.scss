@@ -52,10 +52,10 @@
     // '--hit-vertical' is how far the hit area reaches above and below the line. The fill is hidden by its right inset;
     // a finished story's bar shows it whole.
     &-bar {
-        --background: oklch(from var(--color-primary-400) l c h / 0.15);
+        --background: var(--surface-background-active);
         --border-radius: 999px;
         --fill-animation: none;
-        --fill-background: var(--color-primary-500);
+        --fill-background: var(--surface-primary-default);
         --fill-inset: 100%;
         --fill-play-state: running;
         --flex: 1;

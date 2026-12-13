@@ -32,7 +32,7 @@
     --thumb-size: var(--size-400);
     --thumb-transition-duration: 150ms;
     --thumb-transition-timing-function: ease-out;
-    --track-color: var(--color-primary-300);
+    --track-color: var(--surface-border-pressed);
     --transition-duration: 150ms;
     --transition-timing-function: ease-out;
     --width: 100%;
@@ -42,10 +42,10 @@
     // track is too faint at 4px. The track is painted in the range's own background beside the fill, so the range never
     // counts as a surface, which would flatten the thumb's shadow. The thumb grows while held and rings while focused.
     &--slider {
-        --fill-color: var(--color-primary-500);
+        --fill-color: var(--surface-primary-default);
         --height: 4px;
         --thumb-background: var(--color-white-300);
-        --thumb-border-color: oklch(from var(--color-primary-500) l c h / 0.24);
+        --thumb-border-color: var(--surface-border-default);
         --thumb-border-width: var(--border-width-400);
         --thumb-cursor-active: grabbing;
         --thumb-cursor-default: grab;
@@ -72,7 +72,7 @@
 
     // Filling its box from the start edge by default.
     &-fill {
-        --background: var(--color-primary-500);
+        --background: var(--surface-primary-default);
         --border-radius: var(--border-radius-400);
         --bottom: 0px;
         --left: 0px;
@@ -179,7 +179,7 @@
 
                 &-filter-thumb {
                     --background: var(--color-white-300);
-                    --border-color: oklch(from var(--color-primary-500) l c h / 0.24);
+                    --border-color: var(--surface-border-default);
                     --border-width: var(--border-width-400);
                     --box-shadow-active: none;
                     --cursor: grab;
@@ -334,7 +334,7 @@
         &-thumb {
             @extend %box-shadow-state;
             --background: var(--surface-background-default);
-            --border-color: var(--color-primary-500);
+            --border-color: var(--surface-border-active);
             --border-width: var(--border-width-500);
             --box-shadow-active: var(--box-shadow-default);
             --box-shadow-default: var(--surface-shadow-default);
@@ -380,7 +380,7 @@
         }
 
         &-ticks {
-            --color: oklch(from var(--color-primary-300) l c h / 0.5);
+            --color: var(--color-text-300);
             --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-500);
         }
@@ -397,7 +397,7 @@
 
             // Chained through '.inline-edit' so these win over the inline edit's own regardless of stylesheet order.
             &.inline-edit {
-                --color: var(--color-primary-300);
+                --color: var(--color-text-400);
             }
 
             // The ticks' own line height rather than the inline edit's 'normal', so its text sits on their line.

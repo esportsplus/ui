@@ -50,7 +50,7 @@
         &-port,
         &-rotate {
             --background: var(--surface-background-default);
-            --border-color: var(--color-primary-300);
+            --border-color: var(--surface-border-active);
             --border-width: var(--border-width-400);
         }
 
@@ -99,7 +99,7 @@
         }
 
         &-frame {
-            --border-color: var(--color-primary-300);
+            --border-color: var(--surface-border-active);
             --border-radius: calc(var(--border-radius-700) + var(--offset));
             --border-width: var(--border-width-400);
             --display: none;

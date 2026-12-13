@@ -4,8 +4,8 @@
 
 .shell {
     // Light every target a dragged tab can land on outside a tab strip, and the groups picked to zoom to.
-    --drop-background: oklch(from var(--color-primary-400) l c h / 0.12);
-    --drop-ring: oklch(from var(--color-primary-400) l c h / 0.5);
+    --drop-background: var(--surface-background-active);
+    --drop-ring: var(--surface-border-active);
     // How far the tab strip and the sidebar toggles sit in from the layout's edges; the headers take their height from
     // their tabs and this, rather than a set height.
     --inset: 6px;
@@ -141,7 +141,7 @@
         }
 
         &-grip:is(:active, :hover) {
-            --handle-color: var(--color-primary-400);
+            --handle-color: var(--surface-border-active);
             // Just inside the main area's edge.
             --handle-inset: 3px;
         }

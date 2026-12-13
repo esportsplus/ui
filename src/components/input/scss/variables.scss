@@ -28,7 +28,7 @@
     }
 
     &--border {
-        --border-color-active: var(--color-primary-300);
+        --border-color-active: var(--surface-border-active);
         --border-color-default: var(--surface-border-default);
         --border-color-hover: var(--surface-border-hover);
         --border-color-pressed: var(--surface-border-pressed);
@@ -66,10 +66,10 @@
         }
     }
 
-    // One character to a square cell, its edge taking the brand color while focused.
+    // One character to a square cell, its edge taking the active border while focused.
     &--otp {
         @extend %font-geist-mono;
-        --border-color-active: var(--color-primary-300);
+        --border-color-active: var(--surface-border-active);
         --font-size: var(--font-size-500);
         --font-weight: var(--font-weight-500);
         --padding-horizontal: 0px;
@@ -188,7 +188,7 @@
 
         // Hidden until a bordered field is dragged; a borderless one has no edge for it to stand on.
         &-needle {
-            --background: var(--color-primary-500);
+            --background: var(--surface-primary-default);
             --height: 8px;
             --opacity: 0;
             --width: 8px;
@@ -197,7 +197,7 @@
         // Faint at rest so it reads as a handle, full under the pointer and while scrubbing; it fades back slower
         // than it arrives.
         &-tape {
-            --color: var(--color-primary-300);
+            --color: var(--color-text-300);
             --height: 6px;
             --opacity: var(--opacity-default);
             --opacity-active: 1;
@@ -287,7 +287,7 @@
                 --color: var(--color-surface);
 
                 .input-tag-chip-body {
-                    --background-default: var(--color-primary-500);
+                    --background-default: var(--surface-primary-default);
                     --box-shadow-default: none;
                 }
 
