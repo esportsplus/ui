@@ -18,6 +18,28 @@
         --color: var(--color-red-400);
     }
 
+    // Rows edge to edge, the list inset around them. Qualified through the list so a row's sizes and fills win over its
+    // control's own, whatever order the stylesheets load in.
+    &--list {
+        --gap-horizontal: 0px;
+        --gap-vertical: 0px;
+        --padding-horizontal: var(--size-100);
+        --padding-vertical: var(--size-100);
+
+
+        & > .group-item {
+            --padding-horizontal: var(--size-300);
+            --padding-vertical: var(--size-300);
+        }
+
+        // Clear until pointed at, then a step up.
+        & > .group-item.--surface {
+            --background-active: var(--surface-background-active);
+            --background-default: transparent;
+            --background-hover: var(--surface-background-hover);
+        }
+    }
+
     // Qualified through the group so the buttons' sizes win over their own, whatever order the stylesheets load in. Its
     // highlight takes 'surface: true'.
     &--surface {

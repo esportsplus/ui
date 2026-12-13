@@ -57,6 +57,32 @@
         grid-row: 1 / span 2;
     }
 
+    // A column of rows, each as wide as the list. Only its own children are rows, so a control's items further down,
+    // inside a group of their own, aren't taken for one.
+    &--list {
+        flex-flow: column nowrap;
+        padding-block: var(--padding-vertical);
+        padding-inline: var(--padding-horizontal);
+
+
+        & > .group-item {
+            display: block;
+            position: relative;
+            text-align: start;
+            width: 100%;
+        }
+
+        // Important, so a row a filter hides leaves no gap whatever display its consumer's own rules give it.
+        & > [hidden] {
+            display: none !important;
+        }
+
+
+        &.--scrollbar {
+            scroll-padding-block: var(--padding-vertical);
+        }
+    }
+
     &--row {
         flex-wrap: nowrap;
     }
