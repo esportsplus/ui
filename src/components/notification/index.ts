@@ -2,6 +2,7 @@ import { effect, reactive, untrack } from '@esportsplus/reactivity';
 import { component, html, type Attributes } from '@esportsplus/template';
 import svg from '@esportsplus/ui/svg/bell.svg';
 import icon from '~/components/icon';
+import panel, { type Options as Tooltip } from './tooltip';
 import '~/components/button/scss/index.scss';
 import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
@@ -14,12 +15,14 @@ type A = Attributes & {
     counter?: boolean,
     max?: number,
     ring?: boolean,
-    state?: { count: number }
+    state?: { count: number },
+    // Opens its items in a card from it; the root is then the tooltip around it, and the attributes stay on the bell.
+    tooltip?: Tooltip<any>
 };
 
 
 export default component(
-    ({ 'aria-label': label = 'Notifications', bell = false, count = 0, counter = true, max = 99, ring = false, state: api = reactive({ count }), ...attributes }: A) => {
+    ({ 'aria-label': label = 'Notifications', bell = false, count = 0, counter = true, max = 99, ring = false, state: api = reactive({ count }), tooltip, ...attributes }: A) => {
         let announce = () => api.count > 0 ? `${label}, ${api.count} unread` : label,
             // Untracked, so a counter made inside a reactive render doesn't make that render rerun on every change.
             previous = untrack(() => api.count),
@@ -27,6 +30,12 @@ export default component(
             // Alternates between 1 and 2 so back-to-back increments swap keyframe
             // names, which restarts the swing without forcing a reflow.
             state = reactive({ ring: ring ? 1 : 0 });
+
+        if (tooltip) {
+            tooltip.state ??= reactive({ active: false });
+        }
+
+        let open = tooltip?.state;
 
         effect(() => {
             let count = api.count;
@@ -119,16 +128,16 @@ export default component(
             `;
 
         if (!bell) {
-            return bubble;
+            return tooltip ? panel(tooltip, bubble) : bubble;
         }
 
-        return html`
+        let button = html`
             <button
                 class='button --surface notification-bell'
                 type='button'
                 ${{
                     'aria-label': announce,
-                    class: () => state.ring && `notification-bell--ring-${state.ring}`,
+                    class: [() => state.ring && `notification-bell--ring-${state.ring}`, () => open?.active && '--active'],
                     onanimationend: (e: AnimationEvent) => {
                         if (e.animationName.startsWith('notification-bell--ring')) {
                             state.ring = 0;
@@ -143,5 +152,9 @@ export default component(
                 ${bubble}
             </button>
         `;
+
+        return tooltip ? panel(tooltip, button) : button;
     }
 );
+
+export type { Tooltip };

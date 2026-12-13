@@ -1,3 +1,6 @@
+@use 'css-utilities/color';
+
+
 .notification {
     --background: var(--color-red-400);
     --border-radius: 999px;
@@ -77,6 +80,108 @@
 
         @media (prefers-reduced-motion: reduce) {
             --transition-duration: 0s;
+        }
+    }
+
+    &-tooltip {
+        // Inset in the frame by a hairline, so rounded a hairline tighter.
+        &-body {
+            --border-radius: calc(var(--border-radius-600) - 1px);
+            --surface-shadow-weight: 0;
+            --surface-step: 3;
+        }
+
+        // The frame, a step below what it opens over.
+        &-content.tooltip-content {
+            --background-default: var(--surface-background-default);
+            --border-radius: var(--border-radius-600);
+            --surface-step: -2;
+            --width: 380px;
+        }
+
+        &-empty {
+            --color: var(--color-text-300);
+            --font-size: var(--font-size-300);
+            --padding-horizontal: 0px;
+            --padding-vertical: var(--size-500);
+        }
+
+        &-foot {
+            --padding-horizontal: var(--size-300);
+            --padding-vertical: var(--size-300);
+        }
+
+        // The list's own inset, so the tabs start and end where its rows do.
+        &-head {
+            --gap: var(--size-300);
+            --padding-horizontal: var(--size-100);
+            --padding-vertical: var(--size-400);
+        }
+
+        &-item.card {
+            --box-shadow-default: none;
+            --dot-color: var(--color-green-400);
+            --dot-inset: var(--size-300);
+            --dot-size: 6px;
+            --dot-transition-delay: 1.2s;
+            --dot-transition-duration: 0.4s;
+            --dot-transition-timing-function: var(--transition-timing-function);
+            --gap: var(--size-400);
+
+            @media (prefers-reduced-motion: reduce) {
+                --dot-transition-duration: 0s;
+            }
+        }
+
+        // A scrollbar's room is kept only while it scrolls, so the rows sit evenly in the list otherwise.
+        &-list {
+            --max-height: min(640px, 64dvh);
+            --scrollbar-gutter: auto;
+        }
+
+        // Chained through the button so it outranks the button's own, whichever loads first.
+        &-read.button {
+            --color-default: var(--color-primary-400);
+            --color-hover: var(--color-primary-300);
+            --color-pressed: var(--color-primary-500);
+            --font-size: var(--font-size-300);
+            --font-weight: var(--font-weight-500);
+            // Its underline hangs below the text by its offset, so lifted by as much to sit the text centred.
+            --margin-top: calc(var(--text-underline-offset) * -1);
+            --padding-horizontal: var(--size-200);
+            --padding-vertical: var(--size-100);
+            --text-underline-offset: 3px;
+        }
+
+        &-tab-count {
+            --color: var(--color-text-300);
+            --margin-left: 2px;
+        }
+
+        &-tabs.group--surface {
+            --background: var(--surface-background-pressed);
+            --border-radius: var(--border-radius-400);
+
+            // Chained through the group so it outranks the surface group's own sizes.
+            > .notification-tooltip-tab {
+                @extend %color-text;
+                --border-radius: var(--border-radius-300);
+                --font-size: var(--font-size-200);
+                --font-weight-active: var(--font-weight-600);
+                --gap-horizontal: calc(var(--size-300) / 4);
+                --gap-vertical: calc(var(--size-300) / 4);
+                // A row's inset less the tabs' own, so the first label starts where a row's content does.
+                --padding-horizontal: calc(var(--size-300) - var(--size-50));
+                --padding-vertical: var(--size-200);
+            }
+        }
+
+        // Set in by a row's padding, so it starts where a row's content does.
+        &-title {
+            --color: var(--color-text-500);
+            --font-size: var(--font-size-400);
+            --font-weight: var(--font-weight-500);
+            --padding-start: var(--size-300);
         }
     }
 }
