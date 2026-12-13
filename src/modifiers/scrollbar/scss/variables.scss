@@ -1,4 +1,5 @@
 @use '/tokens';
+@use 'bar';
 
 .--scrollbar {
     @include tokens.state-utility('scrollbar-color', tokens.$colors);
@@ -26,21 +27,7 @@
     }
 }
 
-// --scrollbar-behavior (a var() fallback) and --scrollbar-size (a registered initial value) default in index.scss
-// instead: declared here, this layer would outrank the components that set them on their own scrollers.
 .--scrollbar {
-    // Share of the hover growth on the window-edge side: 0 hugs the edge, 0.5 grows both ways.
-    --scrollbar-align: 0.5;
-    --scrollbar-color-default: var(--surface-border-default);
-    --scrollbar-color-hover: var(--surface-border-hover);
-    --scrollbar-color-pressed: var(--surface-border-pressed);
-    // Gap between the thumb and the window edge, kept when the thumb grows.
-    --scrollbar-offset: var(--size-50);
+    @include bar.variables;
     --scrollbar-overscroll: contain;
-    --scrollbar-rail-color: transparent;
-    // Keeps the thumb clear of the track's ends: the horizontal bar's left and right, the vertical bar's top and bottom.
-    --scrollbar-track-inset-horizontal: var(--size-100);
-    --scrollbar-track-inset-vertical: var(--size-100);
-    // Fallback for browsers that can't size the bar through --scrollbar-size.
-    --scrollbar-width: thin;
 }

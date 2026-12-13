@@ -1,4 +1,5 @@
 @use '../../glass/scss';
+@use 'bar';
 @use 'variables';
 
 // The sizes are registered so they compute to pixels, which the fallback reads as its ramp and the animation
@@ -410,119 +411,10 @@
 .--scrollbar {
     overscroll-behavior: var(--scrollbar-overscroll);
     scroll-behavior: var(--scrollbar-behavior, smooth);
-    scrollbar-color: var(--scrollbar-color-default) var(--scrollbar-rail-color);
-    scrollbar-width: var(--scrollbar-width);
+    @include bar.look;
 
 
     @media (prefers-reduced-motion: reduce) {
         scroll-behavior: auto;
-    }
-
-    // Custom rendering exposes thumb shape and state; other browsers keep the native color and width above.
-    // Size-derived values resolve on each element rather than as root defaults, so a descendant that overrides
-    // --scrollbar-size keeps its own proportions.
-    @supports selector(::-webkit-scrollbar) {
-        --scrollbar-growth: calc(var(--scrollbar-size-hover, calc(var(--scrollbar-size) + 2px)) - var(--scrollbar-size));
-        --scrollbar-inset-edge: calc(var(--scrollbar-growth) * var(--scrollbar-align) + var(--scrollbar-offset));
-        --scrollbar-inset-inner: calc(var(--scrollbar-growth) * (1 - var(--scrollbar-align)));
-        --scrollbar-radius: var(--scrollbar-border-radius, calc(var(--scrollbar-size) / 3));
-        --scrollbar-track-size: calc(var(--scrollbar-size) + var(--scrollbar-growth) + var(--scrollbar-offset));
-        scrollbar-color: auto;
-        scrollbar-width: auto;
-
-
-        &::-webkit-scrollbar-corner,
-        &::-webkit-scrollbar-track {
-            background-color: var(--scrollbar-rail-color);
-        }
-
-        // Transparent borders across the thumb inset its paint to --scrollbar-size, split between the window edge
-        // and the content side by --scrollbar-align, plus --scrollbar-offset on the edge. Each corner's cross-axis
-        // radius grows by its side's inset so the painted corners keep --scrollbar-radius. The rail takes the
-        // resting thumb's shape, so it runs under the thumb rather than filling the gutter.
-        &::-webkit-scrollbar-thumb,
-        &::-webkit-scrollbar-track {
-            background-clip: padding-box;
-            border: 0 solid transparent;
-            border-radius: var(--scrollbar-radius);
-        }
-
-        &::-webkit-scrollbar-thumb:horizontal,
-        &::-webkit-scrollbar-track:horizontal {
-            border-block-end-width: var(--scrollbar-inset-edge);
-            border-block-start-width: var(--scrollbar-inset-inner);
-            border-end-end-radius: var(--scrollbar-radius) calc(var(--scrollbar-radius) + var(--scrollbar-inset-edge));
-            border-end-start-radius: var(--scrollbar-radius) calc(var(--scrollbar-radius) + var(--scrollbar-inset-edge));
-            border-start-end-radius: var(--scrollbar-radius) calc(var(--scrollbar-radius) + var(--scrollbar-inset-inner));
-            border-start-start-radius: var(--scrollbar-radius) calc(var(--scrollbar-radius) + var(--scrollbar-inset-inner));
-        }
-
-        &::-webkit-scrollbar-thumb:vertical,
-        &::-webkit-scrollbar-track:vertical {
-            border-end-end-radius: calc(var(--scrollbar-radius) + var(--scrollbar-inset-edge)) var(--scrollbar-radius);
-            border-end-start-radius: calc(var(--scrollbar-radius) + var(--scrollbar-inset-inner)) var(--scrollbar-radius);
-            border-inline-end-width: var(--scrollbar-inset-edge);
-            border-inline-start-width: var(--scrollbar-inset-inner);
-            border-start-end-radius: calc(var(--scrollbar-radius) + var(--scrollbar-inset-edge)) var(--scrollbar-radius);
-            border-start-start-radius: calc(var(--scrollbar-radius) + var(--scrollbar-inset-inner)) var(--scrollbar-radius);
-        }
-
-        &:hover::-webkit-scrollbar-thumb:horizontal,
-        &:hover::-webkit-scrollbar-track:horizontal,
-        &::-webkit-scrollbar-thumb:horizontal:active,
-        &::-webkit-scrollbar-track:horizontal:active {
-            border-block-end-width: var(--scrollbar-offset);
-            border-block-start-width: 0;
-            border-end-end-radius: var(--scrollbar-radius) calc(var(--scrollbar-radius) + var(--scrollbar-offset));
-            border-end-start-radius: var(--scrollbar-radius) calc(var(--scrollbar-radius) + var(--scrollbar-offset));
-            border-start-end-radius: var(--scrollbar-radius);
-            border-start-start-radius: var(--scrollbar-radius);
-        }
-
-        // Grown to the full track, less the offset that keeps it off the window edge. A scrollbar part only matches
-        // its own hover, so the scroller's hover grows the thumb and rail together; pressing either holds it through
-        // a drag.
-        &:hover::-webkit-scrollbar-thumb:vertical,
-        &:hover::-webkit-scrollbar-track:vertical,
-        &::-webkit-scrollbar-thumb:vertical:active,
-        &::-webkit-scrollbar-track:vertical:active {
-            border-end-end-radius: calc(var(--scrollbar-radius) + var(--scrollbar-offset)) var(--scrollbar-radius);
-            border-end-start-radius: var(--scrollbar-radius);
-            border-inline-end-width: var(--scrollbar-offset);
-            border-inline-start-width: 0;
-            border-start-end-radius: calc(var(--scrollbar-radius) + var(--scrollbar-offset)) var(--scrollbar-radius);
-            border-start-start-radius: var(--scrollbar-radius);
-        }
-
-        // Sized for the hovered thumb, so widening it never reflows the gutter.
-        &::-webkit-scrollbar {
-            height: var(--scrollbar-track-size);
-            width: var(--scrollbar-track-size);
-        }
-
-        &::-webkit-scrollbar-button {
-            display: none;
-        }
-
-        &::-webkit-scrollbar-thumb {
-            background-color: var(--scrollbar-color-default);
-        }
-
-        &::-webkit-scrollbar-thumb:active {
-            background-color: var(--scrollbar-color-pressed);
-        }
-
-        &::-webkit-scrollbar-thumb:hover {
-            background-color: var(--scrollbar-color-hover);
-        }
-
-        &::-webkit-scrollbar-track:horizontal {
-            margin-inline: var(--scrollbar-track-inset-horizontal);
-        }
-
-        // Left undeclared so a component's layer can set it: anything this layer declares outranks components.
-        &::-webkit-scrollbar-track:vertical {
-            margin-block: var(--scrollbar-track-inset-start, var(--scrollbar-track-inset-vertical)) var(--scrollbar-track-inset-vertical);
-        }
     }
 }
