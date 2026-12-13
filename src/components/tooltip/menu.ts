@@ -369,7 +369,7 @@ function createMenu(context = false) {
                 }
 
                 if (node.item!.text) {
-                    return html`<div class='tooltip-menu-entry'><div class='tooltip-menu-text' role='none'>${node.item!.label}</div></div>`;
+                    return html`<div class='tooltip-menu-entry'><div class='tooltip-menu-text' role='none' ${{ hidden: node.item!.hidden }}>${node.item!.label}</div></div>`;
                 }
 
                 let nested = branch(node),
