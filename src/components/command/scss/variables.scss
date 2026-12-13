@@ -11,14 +11,17 @@
 
 
     // The dialog is the drawer's frame, so the panel steps nowhere and paints nothing; the body then sits two levels
-    // above the dialog's -1, reading darker in dark mode, with the hints on the lighter dialog under it.
+    // above the dialog's -1, reading darker in dark mode, with the hints on the lighter dialog under it. The field,
+    // beside the panel, steps the body's two to sit on its level.
     &-body {
-        --search-drawer-panel-step: 0;
-
+        > .search-drawer-field {
+            --surface-step: 2;
+        }
 
         > .search-drawer-panel {
             --background: transparent;
             --box-shadow: none;
+            --surface-step: 0;
         }
     }
 

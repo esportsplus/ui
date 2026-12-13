@@ -29,12 +29,11 @@
 
     // Built as a palette is: the frame a level below what it opens over, the body two above the frame, and the field
     // one above the body once open, on the body's level without a shadow. Closed, the field steps from the page as a
-    // lone search field does. A host that is itself the frame (a palette's dialog) sets the panel's step to 0.
+    // lone search field does. Each part sets its own step, so a host restepping the panel or the body steps the open
+    // field to match: one that is itself the frame (a palette's dialog) sets the panel's to 0 and the field's to 2.
     &-drawer {
         --gap: var(--size-100);
         --margin: 1px;
-        --search-drawer-body-step: 2;
-        --search-drawer-panel-step: -1;
         --transition-duration: 0.15s;
         --transition-timing-function: ease;
         --z-index: 1;
@@ -44,7 +43,7 @@
             --background: var(--surface-background-default);
             --border-radius: calc(var(--border-radius-600) - var(--margin));
             --surface-shadow-weight: 0;
-            --surface-step: var(--search-drawer-body-step);
+            --surface-step: 2;
         }
 
         &-field {
@@ -57,10 +56,11 @@
             }
         }
 
+        // Beside the panel rather than in it, so stepped by the panel's and the body's together, onto the body's level.
         &.--active > &-field,
         &--static > &-field {
             --surface-shadow-weight: 0;
-            --surface-step: calc(var(--search-drawer-panel-step) + var(--search-drawer-body-step));
+            --surface-step: 1;
         }
 
         &-footer {
@@ -87,7 +87,7 @@
             --background: var(--surface-background-default);
             --border-radius: var(--border-radius-600);
             --box-shadow: var(--surface-shadow-default);
-            --surface-step: var(--search-drawer-panel-step);
+            --surface-step: -1;
 
             // The frame and the body both let the frost through.
             &--glass {

@@ -1,11 +1,9 @@
 import '@esportsplus/ui/css-utilities/font/geist';
 import '@esportsplus/ui/css-utilities/font/montserrat';
 import '@esportsplus/ui/normalize/scss/index.scss';
-
 import '@esportsplus/ui/modifiers/border/scss/index.scss';
 import '@esportsplus/ui/modifiers/disabled/scss/index.scss';
 import '@esportsplus/ui/modifiers/scrollbar/scss/index.scss';
-
 import 'docs/components/root/scss/index.scss';
 import 'docs/components/viewer/scss/index.scss';
 import 'docs/components/page/scss/index.scss';

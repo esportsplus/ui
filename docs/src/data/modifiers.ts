@@ -1,7 +1,6 @@
 import { html } from '@esportsplus/template';
 import glass from '@esportsplus/ui/modifiers/glass';
 import scrollbar from '@esportsplus/ui/modifiers/scrollbar';
-
 import type { Modifier } from 'docs/types';
 
 
