@@ -117,6 +117,56 @@ function demo(root: Node | null = null, options: Omit<Parameters<typeof shell>[0
     `;
 }
 
+// A checklist whose group is sized to it: the pane follows the list as items come and go, until its separator is dragged,
+// which marks the split 'sized' and leaves the height to whoever dragged it.
+function fitted() {
+    let list = reactive({ items: 3 });
+
+    return html`
+        <div class='shell-demo'>
+            ${shell({
+                catalog: {
+                    ...catalog,
+                    checklist: {
+                        addable: false,
+                        render: () => html`
+                            <div class='shell-demo-checklist'>
+                                ${() => Array.from({ length: list.items }, (_, i) => html`<label class='shell-demo-check'><input type='checkbox' /> Step ${i + 1}</label>`)}
+                                <div class='shell-demo-row'>
+                                    <button class='button --surface button--tactile' type='button' onclick='${() => list.items++}'>Add a step</button>
+                                    <button class='button --surface button--tactile' type='button' onclick='${() => (list.items = Math.max(1, list.items - 1))}'>Remove one</button>
+                                </div>
+                            </div>
+                        `,
+                        title: 'Checklist'
+                    }
+                },
+                state: responsive(shell.state({
+                    root: {
+                        children: [
+                            { active: 'readme', id: 'group-1', kind: 'group', surfaces: [{ id: 'readme', kind: 'readme' }] },
+                            {
+                                children: [
+                                    { active: 'checklist', fit: true, id: 'group-2', kind: 'group', surfaces: [{ id: 'checklist', kind: 'checklist' }] },
+                                    { active: 'inbox', id: 'group-3', kind: 'group', surfaces: [{ id: 'inbox', kind: 'inbox' }, { id: 'notes', kind: 'notes' }] }
+                                ],
+                                direction: 'column',
+                                id: 'split-2',
+                                kind: 'split',
+                                sizes: [0.5, 0.5]
+                            }
+                        ],
+                        direction: 'row',
+                        id: 'split-1',
+                        kind: 'split',
+                        sizes: [0.5, 0.5]
+                    }
+                }))
+            })}
+        </div>
+    `;
+}
+
 function docked(id: string, placement: Placement, surfaces: Surface[]) {
     return { active: surfaces[0].id, id, kind: 'group' as const, placement, surfaces };
 }
@@ -416,6 +466,10 @@ export default {
         {
             render: toggles,
             title: 'own toggles'
+        },
+        {
+            render: fitted,
+            title: 'fit to content'
         },
         {
             render: () => demo(),

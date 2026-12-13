@@ -6,8 +6,9 @@ import type { Controller, Item, Row } from '~/components/tooltip/menu';
 import type { Options as Scrollbar } from '~/modifiers/scrollbar';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
+import fit from './fit';
 import { group, launcher, type Catalog, type Context, type Kind, type Search } from './group';
-import state, { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, MEASURE, MIN_FRACTION, stationary, type Group, type Layout, type Mode, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Style, type Surface } from './model';
+import state, { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, MEASURE, MIN_FRACTION, stationary, type Docks, type Group, type Layout, type Mobile, type Mode, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Style, type Surface } from './model';
 import { resized, separator } from './resize';
 import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle, type View } from './sidebar';
 import subtree from './subtree';
@@ -448,7 +449,8 @@ const shell = component(
             addable: Object.entries(catalog).filter(([, entry]) => entry.addable !== false),
             adding: (group: string) => added.active && subject.group === group,
             body: (group: string) => {
-                let body: HTMLElement | undefined;
+                let body: HTMLElement | undefined,
+                    unfit: VoidFunction | undefined;
 
                 return {
                     onconnect: (element: HTMLElement) => {
@@ -456,6 +458,8 @@ const shell = component(
 
                         body = element;
                         bodies.set(group, element);
+                        unfit?.();
+                        unfit = fit(element, group, state);
 
                         if (active) {
                             ensure(active);
@@ -463,6 +467,11 @@ const shell = component(
                         }
                     },
                     ondisconnect: () => {
+                        if (body && !body.isConnected) {
+                            unfit?.();
+                            unfit = undefined;
+                        }
+
                         if (body && bodies.get(group) === body && !body.isConnected) {
                             bodies.delete(group);
                         }
@@ -1111,4 +1120,4 @@ const layout: typeof shell & { state: typeof state } = Object.assign(shell, { st
 
 
 export default layout;
-export type { Catalog, Item, Kind, Layout, Mode, Node, Placement, Saved, Sharing, Store, Style, Surface, View };
+export type { Catalog, Docks, Item, Kind, Layout, Mobile, Mode, Node, Placement, Saved, Sharing, Store, Style, Surface, View };

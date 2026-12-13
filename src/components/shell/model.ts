@@ -10,8 +10,17 @@ type Direction = 'column' | 'row';
 // the stylesheet's width until a resize sets one.
 type Dock = { open: boolean; size: number | null };
 
+// What a mode keeps of the docks: whether each shows and at what size, and how each sidebar makes room as it opens.
+type Docks = {
+    bottom: { open: boolean; size: number };
+    left: Dock & { style: Style };
+    right: Dock & { style: Style };
+};
+
 type Group = {
     active: string | null;
+    // Sized to its panel's content, as a default: while it holds one surface, in a column split nobody has resized.
+    fit?: boolean;
     id: string;
     kind: 'group';
     // Docked groups show and hide together: the bottom dock spans the main area below it, a sidebar the layout's
@@ -37,8 +46,17 @@ type Layout = {
     zoom: Zoom[];
 };
 
-// Which tree the app shows, as it decides from the layout's width. Mobile shows the desktop tree until it is rearranged
-// there, which gives it a tree of its own from then on; picking a tab is no rearrangement.
+// What mobile starts as where it differs from desktop: its tree, which docks start open and how each sidebar makes room.
+// Whatever is left out is desktop's, until it is changed in mobile.
+type Mobile = {
+    open?: Partial<Record<Placement, boolean>>;
+    root?: Node | null;
+    style?: Partial<Record<Edge, Style>>;
+};
+
+// Which view the app shows, as it decides from the layout's width. Mobile shows the desktop tree until it is rearranged
+// there, which gives it a tree of its own from then on; picking a tab is no rearrangement. Its docks are desktop's the
+// same way, until one is opened, closed, resized or restyled there.
 type Mode = 'desktop' | 'mobile';
 
 type Node = Group | Split;
@@ -46,8 +64,9 @@ type Node = Group | Split;
 type Options = {
     // Asked before a close takes surfaces away, with those surfaces: false, or a promise of false, keeps them.
     closing?: (surfaces: Surface[]) => boolean | Promise<boolean>;
-    // The mobile tree, unless a saved one reads back; without either, mobile shows the desktop tree.
-    mobile?: Node | null;
+    // What mobile starts as, unless a saved one reads back: its tree alone, or its tree and docks. Without either,
+    // mobile shows desktop's.
+    mobile?: Mobile | Node | null;
     // Which frame each sidebar starts on, by its key; the dock unless set.
     frame?: Partial<Record<Edge, string>>;
     // Which docks start open; each does unless set false.
@@ -56,7 +75,8 @@ type Options = {
     root?: Node | null;
     // Which areas trade surfaces with which; moves within an area are always allowed.
     sharing?: Sharing;
-    // Restores the layout's tree once it reads back, unless the tree changed first, and saves it after each change.
+    // Restores each mode's tree and docks once it reads back, unless the tree changed first, and saves them after each
+    // change from then on. Nothing is saved before it has read back, so a slow store keeps what it holds until then.
     store?: Store;
     // How each sidebar makes room as it opens; each overlays unless set.
     style?: Partial<Record<Edge, Style>>;
@@ -64,8 +84,9 @@ type Options = {
 
 type Placement = 'bottom' | 'left' | 'right';
 
-// What the store keeps: the desktop tree of groups, splits and surfaces, and the mobile one once it has its own.
-type Saved = { mobile?: Node | null; root: Node | null };
+// What the store keeps: the desktop tree of groups, splits and surfaces, and the mobile one once it has its own; and
+// each mode's docks, mobile's null while it shows desktop's.
+type Saved = { docks?: { desktop: Docks; mobile: Docks | null }; mobile?: Node | null; root: Node | null };
 
 // The areas each area trades surfaces with, 'all' by default: the main area (bottom dock included) with every other
 // area or none; each sidebar with every other area, only the other sidebar, or none. A move between two areas needs
@@ -85,6 +106,9 @@ type Split = {
     direction: Direction;
     id: string;
     kind: 'split';
+    // Set once a resize gives the split its sizes: they are then somebody's choice, which a group's 'fit' leaves alone.
+    // Saved with the tree, so the choice holds wherever the layout is restored.
+    sized?: boolean;
     // Fractions of the split, one per child, summing to 1.
     sizes: number[];
 };
@@ -112,6 +136,9 @@ const BOTTOM_SIZE = 0.25;
 // The key of the sidebar frame showing the dock's groups.
 const DOCK = 'dock';
 
+// Sizes a split to a fitted group's content; only the shell does, so a fit is never mistaken for a resize.
+const FIT = Symbol('shell.fit');
+
 const KEY = 'shell';
 
 // Writes the layout's measured width; only the shell holds it, so apps read 'width' but never set it.
@@ -119,6 +146,8 @@ const MEASURE = Symbol('shell.measure');
 
 // A pane never shrinks below this share of its split.
 const MIN_FRACTION = 0.1;
+
+const STYLES: Style[] = ['overlay', 'shift', 'shrink'];
 
 
 function allGroups(node: Node | null): Group[] {
@@ -150,6 +179,15 @@ function docked(group: Group, placement: Placement) {
 }
 
 // A group emptied in place, as a sidebar's last group is.
+// What the layout's docks are, for the mode showing to keep.
+function docks(layout: Layout): Docks {
+    return {
+        bottom: { open: layout.bottom.open, size: layout.bottom.size },
+        left: { open: layout.left.open, size: layout.left.size, style: layout.left.style },
+        right: { open: layout.right.open, size: layout.right.size, style: layout.right.style }
+    };
+}
+
 function emptyGroup(root: Node | null, id: string) {
     return updateGroup(root, id, (group) => ({ ...group, active: null, surfaces: [] }));
 }
@@ -334,8 +372,47 @@ function opened(current: Layout, placement: Placement): Layout {
         : { ...current, [placement]: { ...current[placement], frame: DOCK, open: true } };
 }
 
+// The split holding the node as one of its own children.
+function parent(node: Node | null, id: string): Split | null {
+    if (node === null || node.kind !== 'split') {
+        return null;
+    }
+
+    for (let i = 0, n = node.children.length; i < n; i++) {
+        let child = node.children[i];
+
+        if (child.id === id) {
+            return node;
+        }
+
+        let found = parent(child, id);
+
+        if (found) {
+            return found;
+        }
+    }
+
+    return null;
+}
+
+// The layout with a mode's docks in place of its own; a sidebar keeps the frame it shows.
+function placed(layout: Layout, kept: Docks): Layout {
+    return {
+        ...layout,
+        bottom: { ...layout.bottom, ...kept.bottom },
+        left: { ...layout.left, ...kept.left },
+        right: { ...layout.right, ...kept.right }
+    };
+}
+
 function rearranged(a: Node | null, b: Node | null) {
     return JSON.stringify(shape(a)) !== JSON.stringify(shape(b));
+}
+
+function redocked(a: Docks, b: Docks) {
+    return a.bottom.open !== b.bottom.open || a.bottom.size !== b.bottom.size || (['left', 'right'] as const).some(
+        (edge) => a[edge].open !== b[edge].open || a[edge].size !== b[edge].size || a[edge].style !== b[edge].style
+    );
 }
 
 // A sidebar's last group is emptied rather than removed, so the sidebar shows its empty state instead of going.
@@ -383,6 +460,34 @@ function shape(node: Node | null): unknown {
     return [node.id, node.direction, node.sizes, node.children.map(shape)];
 }
 
+// A stored mode's docks, read part by part: 'fallback' stands in for whatever isn't the kind of value a dock holds.
+// Null for anything but an object, as a mode without docks of its own is stored.
+function stored(value: unknown, fallback: Docks): Docks | null {
+    if (value === null || typeof value !== 'object') {
+        return null;
+    }
+
+    let from = value as { [K in keyof Docks]?: Partial<Docks[K]> | null },
+        open = (placement: Placement) => typeof from[placement]?.open === 'boolean' ? from[placement].open : fallback[placement].open,
+        sidebar = (edge: Edge) => {
+            let size = from[edge]?.size,
+                style = from[edge]?.style;
+
+            return {
+                open: open(edge),
+                size: size === null || (typeof size === 'number' && Number.isFinite(size)) ? size : fallback[edge].size,
+                style: style !== undefined && STYLES.includes(style) ? style : fallback[edge].style
+            };
+        },
+        size = from.bottom?.size;
+
+    return {
+        bottom: { open: open('bottom'), size: typeof size === 'number' && Number.isFinite(size) ? bounded(size) : fallback.bottom.size },
+        left: sidebar('left'),
+        right: sidebar('right')
+    };
+}
+
 // A sidebar given a single static surface, which takes nothing else.
 function stationary(root: Node | null, placement: Placement) {
     let groups = allGroups(root).filter((group) => docked(group, placement));
@@ -425,16 +530,17 @@ function updateGroup(node: Node | null, id: string, update: (group: Group) => Gr
     return { ...node, children: node.children.map((child) => updateGroup(child, id, update) ?? child) };
 }
 
-function updateSplit(node: Node | null, id: string, sizes: number[]): Node | null {
+// 'sized' marks the sizes as a resize's, for good; without it the split keeps whichever mark it had.
+function updateSplit(node: Node | null, id: string, sizes: number[], sized?: boolean): Node | null {
     if (node === null || node.kind !== 'split') {
         return node;
     }
 
     if (node.id === id) {
-        return { ...node, sizes };
+        return sized ? { ...node, sized, sizes } : { ...node, sizes };
     }
 
-    return { ...node, children: node.children.map((child) => updateSplit(child, id, sizes) ?? child) };
+    return { ...node, children: node.children.map((child) => updateSplit(child, id, sizes, sized) ?? child) };
 }
 
 // Keeps every zoom to groups that still exist, and adds groups created while zoomed to each, so a split made in a zoom
@@ -458,9 +564,15 @@ function zoomed(previous: Layout, next: Layout) {
 // operations restore a maximized group first, as moving panes around under it would leave it covering the wrong one.
 const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sharing = {}, store, style = {} }: Options = {}) => {
     let counter = 1,
+        // A change made while the store has yet to read back, which is saved once it has unless a stored layout
+        // replaced it.
+        dirty = false,
+        narrow: Mobile = tree(mobile) ? { root: mobile } : mobile ?? {},
         touched = false,
         // Each mode's tree, mobile's null while it shows desktop's.
-        trees: Record<Mode, Node | null> = { desktop: normalize(root), mobile: normalize(mobile) },
+        trees: Record<Mode, Node | null> = { desktop: normalize(root), mobile: normalize(narrow.root ?? null) },
+        // Held until the store has read back: saving sooner would put this layout over the stored one.
+        waiting = store !== undefined,
         layout = signal<Layout>(normalizeLayout({
             active: null,
             bottom: { maximized: false, open: open.bottom ?? true, size: BOTTOM_SIZE },
@@ -472,8 +584,21 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
             root: trees.desktop,
             zoom: []
         })),
+        // Each mode's docks, mobile's null while it shows desktop's.
+        held: { desktop: Docks; mobile: Docks | null } = { desktop: docks(read(layout)), mobile: null },
         // Whole pixels, 0 until the shell has measured itself.
         width = signal(0);
+
+    // Mobile's docks are its own from the start once it is given any, each part it leaves out starting as desktop's.
+    if (narrow.open || narrow.style) {
+        let { bottom, left, right } = held.desktop;
+
+        held.mobile = {
+            bottom: { ...bottom, open: narrow.open?.bottom ?? bottom.open },
+            left: { ...left, open: narrow.open?.left ?? left.open, style: narrow.style?.left ?? left.style },
+            right: { ...right, open: narrow.open?.right ?? right.open, style: narrow.style?.right ?? right.style }
+        };
+    }
 
     advance(trees.desktop);
     advance(trees.mobile);
@@ -486,13 +611,26 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
                 return;
             }
 
+            let current = read(layout);
+
+            dirty = false;
+            held = {
+                desktop: stored(saved.docks?.desktop, held.desktop) ?? held.desktop,
+                mobile: stored(saved.docks?.mobile, held.mobile ?? held.desktop) ?? held.mobile
+            };
             trees = { desktop: normalize(saved.root), mobile: tree(saved.mobile) ? normalize(saved.mobile) : trees.mobile };
             advance(trees.desktop);
             advance(trees.mobile);
-            write(layout, normalizeLayout({ ...read(layout), root: shows(read(layout).mode) }));
+            write(layout, normalizeLayout(placed({ ...current, root: shows(current.mode) }, showing(current.mode))));
         },
         () => {}
-    );
+    ).then(() => {
+        waiting = false;
+
+        if (dirty) {
+            save();
+        }
+    });
 
     // Generated ids continue past every id the tree holds, so a new group never collides with a restored one.
     function advance(node: Node | null) {
@@ -548,6 +686,20 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
         return a === b || (allows(a, b) && allows(b, a));
     }
 
+    function save() {
+        if (waiting) {
+            dirty = true;
+            return;
+        }
+
+        dirty = false;
+        void store?.set(KEY, { docks: { desktop: held.desktop, mobile: held.mobile }, mobile: trees.mobile, root: trees.desktop });
+    }
+
+    function showing(mode: Mode) {
+        return mode === 'mobile' ? held.mobile ?? held.desktop : held.desktop;
+    }
+
     function shows(mode: Mode) {
         return mode === 'mobile' ? trees.mobile ?? trees.desktop : trees.desktop;
     }
@@ -590,8 +742,15 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
             trees.desktop = next.root;
         }
 
+        let kept = docks(next);
+
+        // The docks are the mode's own once one changes while it shows, which is where mobile takes its own.
+        if (redocked(showing(next.mode), kept)) {
+            held[next.mode] = kept;
+        }
+
         write(layout, next);
-        void store?.set(KEY, { mobile: trees.mobile, root: trees.desktop });
+        save();
     }
 
     function visible(group: Group, current: Layout): Layout {
@@ -794,8 +953,8 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
             });
         },
 
-        // Shows the mode's tree, out of any maximized group or zoom, whose groups the other tree may not hold. Nothing
-        // changes in either tree, so nothing is saved.
+        // Shows the mode's tree and docks, out of any maximized group or zoom, whose groups the other tree may not hold.
+        // Nothing changes in either mode's, so nothing is saved.
         mode(mode: Mode) {
             let current = read(layout);
 
@@ -803,14 +962,14 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
                 return;
             }
 
-            write(layout, normalizeLayout({
+            write(layout, normalizeLayout(placed({
                 ...current,
                 bottom: { ...current.bottom, maximized: false },
                 maximized: null,
                 mode,
                 root: shows(mode),
                 zoom: []
-            }));
+            }, showing(mode))));
         },
 
         // Into the group at 'index' among its tabs, or at the end; within its own group it reorders. Only a move into
@@ -918,7 +1077,8 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
         },
 
         // 'shown' names the nodes a zoomed view shows of the split, one per size: their new shares are fitted into the
-        // space those children held, leaving the hidden ones theirs.
+        // space those children held, leaving the hidden ones theirs. The split is marked 'sized', so a fitted group in
+        // it keeps the size it is given here.
         resize(split: string, sizes: number[], shown?: string[]) {
             touched = true;
             update((current) => {
@@ -943,14 +1103,14 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
                         next[i] = share * sizes[j] / total;
                     });
 
-                    return { ...current, root: updateSplit(current.root, split, normalizeSizes(next, next.length)) };
+                    return { ...current, root: updateSplit(current.root, split, normalizeSizes(next, next.length), true) };
                 }
 
                 if (found.children.length !== sizes.length) {
                     return current;
                 }
 
-                return { ...current, root: updateSplit(current.root, split, normalizeSizes(sizes, sizes.length)) };
+                return { ...current, root: updateSplit(current.root, split, normalizeSizes(sizes, sizes.length), true) };
             });
         },
 
@@ -1004,15 +1164,13 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
             });
         },
 
-        // How the sidebar makes room as it opens. Not a tree change, so nothing is saved.
+        // How the sidebar makes room as it opens, kept by the mode showing and saved with its docks.
         style(edge: Edge, value: Style) {
-            let current = read(layout);
-
-            if (current[edge].style === value) {
+            if (read(layout)[edge].style === value) {
                 return;
             }
 
-            write(layout, { ...current, [edge]: { ...current[edge], style: value } });
+            update((current) => ({ ...current, [edge]: { ...current[edge], style: value } }));
         },
 
         // Shows or hides the dock, flipping it unless 'open' says which; a dock without groups counts as hidden. One
@@ -1078,6 +1236,34 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
             });
         },
 
+        // The sizes are the content's, not anybody's choice: the split stays unmarked, a store's tree can still read
+        // back over them, and nothing is saved until a change of the user's is. Mobile forks no tree of its own for it.
+        [FIT](split: string, sizes: number[]) {
+            let current = read(layout),
+                found = findSplit(current.root, split);
+
+            if (!found || found.sized || found.children.length !== sizes.length) {
+                return;
+            }
+
+            let next = normalizeSizes(sizes, sizes.length);
+
+            if (next.every((size, i) => Math.abs(size - (found.sizes[i] ?? 0)) < 1e-6)) {
+                return;
+            }
+
+            let root = updateSplit(current.root, split, next);
+
+            if (current.mode === 'mobile' && trees.mobile !== null) {
+                trees.mobile = root;
+            }
+            else {
+                trees.desktop = root;
+            }
+
+            write(layout, { ...current, root });
+        },
+
         [MEASURE](value: number) {
             write(width, Math.round(value));
         }
@@ -1086,5 +1272,5 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
 
 
 export default state;
-export { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, fixed, MEASURE, MIN_FRACTION, stationary };
-export type { Area, Direction, Dock, Edge, Group, Layout, Mode, Node, Placement, Saved, Sharing, Side, Sidebar, Split, Store, Style, Surface, Zoom };
+export { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, FIT, fixed, MEASURE, MIN_FRACTION, parent, stationary };
+export type { Area, Direction, Dock, Docks, Edge, Group, Layout, Mobile, Mode, Node, Placement, Saved, Sharing, Side, Sidebar, Split, Store, Style, Surface, Zoom };

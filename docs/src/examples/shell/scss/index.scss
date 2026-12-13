@@ -60,6 +60,23 @@
         padding: var(--size-200) var(--size-300);
     }
 
+    &-check {
+        align-items: center;
+        display: flex;
+        gap: var(--size-200);
+    }
+
+    // Laid out from the top, so its last child's end is its content's.
+    &-checklist {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--size-300);
+        min-height: 0;
+        overflow-y: auto;
+        padding: var(--size-400);
+    }
+
     &-count {
         font-size: var(--font-size-700);
         font-variant-numeric: tabular-nums;
