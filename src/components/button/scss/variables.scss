@@ -165,6 +165,22 @@
         }
     }
 
+    // Bare, in its header's colour until pointed at or sorting by it; the caret pointing the way it sorts lights up.
+    // The lit caret chains through '.icon' to outrank the caret's own '--opacity'.
+    &--sort {
+        --color-active: var(--color-text-500);
+        --color-default: currentColor;
+        --color-hover: var(--color-text-500);
+        --gap-horizontal: var(--size-100);
+        --padding-horizontal: 0px;
+        --padding-vertical: 0px;
+
+        &-asc .button-sort-caret--up.icon,
+        &-desc .button-sort-caret--down.icon {
+            --opacity: var(--opacity-active);
+        }
+    }
+
     &--star {
         @include tokens.state(active) {
             > .icon {
@@ -277,6 +293,18 @@
 
         @media (prefers-reduced-motion: reduce) {
             --transition-duration: 0s;
+        }
+    }
+
+    &-sort {
+        --gap-vertical: var(--size-50);
+
+        // Chained through '.icon' so it wins over the icon's own size regardless of stylesheet order.
+        &-caret.icon {
+            --opacity: var(--opacity-default);
+            --opacity-active: 1;
+            --opacity-default: 0.35;
+            --size: 12px;
         }
     }
 

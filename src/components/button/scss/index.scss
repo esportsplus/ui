@@ -204,6 +204,11 @@
         }
     }
 
+    // A column header's label, set in the header's own type rather than the button's.
+    &--sort {
+        font: inherit;
+    }
+
     // Pulled out by its own padding plus half a line, so its label's first line centres on the positioned container's
     // corner.
     &--star {
@@ -373,6 +378,24 @@
             @extend %text-crop;
             min-width: 0;
             overflow: hidden;
+        }
+    }
+
+    // The carets stacked, '--gap-vertical' apart at their strokes' outer edges.
+    &-sort {
+        align-items: center;
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: var(--gap-vertical);
+
+
+        // The chevron's 16-unit box leaves 5.25 units clear above and below it once turned (6 of space less half its
+        // 1.5 stroke), trimmed off so the gap is measured between strokes. Chained through '.icon' so it wins over the
+        // icon's own rules regardless of stylesheet order.
+        &-caret.icon {
+            margin-block: calc(var(--size) * -5.25 / 16);
+            opacity: var(--opacity);
         }
     }
 

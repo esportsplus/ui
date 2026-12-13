@@ -258,6 +258,30 @@ export default {
         },
         {
             render: () => {
+                let state = reactive({ direction: 'desc' as 'asc' | 'desc' | null, key: 'volume' });
+
+                return html`
+                    <div style='${row}'>
+                        ${(['price', 'volume', 'holders'] as const).map((key) => button.sort({
+                            'aria-label': () => state.key === key && state.direction ? `Sorted by ${key}, ${state.direction === 'desc' ? 'highest' : 'lowest'} first` : `Sort by ${key}`,
+                            direction: () => state.key === key ? state.direction : null,
+                            onclick: () => {
+                                if (state.key !== key) {
+                                    state.direction = 'desc';
+                                    state.key = key;
+                                }
+                                else {
+                                    state.direction = state.direction === 'desc' ? 'asc' : state.direction === 'asc' ? null : 'desc';
+                                }
+                            }
+                        }, key[0].toUpperCase() + key.slice(1)))}
+                    </div>
+                `;
+            },
+            title: 'sort'
+        },
+        {
+            render: () => {
                 let state = reactive({ off: false, on: true });
 
                 return html`

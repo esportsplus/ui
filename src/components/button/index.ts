@@ -3,6 +3,7 @@ import faces from './faces';
 import kbd from './kbd';
 import morph from './morph';
 import sidebar from './sidebar';
+import sort from './sort';
 import split from './split';
 import star from './star';
 import '~/modifiers/disabled/scss/index.scss';
@@ -16,9 +17,10 @@ const button: {
     kbd: typeof kbd,
     morph: typeof morph,
     sidebar: typeof sidebar,
+    sort: typeof sort,
     split: typeof split,
     star: typeof star
-} = { copy, faces, kbd, morph, sidebar, split, star };
+} = { copy, faces, kbd, morph, sidebar, sort, split, star };
 
 
 export default button;
