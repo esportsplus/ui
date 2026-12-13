@@ -86,7 +86,7 @@
     // The layout's toggle, rendered outside '.sidebar', centred on the header row rather than the layout's corner. The
     // row is the brand's line box: its font size at its line height, below the header's top padding.
     @at-root .shell &-toggle {
-        --top: calc(var(--size-400) + (var(--font-size-500) * 1.5 - var(--size)) / 2);
+        top: calc(var(--size-400) + (var(--font-size-500) * 1.5 - var(--toggle-size)) / 2);
     }
 
     &-version {

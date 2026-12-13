@@ -5,7 +5,7 @@
     width: 100%;
 
     // The bar above the layout, the layout taking the rest.
-    &--frames {
+    &--stacked {
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
         overflow: hidden;
@@ -127,6 +127,11 @@
         resize: none;
     }
 
+    &-row {
+        display: flex;
+        gap: var(--size-200);
+    }
+
     &-surface {
         align-items: center;
         display: flex;
@@ -141,6 +146,18 @@
             font-size: var(--font-size-400);
             justify-content: flex-start;
             line-height: 1.6;
+        }
+    }
+
+    // The app's own sidebar toggles, one at each end of the bar.
+    &-toggle {
+        --padding-horizontal: 0px;
+        --padding-vertical: 0px;
+        height: 28px;
+        width: 28px;
+
+        &:last-child {
+            margin-inline-start: auto;
         }
     }
 }

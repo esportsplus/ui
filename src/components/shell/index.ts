@@ -6,7 +6,7 @@ import type { Controller, Item, Row } from '~/components/tooltip/menu';
 import type { Options as Scrollbar } from '~/modifiers/scrollbar';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
-import { group, launcher, type Catalog, type Context, type Kind } from './group';
+import { group, launcher, type Catalog, type Context, type Kind, type Search } from './group';
 import state, { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, MEASURE, MIN_FRACTION, stationary, type Group, type Layout, type Mode, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Style, type Surface } from './model';
 import { resized, separator } from './resize';
 import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle, type View } from './sidebar';
@@ -15,10 +15,16 @@ import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
+const SHELL_SEARCH = Symbol.for('@esportsplus/ui/shell.search');
+
 const SHELL_TOGGLE = Symbol.for('@esportsplus/ui/shell.toggle');
 
 
 type A = Attributes & {
+    // Given, an empty group's launcher leads with a search field in place of its plus, which takes these attributes and
+    // narrows the menu under it to the rows whose label holds what is typed; '/' focuses the field and Enter opens the
+    // first row left.
+    [SHELL_SEARCH]?: Search;
     // Passed to each sidebar's toggle.
     [SHELL_TOGGLE]?: Toggle;
     // Rows closing every add menu and always offered: actions run from there rather than panels. Include a divider item
@@ -35,7 +41,7 @@ type A = Attributes & {
     icons?: boolean;
     onconnect?: never;
     // Each sidebar's frames, its label, whether its edge holds a grip, whether it peeks while the pointer rests on its
-    // edge, and whether it resizes.
+    // edge, whether it resizes and whether it has a toggle.
     sidebars?: Partial<Record<Edge, Options>>;
     // Orders the add menu's rows, kinds and actions together, in place of the catalog's order with the actions after it.
     // Dividers have no place in a sorted menu, so they're left out.
@@ -43,8 +49,10 @@ type A = Attributes & {
     state: ReturnType<typeof state>;
     // The add menu's submenus by key, for kinds naming one.
     submenus?: Record<string, { icon?: string; label: string }>;
-    // Every group's tab strip: 'scrollbar' over the strip's own hidden horizontal bar, such as 'fade' for edge shadows.
-    tabs?: { scrollbar?: Scrollbar };
+    // Every group's tab strip: 'icon' leads each titled tab with its kind's icon, which otherwise marks the kind in the
+    // add menu alone (a kind's own tab icon always shows, as do the tabs of 'icons'); 'scrollbar' goes over the strip's
+    // own hidden horizontal bar, such as 'fade' for edge shadows.
+    tabs?: { icon?: boolean; scrollbar?: Scrollbar };
 };
 
 type Host = { dispose: VoidFunction; element: HTMLElement };
@@ -69,6 +77,10 @@ const EDGES = {
     right: ['row', 'after'],
     top: ['column', 'before']
 } as const;
+
+// What each layout shows, worked out once: every group, pane and region reads it again after each change, and the layout
+// is a new object each time.
+const views = new WeakMap<Layout, Shown>();
 
 
 // The group at a tree's top corner on 'edge': the first child down each split, but a row's last toward the right.
@@ -118,6 +130,14 @@ function findSurface(node: Node | null, id: string) {
     return findSurfaceGroup(node, id)?.surfaces.find((surface) => surface.id === id) ?? null;
 }
 
+// Whether a row stays in a menu its launcher's search narrows: its label holds the text, in any case. A label that
+// isn't text only shows while nothing is searched for.
+function matches(label: unknown, query: (() => string) | undefined) {
+    let text = query?.().trim().toLowerCase();
+
+    return !text || (typeof label === 'string' && label.toLowerCase().includes(text));
+}
+
 // Every surface that should own a place on screen: the active surface of each group showing. A closed sidebar's
 // groups stay mounted, so it slides out with its content in place.
 function mounted(layout: Layout) {
@@ -132,23 +152,41 @@ function mounted(layout: Layout) {
     return ids;
 }
 
+// Whether a menu's row shows, as its own 'hidden' has it.
+function offered(item: Item) {
+    let hidden = item.hidden as unknown;
+
+    return !(typeof hidden === 'function' ? hidden() : hidden);
+}
+
 // What the layout shows: under a zoom, its groups fill the main area together, docked or not; otherwise the main
 // groups, the bottom dock's below them while it is open, and each sidebar's on its edge, open or not.
 function shown(layout: Layout): Shown {
+    let view = views.get(layout);
+
+    if (view) {
+        return view;
+    }
+
     let zoom = layout.zoom.at(-1);
 
     if (zoom) {
         let ids = new Set(zoom.groups);
 
-        return { bottom: null, left: null, main: filter(layout.root, (group) => ids.has(group.id)), right: null };
+        view = { bottom: null, left: null, main: filter(layout.root, (group) => ids.has(group.id)), right: null };
+    }
+    else {
+        view = {
+            bottom: layout.bottom.open ? filter(layout.root, (group) => docked(group, 'bottom')) : null,
+            left: filter(layout.root, (group) => docked(group, 'left')),
+            main: filter(layout.root, (group) => group.placement === undefined),
+            right: filter(layout.root, (group) => docked(group, 'right'))
+        };
     }
 
-    return {
-        bottom: layout.bottom.open ? filter(layout.root, (group) => docked(group, 'bottom')) : null,
-        left: filter(layout.root, (group) => docked(group, 'left')),
-        main: filter(layout.root, (group) => group.placement === undefined),
-        right: filter(layout.root, (group) => docked(group, 'right'))
-    };
+    views.set(layout, view);
+
+    return view;
 }
 
 // The parts of the tree a layout change rebuilds: kinds, ids and order, group membership and placement.
@@ -305,17 +343,19 @@ const shell = component(
         }
 
         // The add menu's rows for 'kinds', the kinds naming a submenu gathered under one row where the first of them
-        // sits; a submenu hides once every kind in it does.
-        function offer(kinds: [string, Kind][], group: () => string | undefined) {
-            let gathered = new Map<string, { items: Item[]; kinds: string[] }>(),
+        // sits; a submenu hides once every kind in it does. A launcher's 'query' leaves out the rows it doesn't match.
+        function offer(kinds: [string, Kind][], group: () => string | undefined, query?: () => string) {
+            let gathered = new Map<string, { hidden: (() => boolean)[]; items: Item[] }>(),
                 rows: Item[] = [];
 
             for (let i = 0, n = kinds.length; i < n; i++) {
                 let [kind, entry] = kinds[i],
+                    hidden = () => holds(group(), kind) || !matches(label, query),
+                    label = typeof entry.title === 'function' ? entry.title({ id: '', kind }) : entry.title,
                     row: Item = {
                         ...(entry.icon ? { icon: () => icon({ 'aria-hidden': 'true' }, entry.icon!) } : {}),
-                        hidden: () => holds(group(), kind),
-                        label: typeof entry.title === 'function' ? entry.title({ id: '', kind }) : entry.title,
+                        hidden,
+                        label,
                         onselect: () => context.add(kind, group())
                     };
 
@@ -327,7 +367,7 @@ const shell = component(
                 let submenu = gathered.get(entry.submenu);
 
                 if (!submenu) {
-                    let created = { items: [] as Item[], kinds: [] as string[] },
+                    let created = { hidden: [] as (() => boolean)[], items: [] as Item[] },
                         options = submenus[entry.submenu];
 
                     if (!options) {
@@ -337,25 +377,40 @@ const shell = component(
                     gathered.set(entry.submenu, created);
                     rows.push({
                         ...(options.icon ? { icon: () => icon({ 'aria-hidden': 'true' }, options.icon!) } : {}),
-                        hidden: () => created.kinds.every((member) => holds(group(), member)),
+                        hidden: () => created.hidden.every((hidden) => hidden()),
                         items: created.items,
                         label: options.label
                     });
                     submenu = created;
                 }
 
+                submenu.hidden.push(hidden);
                 submenu.items.push(row);
-                submenu.kinds.push(kind);
             }
 
             return rows;
         }
 
-        // Every add menu's rows for the group: the kinds, then the actions, unless 'sort' orders them.
-        function rows(group: () => string | undefined) {
-            let list = [...offer(context.addable, group), ...actions];
+        // Every add menu's rows for the group: the kinds, then the actions, unless 'sort' orders them. A launcher's
+        // 'query' narrows them to the rows it matches, the dividers going while it holds text, and closes them with a
+        // line saying so once it matches none.
+        function rows(group: () => string | undefined, query?: () => string) {
+            let list = [
+                    ...offer(context.addable, group, query),
+                    ...(query ? actions.map((item) => ({ ...item, hidden: () => !offered(item) || !(item.divider ? matches('', query) : matches(item.label, query)) })) : actions)
+                ];
 
-            return sort ? list.filter((item): item is Row => !item.divider).sort(sort) : list;
+            if (sort) {
+                list = list.filter((item): item is Row => !item.divider).sort(sort);
+            }
+
+            if (query) {
+                let found = list;
+
+                list = [...found, { hidden: () => found.some((item) => !item.divider && offered(item)), label: 'No panels match', text: true }];
+            }
+
+            return list;
         }
 
         let context: Context = {
@@ -427,11 +482,16 @@ const shell = component(
             corner: (group: string) => corner(shown(state.layout).main, 'right')?.id === group,
             empty,
             held: (e: MouseEvent) => apple ? e.metaKey : e.ctrlKey,
+            icon: tabs.icon === true,
             icons,
-            items: (group?: string) => rows(() => group),
+            items: (group?: string, query?: () => string) => rows(() => group, query),
             // The toggles cover the top corners: each sidebar's corner group clears its toggle, and the main area's
-            // while that sidebar is closed.
+            // while that sidebar is closed. A sidebar without a toggle has nothing to clear.
             inset(group: string, edge: Edge) {
+                if (options[edge]?.toggle === false) {
+                    return false;
+                }
+
                 let layout = state.layout,
                     trees = shown(layout);
 
@@ -456,6 +516,7 @@ const shell = component(
             },
             picked: (group: string) => read(picks).includes(group),
             scrollbar: { hidden: true, ...tabs.scrollbar, horizontal: true },
+            search: attributes[SHELL_SEARCH],
             sorting(strip: ReactiveArray<Surface>, group: string) {
                 strips.set(strip, group);
 
@@ -845,7 +906,7 @@ const shell = component(
                         ${sidebar(edges, edge, region(edge))}
                         ${options[edge]?.grip !== false && grip(edges, edge)}
                         ${options[edge]?.resizable && resizer(edges, edge)}
-                        ${toggle(edges, edge, attributes[SHELL_TOGGLE])}
+                        ${options[edge]?.toggle !== false && toggle(edges, edge, attributes[SHELL_TOGGLE])}
                     `)}
                     ${trees.bottom ? html`
                         <div class='shell-center'>
@@ -991,6 +1052,7 @@ const shell = component(
             >
                 <div
                     class='shell-parking'
+                    hidden
                     ${{
                         onconnect: (element: HTMLElement) => {
                             parking = element;
@@ -1041,7 +1103,7 @@ const shell = component(
             </div>
         `;
     },
-    { toggle: SHELL_TOGGLE }
+    { search: SHELL_SEARCH, toggle: SHELL_TOGGLE }
 );
 
 

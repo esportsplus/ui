@@ -48,7 +48,7 @@ const resized = (sizes: readonly number[], index: number, delta: number, length:
 // page-wide rule, which would restyle every element on press and on release.
 const separator = (axis: Axis, start: () => Update | null, attributes?: Attributes) => {
     let drag: Drag | null = null,
-        pointer = reactive({ dragging: false, offset: 0 });
+        pointer = reactive({ offset: 0 });
 
     function apply() {
         if (!drag?.dirty) {
@@ -74,8 +74,6 @@ const separator = (axis: Axis, start: () => Update | null, attributes?: Attribut
             current.target.releasePointerCapture(current.pointer);
         }
 
-        pointer.dragging = false;
-
         if (current.moved) {
             current.update(current.delta, true);
         }
@@ -96,7 +94,6 @@ const separator = (axis: Axis, start: () => Update | null, attributes?: Attribut
             role='separator'
             ${attributes}
             ${{
-                class: () => pointer.dragging && 'shell-handle--dragging',
                 onlostpointercapture: stop,
                 onpointercancel: stop,
                 onpointerdown: function(this: HTMLElement, e: PointerEvent) {
@@ -124,7 +121,6 @@ const separator = (axis: Axis, start: () => Update | null, attributes?: Attribut
                         target: this,
                         update
                     };
-                    pointer.dragging = true;
                 },
                 onpointermove: function(this: HTMLElement, e: PointerEvent) {
                     let bounds = drag?.pointer === e.pointerId ? drag.bounds : this.getBoundingClientRect();

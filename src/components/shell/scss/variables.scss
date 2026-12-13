@@ -1,6 +1,7 @@
 @use '/tokens';
-@use 'css-utilities/background';
+@use 'css-utilities/border';
 @use 'css-utilities/color';
+@use '../../../modifiers/scrollbar/scss/bar' as scrollbar;
 
 .shell {
     // Light every target a dragged tab can land on outside a tab strip, and the groups picked to zoom to.
@@ -8,7 +9,7 @@
     --drop-ring: var(--surface-border-active);
     // How far the tab strip and the sidebar toggles sit in from the layout's edges; the headers take their height from
     // their tabs and this, rather than a set height.
-    --inset: 6px;
+    --inset: 4px;
     // The space each sidebar takes at its edge: none while it is closed.
     --left: 0px;
     // The column a shrinking sidebar takes when fully open, kept while it closes so the frame can ease it to nothing.
@@ -17,7 +18,7 @@
     --left-keep: 0px;
     // How far a shifting sidebar moves the main area.
     --left-push: 0px;
-    // The column a shrinking sidebar takes beside the main area.
+    // The column an open, shrinking left sidebar takes, which the right's width makes room for.
     --left-room: 0px;
     // Each sidebar's width: '--space' until a resize sets '--{side}-size', held between the bounds and short of leaving
     // the main area less than its '--{side}-keep'. The left yields to the right's claim and the right takes what remains,
@@ -25,18 +26,17 @@
     --left-width: clamp(var(--sidebar-min-width), var(--left-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--left-keep) - var(--right-claim)));
     --main-min-width: 320px;
     --right: 0px;
-    --right-column: 0px;
     // The width an open, shrinking right sidebar takes before the left's, which the left makes room for.
     --right-claim: 0px;
+    --right-column: 0px;
     --right-keep: 0px;
     --right-push: 0px;
-    --right-room: 0px;
     --right-width: clamp(var(--sidebar-min-width), var(--right-size, var(--space)), min(var(--sidebar-max-width), 100% - var(--right-keep) - var(--left-room)));
     --sidebar-max-width: calc(100% - 88px);
-    --sidebar-min-width: 200px;
+    --sidebar-min-width: 320px;
     --slide-duration: 240ms;
     --slide-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-    --space: 280px;
+    --space: 320px;
     // The sidebar toggles' size, and the room the corner groups' headers leave for one: the toggle and its inset, with
     // half an inset more between it and the first tab.
     --toggle-size: 28px;
@@ -49,6 +49,10 @@
 
     &--left-open {
         --left: var(--left-width);
+    }
+
+    &--left-shrink {
+        --left-room: var(--left);
     }
 
     &--right-open {
@@ -68,49 +72,19 @@
         &--#{$side}-shrink {
             --#{$side}-column: var(--#{$side}-width);
             --#{$side}-keep: var(--main-min-width);
-            --#{$side}-room: var(--#{$side});
         }
     }
 
-    &-dock-target,
-    &-edge,
-    &-group--picked {
-        --background: var(--drop-background);
-        --ring-color: var(--drop-ring);
-        --ring-width: var(--border-width-500);
-    }
-
-
-    &-edge,
-    &-expand {
-        --z-index: 2;
-    }
 
     &-action {
+        @extend %color-text;
         --background-active: var(--surface-background-active);
         --background-hover: var(--surface-background-hover);
         --background-pressed: var(--surface-background-pressed);
-        --size: 28px;
-    }
-
-    // Both are buttons, whose own state variables sit at the same weight and are emitted again by every component that
-    // pulls the button in, so a later copy would reset them. Chained through '.button' so these win regardless of
-    // stylesheet order.
-    &-action,
-    &-add {
-        @extend %color-text;
-        --background-default: transparent;
         --border-radius: var(--border-radius-300);
         --padding-horizontal: var(--size-50);
-        --padding-vertical: 0;
-    }
-
-    // Lit by the tab strip's highlight, as the tabs are, so it stays transparent itself; the strip's active layer stays
-    // on the current tab, so while its menu is open it fills itself.
-    &-add {
-        --background-active: var(--surface-background-active);
-        --background-hover: transparent;
-        --background-pressed: transparent;
+        --padding-vertical: 0px;
+        --size: 28px;
     }
 
     &-body {
@@ -120,69 +94,61 @@
     &-dock {
         --background: var(--surface-background-default);
         --min-height: 80px;
-        --z-index: 3;
 
         &-target {
             --size: 48px;
-            --z-index: 45;
         }
     }
 
     &-edge {
         &-grip {
-            --handle-border-radius: var(--border-radius-200);
-            --handle-color: var(--surface-border-hover);
-            --handle-height: 10svh;
+            --background: var(--surface-border-hover);
+            --border-radius: var(--border-radius-200);
+            --height: 10svh;
             // Off the layout's edge until the pointer is on the strip.
-            --handle-inset: calc(var(--handle-width) * -1);
-            --handle-width: 3px;
-            --width: 24px;
-            --z-index: 30;
-        }
+            --inset: calc(var(--width) * -1);
+            --width: 3px;
+            --width--trigger: 24px;
 
-        &-grip:is(:active, :hover) {
-            --handle-color: var(--surface-border-active);
-            // Just inside the main area's edge.
-            --handle-inset: 3px;
+            &:is(:active, :hover) {
+                --background: var(--surface-border-active);
+                // Just inside the main area's edge.
+                --inset: 3px;
+            }
         }
     }
 
     &-handle {
-        @extend %background-state;
-        --background-default: var(--surface-border-default);
-        --background-hover: var(--surface-border-hover);
-        --background-pressed: var(--surface-border-pressed);
-        --line-width: 1px;
-        --pill-border-radius: var(--border-radius-200);
-        --pill-color: var(--surface-border-pressed);
-        --pill-length: 10svh;
-        --pill-opacity: 0;
-        --pill-scale: 0.8;
-        --pill-thickness: 3px;
-        --size: 8px;
+        @extend %border-state;
+        --background: var(--surface-border-active);
+        --border-color-default: var(--surface-border-default);
+        --border-color-hover: var(--surface-border-hover);
+        --border-color-pressed: var(--surface-border-default);
+        --border-radius: var(--border-radius-200);
+        --border-width: 1px;
+        --length: 10svh;
+        --opacity: 0;
+        --scale: 0.8;
+        --size: 4px;
         --surface-step: -1;
-        --z-index: 1;
-    }
+        --thickness: 3px;
 
-    &-handle:is(:active, :hover) {
-        --pill-opacity: 1;
-        --pill-scale: 1;
+        &:is(:active, :hover) {
+            --opacity: 1;
+            --scale: 1;
+        }
     }
 
     &-header {
         --gap-horizontal: calc(var(--size-300) / 4);
-        --gap-vertical: calc(var(--size-300) / 4);
-        --left: var(--toggle-space);
-        --padding-horizontal: calc(var(--size-300) / 2);
-        --right: var(--toggle-space);
     }
 
     &-launcher {
         --padding-horizontal: var(--size-500);
         --padding-vertical: var(--size-500);
 
-        // Chained through '.button' so these win regardless of stylesheet order.
-        &-add.button {
+        // Chained through '.button' so these win over the button's own regardless of stylesheet order.
+        &-add {
             @extend %color-text;
             --background-default: var(--surface-background-default);
             --border-radius: var(--border-radius-300);
@@ -192,8 +158,11 @@
         }
 
         &-content {
-            --gap-horizontal: 0px;
             --gap-vertical: var(--size-300);
+
+            &--compact {
+                --gap-vertical: var(--size-100);
+            }
         }
     }
 
@@ -212,30 +181,27 @@
 
     &-sidebar {
         --background: var(--surface-background-default);
-        --z-index: 31;
 
-        // A separator without a line, wider to grab, over the sidebar it resizes.
+        // A separator without a line, over the sidebar it resizes.
         &-resize {
-            --line-width: 0px;
-            --size: 12px;
-            --z-index: 32;
+            --border-width: 0px;
         }
     }
 
-    // The tab strip's highlight paints the hover and active fills, so tabs stay transparent themselves.
+    // The tab strip's highlight paints the hover and active fills, so tabs keep the button's transparent ones.
     &-tab {
         @extend %color-text;
-        --background-active: transparent;
-        --background-default: transparent;
-        --background-hover: transparent;
-        --background-pressed: transparent;
         --border-radius: var(--border-radius-300);
         --font-size: var(--font-size-200);
-        --gap-horizontal: calc(var(--size-300) / 4);
-        --gap-vertical: calc(var(--size-300) / 4);
+        --gap-horizontal: var(--size-100);
         --max-width: 144px;
-        --padding-horizontal: calc(var(--size-300) / 2);
-        --padding-vertical: 4px;
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
+
+        &--icon {
+            --background-active: var(--surface-background-active);
+            --padding-horizontal: var(--padding-vertical);
+        }
 
         &-close {
             @extend %color-text;
@@ -251,25 +217,34 @@
 
         // Clear at rest, without the fill or its shadow, so only hovering or pressing it shows its surface primary.
         // Chained through '.button' so it wins over the modifier regardless of stylesheet order.
-        &-close.button {
+        &-close {
             --background-default: transparent;
             --box-shadow-default: none;
         }
 
-        // Chained through '.icon' so it wins over the icon's own size regardless of stylesheet order.
+        &-count {
+            --color: var(--color-text-300);
+        }
+
         &-icon {
             --size: 14px;
         }
 
         // Room above and below the letters it trims to, so the truncation's clip leaves descenders whole.
         &-label {
+            --font-weight: var(--font-weight-400);
             --padding-vertical: 0.25em;
+        }
+
+        @include tokens.state(active) {
+            .shell-tab-label {
+                --font-weight: var(--font-weight-600);
+            }
         }
     }
 
     &-tabs {
-        --gap-horizontal: calc(var(--size-300) / 4);
-        --gap-vertical: calc(var(--size-300) / 4);
+        --gap-horizontal: calc(var(--inset) / 2);
 
         &-highlight {
             --background-active: var(--surface-background-active);
@@ -279,22 +254,20 @@
     }
 
     &-toggle {
-        --background-default: transparent;
-        --border-radius: var(--border-radius-400);
-        --color-default: var(--color-text-400);
-        --color-hover: var(--color-text-400);
         --color-pressed: var(--color-text-500);
-        --left: var(--inset);
         --padding-horizontal: 0px;
         --padding-vertical: 0px;
-        --right: var(--inset);
-        --size: var(--toggle-size);
-        --top: var(--inset);
-        --z-index: 40;
     }
 
     // A shell inside another lines its tabs up with the outer one's, and takes whatever inset the app gives that.
     .shell & {
         --inset: inherit;
     }
+}
+
+
+// A panel's root, a sidebar frame's and the launcher take the scrollbar modifier's bar when they scroll, without its
+// class. No specificity, so whatever a panel sets on its own scroller wins, the modifier included.
+:where(.shell-host > *, .shell-launcher, .shell-sidebar-frame > *) {
+    @include scrollbar.variables;
 }

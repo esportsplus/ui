@@ -1,5 +1,6 @@
 @use 'css-utilities/reset';
 @use 'css-utilities/text';
+@use '../../../modifiers/scrollbar/scss/bar' as scrollbar;
 @use 'variables';
 
 // Where a drag holds a sidebar, written by the script for the drag's length. Not inherited, so a layout nested in the
@@ -24,11 +25,18 @@
 $sidebar-space: (
     '--left', '--left-column', '--left-keep', '--left-push', '--left-room', '--left-size', '--left-width',
     '--main-min-width',
-    '--right', '--right-column', '--right-claim', '--right-keep', '--right-push', '--right-room', '--right-size',
-    '--right-width'
+    '--right', '--right-claim', '--right-column', '--right-keep', '--right-push', '--right-size', '--right-width'
 );
 
+// A single arrow the way a closed sidebar opens; platforms draw the resize fallbacks double-headed.
+@function arrow($path) {
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='#{$path}' stroke='white' stroke-width='5'/%3E%3Cpath d='#{$path}' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+}
+
 // Sized by what holds it: the groups' minimum widths would otherwise widen a grid or flex parent past its own width.
+// Its parts stack, from the bottom: separators (1), the groups' drop halves and expand buttons (2), a maximized dock
+// (3), the closed sidebars' grips (30), the sidebars (31) and their separators (32), the toggles (40) and the docks'
+// drop strips (45).
 .shell {
     contain: inline-size;
     display: flex;
@@ -77,29 +85,14 @@ $sidebar-space: (
     &-edge {
         pointer-events: none;
         position: absolute;
-        z-index: var(--z-index);
     }
 
-    // A surface's long-lived host adds no box, so its content lays out in the group's body.
-    &-host {
-        display: contents;
-    }
-
+    // After the tab strip, in from the header's end as the strip's tabs are from its start.
     &-action {
         flex: none;
         height: var(--size);
+        margin-inline-end: var(--inset);
         width: var(--size);
-    }
-
-    // As tall as the tabs beside it, which the strip stretches it to, and as wide.
-    &-add {
-        aspect-ratio: 1;
-        flex: none;
-    }
-
-    // Out of the strip once the group holds every kind it could add.
-    &-add[hidden] {
-        display: none;
     }
 
     &-body {
@@ -133,39 +126,44 @@ $sidebar-space: (
             background: var(--background);
             inset: 0;
             position: absolute;
-            z-index: var(--z-index);
-        }
-    }
-
-    // Strips along the layout's edges while a tab is dragged, so dropping it there docks it on that side: the bottom's
-    // spans the main area, a sidebar's the layout's height.
-    &-dock-target {
-        &--bottom {
-            bottom: 0;
-            height: var(--size);
-            left: var(--left);
-            right: var(--right);
+            z-index: 3;
         }
 
-        @each $side in 'left' 'right' {
-            &--#{$side} {
-                #{$side}: 0;
-                inset-block: 0;
-                width: var(--size);
+        // Strips along the layout's edges while a tab is dragged, so dropping it there docks it on that side: the bottom's
+        // spans the main area, a sidebar's the layout's height.
+        &-target {
+            z-index: 45;
+
+            &--bottom {
+                bottom: 0;
+                height: var(--size);
+                left: var(--left);
+                right: var(--right);
+            }
+
+            @each $side in 'left' 'right' {
+                &--#{$side} {
+                    #{$side}: 0;
+                    inset-block: 0;
+                    width: var(--size);
+                }
             }
         }
     }
 
-    // Lit while a dragged tab would land there, or picked to zoom to once the modifier is let go.
+    // Lit while a dragged tab would land there, or picked to zoom to once the modifier is let go. Set as themselves
+    // rather than through variables, which a picked group would hand down to everything inside it.
     &-dock-target.--over,
     &-edge.--over,
     &-group--picked {
-        background: var(--background);
-        box-shadow: inset 0 0 0 var(--ring-width) var(--ring-color);
+        background: var(--drop-background);
+        box-shadow: inset 0 0 0 var(--border-width-500) var(--drop-ring);
     }
 
     // Each half of a group toward its edge, lit while a dragged tab would split the group that way.
     &-edge {
+        z-index: 2;
+
         @each $side, $length, $axis in (bottom height inline, left width block, right width block, top height inline) {
             &--#{$side} {
                 #{$length}: 50%;
@@ -173,56 +171,50 @@ $sidebar-space: (
                 inset-#{$axis}: 0;
             }
         }
-    }
 
-    // A strip along a closed sidebar's edge. A single arrow the way the sidebar opens; platforms draw the resize
-    // fallbacks double-headed. Its handle waits off the layout until the pointer is on the strip, then comes to rest
-    // just inside the main area's edge.
-    &-edge-grip {
-        inset-block: 0;
-        position: absolute;
-        touch-action: none;
-        transition: visibility 0s var(--slide-duration);
-        user-select: none;
-        width: var(--width);
-        z-index: var(--z-index);
-
-        &--left {
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6' stroke='white' stroke-width='5'/%3E%3Cpath d='M4 12h15M13 6l6 6-6 6' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 12 12, e-resize;
-            left: 0;
-        }
-
-        &--right {
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11 6l-6 6 6 6' stroke='white' stroke-width='5'/%3E%3Cpath d='M20 12H5M11 6l-6 6 6 6' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 12 12, w-resize;
-            right: 0;
-        }
-
-        @each $side in 'left' 'right' {
-            &--#{$side}::before {
-                #{$side}: var(--handle-inset);
-            }
-        }
-
-
-        &:active {
-            cursor: grabbing;
-        }
-
-        // Its handle, centered on the layout until the pointer in the strip moves it; it stays where the pointer leaves
-        // it. Its inset eases rather than 'translate', which already carries the pointer's offset.
-        &::before {
-            background: var(--handle-color);
-            border-radius: var(--handle-border-radius);
-            content: '';
-            height: var(--handle-height);
+        // A strip along a closed sidebar's edge. Its handle waits off the layout until the pointer is on the strip, then
+        // comes to rest just inside the main area's edge.
+        &-grip {
+            inset-block: 0;
             position: absolute;
-            top: 50%;
-            transition:
-                background var(--transition-duration) var(--transition-timing-function),
-                left var(--slide-duration) var(--slide-timing-function),
-                right var(--slide-duration) var(--slide-timing-function);
-            translate: 0 calc(var(--offset, 0px) - 50%);
-            width: var(--handle-width);
+            touch-action: none;
+            transition: visibility 0s var(--slide-duration);
+            user-select: none;
+            width: var(--width--trigger);
+            z-index: 30;
+
+            @each $side, $path, $fallback in ('left' 'M4 12h15M13 6l6 6-6 6' e-resize, 'right' 'M20 12H5M11 6l-6 6 6 6' w-resize) {
+                &--#{$side} {
+                    cursor: arrow($path) 12 12, $fallback;
+                    #{$side}: 0;
+                }
+
+                &--#{$side}::before {
+                    #{$side}: var(--inset);
+                }
+            }
+
+
+            // Its handle, centered on the layout until the pointer in the strip moves it; it stays where the pointer leaves
+            // it. Its inset eases rather than 'translate', which already carries the pointer's offset.
+            &::before {
+                background: var(--background);
+                border-radius: var(--border-radius);
+                content: '';
+                height: var(--height);
+                position: absolute;
+                top: 50%;
+                transition:
+                    background var(--transition-duration) var(--transition-timing-function),
+                    left var(--slide-duration) var(--slide-timing-function),
+                    right var(--slide-duration) var(--slide-timing-function);
+                translate: 0 calc(var(--offset, 0px) - 50%);
+                width: var(--width);
+            }
+
+            &:active {
+                cursor: grabbing;
+            }
         }
     }
 
@@ -231,7 +223,7 @@ $sidebar-space: (
         @extend %reset-button;
         inset: 0;
         position: absolute;
-        z-index: var(--z-index);
+        z-index: 2;
     }
 
     // The sidebars either side of the center, each column the room a shrinking sidebar makes. Clipped, so a closed
@@ -271,21 +263,23 @@ $sidebar-space: (
         overflow: hidden;
         position: relative;
 
-        // Clears the sidebar toggle over its top corner: only the group under that corner, which the layout marks.
+        // Clears the sidebar toggle over its top corner: only the group under that corner, which the layout marks. Less
+        // the inset the tab strip, or the control after it, already keeps at that end.
         @each $side, $end in ('left': 'start', 'right': 'end') {
             &--inset-#{$side} > .shell-header {
-                padding-inline-#{$end}: var(--#{$side});
+                padding-inline-#{$end}: calc(var(--toggle-space) - var(--inset));
             }
         }
     }
 
-    // The line is the visible border; the separator around it is wider to grab, overlapping the panes on either side.
+    // The line is the visible border; the separator around it is wider to grab, overlapping the panes on either side by
+    // no more than the gap a scrollbar keeps from its pane's edge, so it takes none of the bar's presses.
     &-handle {
         flex-shrink: 0;
         position: relative;
         touch-action: none;
         user-select: none;
-        z-index: var(--z-index);
+        z-index: 1;
 
         &--x {
             cursor: col-resize;
@@ -297,16 +291,16 @@ $sidebar-space: (
                 inset-block: 0;
                 left: 50%;
                 translate: -50% 0;
-                width: var(--line-width);
+                width: var(--border-width);
             }
         }
 
 
         &--x::before {
-            height: var(--pill-length);
-            scale: 1 var(--pill-scale);
+            height: var(--length);
+            scale: 1 var(--scale);
             translate: -50% calc(var(--offset, 0px) - 50%);
-            width: var(--pill-thickness);
+            width: var(--thickness);
         }
 
         &--y {
@@ -316,7 +310,7 @@ $sidebar-space: (
             width: 100%;
 
             &::after {
-                height: var(--line-width);
+                height: var(--border-width);
                 inset-inline: 0;
                 top: 50%;
                 translate: 0 -50%;
@@ -324,19 +318,27 @@ $sidebar-space: (
         }
 
         &--y::before {
-            height: var(--pill-thickness);
-            scale: var(--pill-scale) 1;
+            height: var(--thickness);
+            scale: var(--scale) 1;
             translate: calc(var(--offset, 0px) - 50%) -50%;
-            width: var(--pill-length);
+            width: var(--length);
+        }
+
+        &::after {
+            background: var(--border-color);
+            content: '';
+            pointer-events: none;
+            position: absolute;
+            transition: background var(--transition-duration) var(--transition-timing-function);
         }
 
         // Its pill, growing out of the line under the pointer and following it along the separator.
         &::before {
-            background: var(--pill-color);
-            border-radius: var(--pill-border-radius);
+            background: var(--background);
+            border-radius: var(--border-radius);
             content: '';
             left: 50%;
-            opacity: var(--pill-opacity);
+            opacity: var(--opacity);
             pointer-events: none;
             position: absolute;
             top: 50%;
@@ -344,27 +346,19 @@ $sidebar-space: (
             transition-property: opacity, scale;
             transition-timing-function: var(--transition-timing-function);
         }
-
-        &::after {
-            background: var(--background);
-            content: '';
-            pointer-events: none;
-            position: absolute;
-            transition: background var(--transition-duration) var(--transition-timing-function);
-        }
-
-
-        &[hidden] {
-            display: none;
-        }
     }
 
+    // Without padding of its own: the tab strip keeps the inset inside itself, so its tabs scroll to the group's edges.
     &-header {
         align-items: center;
         display: flex;
         flex-shrink: 0;
-        gap: var(--gap-vertical) var(--gap-horizontal);
-        padding-inline: var(--padding-horizontal);
+        gap: var(--gap-horizontal);
+    }
+
+    // A surface's long-lived host adds no box, so its content lays out in the group's body.
+    &-host {
+        display: contents;
     }
 
     &-launcher {
@@ -385,13 +379,17 @@ $sidebar-space: (
             width: var(--size);
         }
 
-        // The mark centred over the menu.
+        // The mark centred over the menu; a search field in its place spans the menu's width.
         &-content {
             align-items: center;
             display: flex;
             flex-direction: column;
-            gap: var(--gap-vertical) var(--gap-horizontal);
+            gap: var(--gap-vertical);
             margin-block: auto;
+
+            > .search {
+                align-self: stretch;
+            }
         }
     }
 
@@ -420,18 +418,8 @@ $sidebar-space: (
         flex: none;
         height: var(--size);
         justify-content: center;
+        margin-inline-end: var(--inset);
         width: var(--size);
-    }
-
-    &-pane {
-        display: flex;
-        min-height: 0;
-        min-width: 0;
-        overflow: hidden;
-    }
-
-    &-parking {
-        display: none;
     }
 
     // A sidebar over its column, sliding in from its edge; overlaying or peeking, it shows over the main area, which keeps
@@ -450,7 +438,7 @@ $sidebar-space: (
         transition:
             translate var(--slide-duration) var(--slide-timing-function),
             content-visibility 0s var(--slide-duration) allow-discrete;
-        z-index: var(--z-index);
+        z-index: 31;
 
         // Follows the pointer for the length of a drag, shown even while closed so it can be pulled out.
         &--dragging {
@@ -475,11 +463,13 @@ $sidebar-space: (
             outline: none;
         }
 
-        // A separator straddling an open or peeking sidebar's inner border.
+        // A separator straddling an open or peeking sidebar's inner border. After the separator's own rule, which it
+        // ties in specificity, so it stacks over the sidebar it resizes.
         &-resize {
             display: none;
             inset-block: 0;
             position: absolute;
+            z-index: 32;
 
             @each $side in 'left' 'right' {
                 &--#{$side} {
@@ -495,6 +485,7 @@ $sidebar-space: (
             grid-template-rows: minmax(0, 1fr);
         }
 
+        // After each side's rule, which '--active' ties in specificity, so an open sidebar rests on its edge.
         &--active,
         &.--peek {
             content-visibility: visible;
@@ -503,11 +494,13 @@ $sidebar-space: (
         }
     }
 
+    // Clipped, so panes held at their least sizes never show past a split that is itself a pane.
     &-split {
         display: flex;
         height: 100%;
         min-height: 0;
         min-width: 0;
+        overflow: hidden;
         width: 100%;
 
         &--column {
@@ -522,21 +515,23 @@ $sidebar-space: (
 
     &-tab {
         flex: none;
-        gap: var(--gap-vertical) var(--gap-horizontal);
         max-width: var(--max-width);
         user-select: none;
 
-        &--icon.button {
-            aspect-ratio: 1;
-            justify-content: center;
-            padding-inline: 0;
-        }
-
-        &-close.button {
+        &-close {
             flex: none;
             height: var(--size);
             margin: -2px 2px;
             width: var(--size);
+        }
+
+        // A count among a tab's badges, after its title. Trimmed as the label is, so the two share a line.
+        &-count {
+            @extend %text-crop;
+            color: var(--color);
+            flex: none;
+            font-variant-numeric: tabular-nums;
+            margin-inline-start: 2px;
         }
 
         &-icon {
@@ -547,15 +542,22 @@ $sidebar-space: (
         &-label {
             @extend %text-crop, %text-truncate;
             flex: 1;
+            font-weight: var(--font-weight);
             min-width: 0;
             padding-block: var(--padding-vertical);
         }
 
-        // Tabs and their close buttons are buttons, whose own 'padding-inline' and 'width' sit in the same layer at the
-        // same weight and are emitted again by every component that pulls the button in, so a later copy would win.
-        // Chained through '.button' so these win regardless of stylesheet order.
-        &.button {
+        // Less room after the close button than before the title; an icon tab has neither. Chained through '.button', as
+        // the close button's rule is, so they win over the button's own 'padding-inline' and 'width' regardless of
+        // stylesheet order.
+        &:not(&--icon).button {
             padding-inline-end: calc(var(--padding-horizontal) / 2);
+        }
+
+        // The add tab, out of the strip once the group holds every kind it could add; a button's own 'display' would
+        // otherwise keep it there.
+        &[hidden] {
+            display: none;
         }
     }
 
@@ -563,24 +565,25 @@ $sidebar-space: (
         align-items: stretch;
         display: flex;
         flex: 1;
-        gap: var(--gap-vertical) var(--gap-horizontal);
+        gap: var(--gap-horizontal);
         min-width: 0;
         overflow: auto hidden;
-        padding-block: var(--inset);
+        padding: var(--inset);
         position: relative;
+        // A tab scrolled into view stops an inset short of the strip's edge, as the first and last rest.
+        scroll-padding-inline: var(--inset);
     }
 
     &-toggle {
-        display: flex;
-        height: var(--size);
+        height: var(--toggle-size);
         position: absolute;
-        top: var(--top);
-        width: var(--size);
-        z-index: var(--z-index);
+        top: var(--inset);
+        width: var(--toggle-size);
+        z-index: 40;
 
         @each $side in 'left' 'right' {
             &--#{$side} {
-                #{$side}: var(--#{$side});
+                #{$side}: var(--inset);
             }
         }
 
@@ -595,13 +598,17 @@ $sidebar-space: (
 // Custom properties inherit, so a sidebar's size changing on the layout would restyle every element in it on each frame
 // of a resize or a swipe. Only the frame and its children read the sizes, so they stop at whatever those hold. Without
 // weight, so a layout nested right there still sets its own.
-:where(.shell-parking, .shell-frame > .shell-center > *, .shell-frame > .shell-main > *, .shell-frame > .shell-sidebar > *) {
+:where(.shell-frame > :is(.shell-center, .shell-main, .shell-sidebar) > *) {
     @each $property in $sidebar-space {
         #{$property}: initial;
     }
 }
 
-// The frame follows a sidebar's border without easing for the length of its resize.
-.shell-frame:has(> .shell-handle--dragging) {
-    transition: none;
+
+
+
+// The bar itself: thin, without arrows, growing while its scroller is hovered. Only the roots are matched, a parent
+// away, rather than every scroller under a panel, which each element inside would be checked for.
+:where(.shell-host > *, .shell-launcher, .shell-sidebar-frame > *) {
+    @include scrollbar.look;
 }

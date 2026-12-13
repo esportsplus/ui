@@ -1,7 +1,8 @@
-import { computed, effect, read, ReactiveArray } from '@esportsplus/reactivity';
+import { computed, effect, reactive, read, ReactiveArray } from '@esportsplus/reactivity';
 import { html, type Attributes, type Renderable } from '@esportsplus/template';
 import highlight from '~/components/highlight';
 import icon from '~/components/icon';
+import field from '~/components/search/input';
 import sortable, { type SortableOptions } from '~/components/sortable';
 import tooltip from '~/components/tooltip';
 import type { Item } from '~/components/tooltip/menu';
@@ -15,6 +16,7 @@ import expand from '@esportsplus/ui/svg/expand.svg';
 import monitor from '@esportsplus/ui/svg/monitor.svg';
 import phone from '@esportsplus/ui/svg/phone.svg';
 import plus from '@esportsplus/ui/svg/plus.svg';
+import '~/components/search/scss/index.scss';
 
 
 type Catalog = Record<string, Kind>;
@@ -39,8 +41,11 @@ type Context = {
     empty: ((group?: string) => Renderable<unknown>) | undefined;
     // Whether the press holds the modifier that picks tabs to zoom to: ⌘ on Apple platforms, Ctrl elsewhere.
     held: (e: MouseEvent) => boolean;
-    // The add menu's rows for the group, actions last: what its add button and its launcher both offer.
-    items: (group?: string) => Item[];
+    // The add menu's rows for the group, actions last: what its add button and its launcher both offer. A launcher's
+    // 'query' narrows them to the rows it matches.
+    items: (group?: string, query?: () => string) => Item[];
+    // Whether a titled tab leads with its kind's icon; a tab that is its icon alone always shows it.
+    icon: boolean;
     // Tabs show their kind's icon alone, closing from their menu.
     icons: boolean;
     // Whether the group's header clears a sidebar toggle sitting over that corner.
@@ -54,6 +59,9 @@ type Context = {
     picked: (group: string) => boolean;
     // Each tab strip's scrollbar.
     scrollbar: ScrollbarOptions;
+    // Given, the launcher leads with a search field taking these attributes, which narrows its menu, in place of its
+    // plus.
+    search: Search | undefined;
     // How a group's tab strip sorts, shared by every strip so tabs move between them; 'strip' is the group's tabs.
     sorting: (strip: ReactiveArray<Surface>, group: string) => SortableOptions<Surface>;
     state: ReturnType<typeof state>;
@@ -88,6 +96,12 @@ type Kind = {
 
 type Live = () => { group: Group; layout: Layout };
 
+// What the launcher's search field keeps for itself: its tie to the launcher and the text it narrows the menu by.
+type Search = Omit<Parameters<typeof field>[0], 'onconnect' | 'query'> & {
+    onconnect?: never;
+    query?: never;
+};
+
 type Side = 'bottom' | 'left' | 'right' | 'top';
 
 
@@ -103,7 +117,7 @@ function copy(context: Context, surface: Surface) {
 
     return html`
         <div class='button --surface shell-tab --active ${only ? 'shell-tab--icon' : ''}'>
-            ${glyph(context, surface)}
+            ${(only || context.icon) && glyph(context, surface)}
             ${!only && html`<span class='shell-tab-label'>${() => title(context, surface)}</span>`}
         </div>
     `;
@@ -184,7 +198,7 @@ function tab(context: Context, live: Live, surface: Surface, attributes: Attribu
             }}
             ${own?.attributes}
         >
-            ${own?.icon ?? glyph(context, surface)}
+            ${own?.icon ?? ((only || context.icon) && glyph(context, surface))}
             ${!only && html`
                 <span class='shell-tab-label'>${label}</span>
                 ${own?.badges}
@@ -220,13 +234,16 @@ function title(context: Context, surface: Surface) {
 
 
 // The default panel: what an empty group or layout shows, the add menu itself, open in place in the middle of the
-// group; each kind's key opens it while this group is focused.
+// group; each kind's key opens it while this group is focused. With the layout's search attributes, a field over the
+// menu narrows it: '/' focuses the field, the arrows step from it into the rows and Enter opens the first row left.
 const launcher = (context: Context, group?: string) => {
     if (context.empty) {
         return context.empty(group);
     }
 
-    let kinds = context.addable;
+    let input: HTMLInputElement | undefined,
+        kinds = context.addable,
+        searching = context.search ? reactive({ query: '' }) : undefined;
 
     function current() {
         return group === undefined || context.state.layout.active === group;
@@ -246,9 +263,17 @@ const launcher = (context: Context, group?: string) => {
                         element.focus({ preventScroll: true });
                     }
                 },
-                // From the launcher itself the arrows step into the menu, which moves between its rows from there.
+                // From the launcher itself, or its search field, the arrows step into the menu, which moves between its
+                // rows from there; Enter in a field holding text opens the first row it left.
                 onkeydown: (e: KeyboardEvent) => {
-                    if (e.target !== e.currentTarget || e.defaultPrevented || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) {
+                    let enter = e.key === 'Enter' && e.target === input && !!searching?.query.trim();
+
+                    if (
+                        (e.target !== e.currentTarget && e.target !== input) ||
+                        e.defaultPrevented ||
+                        e.isComposing ||
+                        (!enter && e.key !== 'ArrowDown' && e.key !== 'ArrowUp')
+                    ) {
                         return;
                     }
 
@@ -257,7 +282,13 @@ const launcher = (context: Context, group?: string) => {
                         )].filter((row) => row.checkVisibility());
 
                     e.preventDefault();
-                    rows[e.key === 'ArrowDown' ? 0 : rows.length - 1]?.focus();
+
+                    if (enter) {
+                        rows[0]?.click();
+                    }
+                    else {
+                        rows[e.key === 'ArrowDown' ? 0 : rows.length - 1]?.focus();
+                    }
                 },
                 onwindowkeydown: (e: KeyboardEvent) => {
                     if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || !current()) {
@@ -270,6 +301,12 @@ const launcher = (context: Context, group?: string) => {
                         return;
                     }
 
+                    if (input && e.key === '/') {
+                        e.preventDefault();
+                        input.focus({ preventScroll: true });
+                        return;
+                    }
+
                     let entry = kinds.find(([, kind]) => kind.shortcut?.toLowerCase() === e.key.toLowerCase());
 
                     if (entry) {
@@ -279,9 +316,25 @@ const launcher = (context: Context, group?: string) => {
                 }
             }}
         >
-            <div class='shell-launcher-content'>
-                <span aria-hidden='true' class='button --surface shell-launcher-add'>${icon({ 'aria-hidden': 'true' }, plus)}</span>
-                ${tooltip.menu({ inline: true, items: context.items(group), [tooltip.menu.panel]: { 'aria-label': 'Add panel' } }, '')}
+            <div class='shell-launcher-content ${searching ? 'shell-launcher-content--compact' : ''}'>
+                ${searching
+                    ? field({
+                        'aria-label': 'Search panels',
+                        kbd: ['/'],
+                        placeholder: 'Search panels',
+                        ...context.search,
+                        onconnect: (element: HTMLInputElement) => {
+                            input = element;
+                        },
+                        query: searching
+                    })
+                    : html`<span aria-hidden='true' class='button --surface shell-launcher-add'>${icon({ 'aria-hidden': 'true' }, plus)}</span>`
+                }
+                ${tooltip.menu({
+                    inline: true,
+                    items: context.items(group, searching && (() => searching.query)),
+                    [tooltip.menu.panel]: { 'aria-label': 'Add panel' }
+                }, '')}
             </div>
         </div>
     `;
@@ -307,15 +360,18 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
         selected = computed(() => live().group.active),
         strip = new ReactiveArray<Surface>(group.surfaces),
         tabs: HTMLElement | undefined,
+        // Without a tab, the body shows the launcher.
+        vacant = () => live().group.surfaces.length === 0,
         list = sortable(strip, (surface, attributes) => tab(context, live, surface, attributes), {
             ...context.sorting(strip, group.id),
             drag: (surface) => copy(context, surface)
         });
 
     // Steps back a view, out of a maximized group or a zoom, from any group's header; with nothing to step out of,
-    // maximizes this group. A tab that handles its own double click takes it.
+    // maximizes this group. A tab that handles its own double click takes it, and one on a button in the header (an
+    // action, the add tab, a tab's close) is that button's.
     function maximize(e: MouseEvent) {
-        if (e.defaultPrevented || (e.target as HTMLElement).closest('.shell-action, .shell-add, .shell-tab-close')) {
+        if (e.defaultPrevented || (e.target as HTMLElement).closest('button')) {
             return;
         }
 
@@ -394,23 +450,25 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
                         }
                     }}
                 >
-                    ${highlight({ class: 'shell-tabs-highlight', target: ':is(.shell-tab, .shell-add)' })}
+                    ${highlight({ class: 'shell-tabs-highlight', target: '.shell-tab' })}
                     ${list.render()}
                     ${(context.actions.length > 0 || context.addable.length > 0) && html`
                         <button
                             aria-haspopup='menu'
                             aria-label='Add panel'
-                            class='button --surface shell-add'
+                            class='button --surface shell-tab shell-tab--icon'
                             title='Add panel'
                             type='button'
                             ${{
                                 'aria-expanded': () => String(context.adding(group.id)),
                                 class: () => context.adding(group.id) && '--active',
-                                hidden: () => !context.offering(group.id),
+                                // Out of the strip once the group holds every kind it could add, and while the
+                                // launcher below already shows the same menu open.
+                                hidden: () => !context.offering(group.id) || (vacant() && !context.empty),
                                 onclick: (e: MouseEvent) => context.choose(e, group.id)
                             }}
                         >
-                            ${icon({ 'aria-hidden': 'true' }, plus)}
+                            ${icon({ 'aria-hidden': 'true', class: 'shell-tab-icon' }, plus)}
                         </button>
                     `}
                 </div>
@@ -431,10 +489,7 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
                 `}
             </div>`}
             <div class='shell-body' ${context.body(group.id)}>
-                ${subtree(
-                    () => live().group.surfaces.length === 0,
-                    () => live().group.surfaces.length === 0 && launcher(context, group.id)
-                )}
+                ${subtree(vacant, () => vacant() && launcher(context, group.id))}
                 ${subtree(collapsed, () => collapsed() && html`
                     <button
                         aria-label='Expand this group'
@@ -450,4 +505,4 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
 
 
 export { group, launcher };
-export type { Catalog, Context, Kind };
+export type { Catalog, Context, Kind, Search };

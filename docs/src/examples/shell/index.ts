@@ -1,6 +1,6 @@
 import { effect, reactive, untrack } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
-import { icon, nav, shell } from '@esportsplus/ui/components';
+import { button, icon, nav, shell } from '@esportsplus/ui/components';
 import type { Catalog, Node, Placement, Surface } from '@esportsplus/ui/components/shell';
 import type { Entry } from 'docs/types';
 import arrow from '@esportsplus/ui/svg/arrow.svg';
@@ -71,10 +71,48 @@ const catalog: Catalog = {
 const NARROW = 480;
 
 
-function demo(root: Node | null = null, icons = false) {
+// An inbox whose tab counts its unread messages after its title, as a 'shell-tab-count' among the tab's badges.
+function counts() {
+    let mail = reactive({ unread: 3 });
+
     return html`
         <div class='shell-demo'>
-            ${shell({ catalog, icons, state: responsive(shell.state({ root })) })}
+            ${shell({
+                catalog: {
+                    ...catalog,
+                    inbox: {
+                        ...catalog.inbox,
+                        render: () => html`
+                            <div class='shell-demo-surface'>
+                                <span class='shell-demo-count'>${() => mail.unread}</span>
+                                <div class='shell-demo-row'>
+                                    <button class='button --surface button--tactile' type='button' onclick='${() => mail.unread++}'>New message</button>
+                                    <button class='button --surface button--tactile' type='button' onclick='${() => (mail.unread = 0)}'>Mark all read</button>
+                                </div>
+                            </div>
+                        `,
+                        tab: () => ({
+                            badges: () => html`<span class='shell-tab-count'>${() => mail.unread.toLocaleString('en-US')}</span>`
+                        })
+                    }
+                },
+                state: responsive(shell.state({
+                    root: {
+                        active: 'inbox',
+                        id: 'group-1',
+                        kind: 'group',
+                        surfaces: [{ id: 'inbox', kind: 'inbox' }, { id: 'readme', kind: 'readme' }, { id: 'notes', kind: 'notes' }]
+                    }
+                }))
+            })}
+        </div>
+    `;
+}
+
+function demo(root: Node | null = null, options: Omit<Parameters<typeof shell>[0], 'catalog' | 'state'> = {}) {
+    return html`
+        <div class='shell-demo'>
+            ${shell({ catalog, ...options, state: responsive(shell.state({ root })) })}
         </div>
     `;
 }
@@ -111,7 +149,7 @@ function frames() {
     }
 
     return html`
-        <div class='shell-demo shell-demo--frames'>
+        <div class='shell-demo shell-demo--stacked'>
             <div class='shell-demo-bar'>
                 <button
                     class='button --surface shell-demo-back'
@@ -222,6 +260,47 @@ function responsive(state: ReturnType<typeof shell.state>) {
     return state;
 }
 
+// Sidebars without the layout's corner toggles, opened through the state from a bar of the app's own; with none to
+// clear, the corner groups' tabs start at their edges.
+function toggles() {
+    let state = responsive(shell.state({
+            open: { right: false },
+            root: {
+                children: [
+                    docked('group-1', 'left', [{ id: 'inbox', kind: 'inbox' }]),
+                    { active: 'readme', id: 'group-2', kind: 'group', surfaces: [{ id: 'readme', kind: 'readme' }, { id: 'notes', kind: 'notes' }] },
+                    docked('group-3', 'right', [{ id: 'counter-1', kind: 'counter' }])
+                ],
+                direction: 'row',
+                id: 'split-1',
+                kind: 'split',
+                sizes: [0.25, 0.5, 0.25]
+            }
+        }));
+
+    return html`
+        <div class='shell-demo shell-demo--stacked'>
+            <div class='shell-demo-bar'>
+                ${(['left', 'right'] as const).map((edge) => button.sidebar({
+                    'aria-label': edge === 'left' ? 'Inbox' : 'Details',
+                    class: 'shell-demo-toggle',
+                    onclick: () => state.toggle(edge),
+                    open: () => state.layout[edge].open,
+                    side: edge
+                }))}
+            </div>
+            ${shell({
+                catalog,
+                sidebars: {
+                    left: { label: 'Inbox', resizable: true, toggle: false },
+                    right: { label: 'Details', resizable: true, toggle: false }
+                },
+                state
+            })}
+        </div>
+    `;
+}
+
 // A static navigation on the left, a single surface that stays put, and a tabbed sidebar on the right that peeks
 // while the pointer rests on its edge.
 function sidebars() {
@@ -314,12 +393,37 @@ export default {
                     { id: 'counter-1', kind: 'counter' },
                     { id: 'inbox', kind: 'inbox' }
                 ]
-            }, true),
+            }, { icons: true }),
             title: 'icons'
+        },
+        {
+            render: () => demo({
+                active: 'readme',
+                id: 'group-1',
+                kind: 'group',
+                surfaces: [
+                    { id: 'readme', kind: 'readme' },
+                    { id: 'notes', kind: 'notes' },
+                    { id: 'inbox', kind: 'inbox' }
+                ]
+            }, { tabs: { icon: true } }),
+            title: 'tab icons'
+        },
+        {
+            render: counts,
+            title: 'tab counts'
+        },
+        {
+            render: toggles,
+            title: 'own toggles'
         },
         {
             render: () => demo(),
             title: 'empty'
+        },
+        {
+            render: () => demo(null, { [shell.search]: { placeholder: 'Find a panel' } }),
+            title: 'empty with search'
         }
     ]
 } satisfies Entry;

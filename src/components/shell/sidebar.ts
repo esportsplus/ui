@@ -40,6 +40,9 @@ type Options = {
     // An open or peeking sidebar's inner border drags to resize it, between the layout's '--sidebar-min-width' and
     // '--sidebar-max-width', and never past leaving the main area '--main-min-width'.
     resizable?: boolean;
+    // The sidebar's toggle sits in its top corner unless false, for an app that opens it from a control of its own
+    // through the state; no header then keeps room for a toggle.
+    toggle?: boolean;
 };
 
 // What the toggle keeps for itself: its sidebar ties and the sidebar button's own handlers and state.
