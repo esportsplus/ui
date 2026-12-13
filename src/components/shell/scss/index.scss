@@ -521,7 +521,7 @@ $sidebar-space: (
         &-close {
             flex: none;
             height: var(--size);
-            margin: -2px 2px;
+            margin: -2px 2px -2px 1px;
             width: var(--size);
         }
 
