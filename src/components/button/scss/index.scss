@@ -206,6 +206,42 @@
 
     // Pulled out by its own padding plus half a line, so its label's first line centres on the positioned container's
     // corner.
+    &--star {
+        @include tokens.state(active) {
+            > .icon {
+                fill: currentColor;
+            }
+        }
+
+        // One spring played in two halves, split at its 30% squash. Released, it starts 30% in, from the squash.
+        &-spring {
+            animation: button--star-spring var(--spring-duration) var(--spring-timing-function) calc(var(--spring-duration) * -0.3);
+
+
+            // The same frames under a second name, so a toggle without a press (Enter) restarts the release.
+            @include tokens.state(active) {
+                animation-name: button--star-spring-active;
+            }
+
+            // Held, it plays the first 30% and stays at the squash. After the state above, which it ties in
+            // specificity, so a press restarts the spring whichever name was running.
+            &:active {
+                animation: button--star-spring-press var(--spring-duration) var(--spring-timing-function) 0s 0.3 forwards;
+
+
+                // A 0s duration would still hold the squash, as a jump.
+                @media (prefers-reduced-motion: reduce) {
+                    animation: none;
+                }
+            }
+        }
+
+        // Outlined until active; the stroke stays on so both states are the same size.
+        > .icon {
+            fill: none;
+        }
+    }
+
     &--top {
         @each $side in 'left' 'right' {
             &-#{$side} {
@@ -351,6 +387,27 @@
     isolation: isolate;
 }
 
+
+// Squashes, overshoots, then settles.
+@each $name in button--star-spring, button--star-spring-active, button--star-spring-press {
+    @keyframes #{$name} {
+        0%, 100% {
+            scale: 1;
+        }
+        30% {
+            scale: 0.8;
+        }
+        55% {
+            scale: 1.12;
+        }
+        75% {
+            scale: 0.95;
+        }
+        90% {
+            scale: 1.02;
+        }
+    }
+}
 
 @keyframes button-icon-draw {
     to {

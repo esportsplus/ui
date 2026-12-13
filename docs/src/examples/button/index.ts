@@ -257,6 +257,22 @@ export default {
             title: 'sidebar'
         },
         {
+            render: () => {
+                let state = reactive({ off: false, on: true });
+
+                return html`
+                    <div style='${row}'>
+                        ${(['off', 'on'] as const).map((key) => button.star({
+                            active: () => state[key],
+                            'aria-label': () => state[key] ? 'Unstar' : 'Star',
+                            onclick: () => state[key] = !state[key]
+                        }))}
+                    </div>
+                `;
+            },
+            title: 'star'
+        },
+        {
             render: () => split(true),
             title: 'split with highlight'
         },

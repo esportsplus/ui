@@ -4,6 +4,7 @@ import kbd from './kbd';
 import morph from './morph';
 import sidebar from './sidebar';
 import split from './split';
+import star from './star';
 import '~/modifiers/disabled/scss/index.scss';
 import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
@@ -15,8 +16,9 @@ const button: {
     kbd: typeof kbd,
     morph: typeof morph,
     sidebar: typeof sidebar,
-    split: typeof split
-} = { copy, faces, kbd, morph, sidebar, split };
+    split: typeof split,
+    star: typeof star
+} = { copy, faces, kbd, morph, sidebar, split, star };
 
 
 export default button;

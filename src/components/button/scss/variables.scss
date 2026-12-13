@@ -165,6 +165,28 @@
         }
     }
 
+    &--star {
+        @include tokens.state(active) {
+            > .icon {
+                --color: var(--color-active);
+            }
+        }
+
+        &-spring {
+            --spring-duration: 450ms;
+            --spring-timing-function: ease-out;
+
+
+            @media (prefers-reduced-motion: reduce) {
+                --spring-duration: 0s;
+            }
+        }
+
+        > .icon {
+            --color-active: var(--color-yellow-400);
+        }
+    }
+
     &--surface {
         @extend %background-surface, %border-surface, %color-text;
 
