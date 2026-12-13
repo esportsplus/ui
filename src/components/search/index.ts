@@ -13,4 +13,5 @@ const search: {
 
 
 export default search;
-export type { Hint as DrawerHint, State as DrawerState } from './drawer';
+export type { Hint as DrawerHint, Row as DrawerRow, State as DrawerState } from './drawer';
+export type { Query as InputQuery } from './input';

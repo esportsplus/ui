@@ -95,8 +95,7 @@ export default {
         },
         {
             render: (style: string) => {
-                let filter = reactive({ query: '' }),
-                    state = reactive({ active: false });
+                let state = reactive({ active: false, query: '' });
 
                 return html`
                     <div style='${WIDTH} min-height: 340px;'>
@@ -104,9 +103,6 @@ export default {
                             {
                                 [search.drawer.field]: {
                                     class: style,
-                                    oninput: (e: Event) => {
-                                        filter.query = (e.currentTarget as HTMLInputElement).value.trim().toLowerCase();
-                                    },
                                     placeholder: 'Search components…'
                                 },
                                 backdrop: true,
@@ -129,7 +125,7 @@ export default {
                                                     onclick: () => {
                                                         state.active = false;
                                                     },
-                                                    visible: () => page.toLowerCase().includes(filter.query)
+                                                    visible: () => page.toLowerCase().includes(state.query.trim().toLowerCase())
                                                 }))
                                             }],
                                             label: 'Components'

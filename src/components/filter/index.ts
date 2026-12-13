@@ -443,6 +443,9 @@ export default <T>({ filters, height = false, items, label, state = reactive({ a
         select,
         state,
         status,
+        // Whether the active filter matches the item: read when needed rather than bound, as it changes with the filter
+        // before the item finishes fading out.
+        visible: (index: number) => shown[index] !== false,
         trigger: (filter: Filter<T>, index: number): Attributes => ({
             'aria-checked': () => String(state.active === filter.id),
             'aria-label': `${filter.label}, ${counts[filter.id]} of ${items.length}`,
