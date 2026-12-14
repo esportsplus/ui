@@ -72,10 +72,13 @@ type Context = {
 type Kind = {
     // Offered by the add menu and the launcher unless false, for kinds that only open from elsewhere.
     addable?: boolean;
+    // Whether this kind's tabs keep the layout's close rows under its own menu; false for a kind that closes its tabs its
+    // own way, whose menu then stands alone.
+    defaults?: boolean;
     description?: string;
     icon?: string;
-    // The tab menu for this kind's surfaces, in place of the layout's own; 'subject' reads the group and surface it opened
-    // on, for the state's close actions.
+    // Rows for this kind's tabs, above the layout's close rows; 'subject' reads the group and surface it opened on, for
+    // the state's close actions. Place a divider item where the two should be set apart.
     menu?: (subject: () => { group: string; surface: string }) => Item[];
     // Each open adds another surface of this kind, rather than showing the one already open.
     multiple?: boolean;

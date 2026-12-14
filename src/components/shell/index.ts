@@ -12,6 +12,10 @@ import state, { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit
 import { resized, separator } from './resize';
 import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle, type View } from './sidebar';
 import subtree from './subtree';
+import closeAll from '@esportsplus/ui/svg/close-all.svg';
+import closeOthers from '@esportsplus/ui/svg/close-others.svg';
+import closeRight from '@esportsplus/ui/svg/close-right.svg';
+import close from '@esportsplus/ui/svg/close.svg';
 import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
@@ -51,9 +55,10 @@ type A = Attributes & {
     // The add menu's submenus by key, for kinds naming one.
     submenus?: Record<string, { icon?: string; label: string }>;
     // Every group's tab strip: 'icon' leads each titled tab with its kind's icon, which otherwise marks the kind in the
-    // add menu alone (a kind's own tab icon always shows, as do the tabs of 'icons'); 'scrollbar' goes over the strip's
-    // own hidden horizontal bar, such as 'fade' for edge shadows.
-    tabs?: { icon?: boolean; scrollbar?: Scrollbar };
+    // add menu alone (a kind's own tab icon always shows, as do the tabs of 'icons'); 'menu.icons' leads each of the tab
+    // menu's close rows with its icon; 'scrollbar' goes over the strip's own hidden horizontal bar, such as 'fade' for
+    // edge shadows.
+    tabs?: { icon?: boolean; menu?: { icons?: boolean }; scrollbar?: Scrollbar };
 };
 
 type Host = { dispose: VoidFunction; element: HTMLElement };
@@ -957,17 +962,25 @@ const shell = component(
             `;
         }
 
-        // The layout's own items, then each kind's: a kind with a menu of its own shows only that on its tabs.
-        let kind = () => findSurface(state.layout.root, subject.surface)?.kind ?? '',
-            own = () => !!catalog[kind()]?.menu,
+        // Each kind's own rows, then the layout's close rows, which a kind with 'defaults: false' leaves out. With
+        // 'tabs.menu.icons' each close row leads with its icon.
+        let glyph = (svg: string): Pick<Row, 'icon'> => tabs.menu?.icons ? { icon: () => icon({ 'aria-hidden': 'true' }, svg) } : {},
+            kind = () => findSurface(state.layout.root, subject.surface)?.kind ?? '',
+            own = () => catalog[kind()]?.defaults === false,
             items: Item[] = [
-                { hidden: own, label: 'Close', onselect: () => void state.close(subject.surface) },
+                ...Object.entries(catalog).flatMap(([name, entry]) => (entry.menu?.(() => ({ group: subject.group, surface: subject.surface })) ?? []).map((item) => ({
+                    ...item,
+                    hidden: () => kind() !== name || (typeof item.hidden === 'function' ? !!item.hidden() : !!item.hidden)
+                }))),
+                { ...glyph(close), hidden: own, label: 'Close', onselect: () => void state.close(subject.surface) },
                 {
+                    ...glyph(closeOthers),
                     hidden: () => own() || (findGroup(state.layout.root, subject.group)?.surfaces.length ?? 0) <= 1,
                     label: 'Close Others',
                     onselect: () => void state.closeOthers(subject.group, subject.surface)
                 },
                 {
+                    ...glyph(closeRight),
                     hidden: () => {
                         let surfaces = findGroup(state.layout.root, subject.group)?.surfaces ?? [];
 
@@ -976,11 +989,7 @@ const shell = component(
                     label: 'Close to the Right',
                     onselect: () => void state.closeRight(subject.group, subject.surface)
                 },
-                { hidden: own, label: 'Close All', onselect: () => void state.closeGroup(subject.group) },
-                ...Object.entries(catalog).flatMap(([name, entry]) => (entry.menu?.(() => ({ group: subject.group, surface: subject.surface })) ?? []).map((item) => ({
-                    ...item,
-                    hidden: () => kind() !== name || (typeof item.hidden === 'function' ? !!item.hidden() : !!item.hidden)
-                })))
+                { ...glyph(closeAll), hidden: own, label: 'Close All', onselect: () => void state.closeGroup(subject.group) }
             ],
             last = '';
 

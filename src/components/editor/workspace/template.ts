@@ -1189,6 +1189,9 @@ const workspace = ({
         explorer: { addable: false, render: explorer, title: 'File explorer' },
         file: {
             addable: false,
+            // Closes through the workspace, which checks unsaved drafts first, so its menu stands in for the layout's close
+            // rows.
+            defaults: false,
             menu: strip.menu,
             render: file,
             tab: (surface) => {

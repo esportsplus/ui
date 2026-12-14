@@ -9,6 +9,7 @@ import file from '@esportsplus/ui/svg/file-text.svg';
 import gear from '@esportsplus/ui/svg/gear.svg';
 import inbox from '@esportsplus/ui/svg/inbox.svg';
 import pencil from '@esportsplus/ui/svg/pencil.svg';
+import pin from '@esportsplus/ui/svg/pin.svg';
 import 'docs/examples/shell/scss/index.scss';
 
 
@@ -289,6 +290,53 @@ function grid(rows: number, columns: number): Node {
 }
 
 // Each demo picks its sidebars' style and its tree from its own width.
+// The notes' own rows sit above the layout's close rows, a divider between; 'tabs.menu.icons' leads each close row with
+// its icon. Right-click a tab to compare the notes' menu with another's.
+function menus() {
+    let notes = reactive({ pinned: false });
+
+    return html`
+        <div class='shell-demo'>
+            ${shell({
+                catalog: {
+                    ...catalog,
+                    notes: {
+                        ...catalog.notes,
+                        menu: () => [
+                            {
+                                hidden: () => notes.pinned,
+                                icon: () => icon({ 'aria-hidden': 'true' }, pin),
+                                label: 'Pin',
+                                onselect: () => {
+                                    notes.pinned = true;
+                                }
+                            },
+                            {
+                                hidden: () => !notes.pinned,
+                                icon: () => icon({ 'aria-hidden': 'true' }, pin),
+                                label: 'Unpin',
+                                onselect: () => {
+                                    notes.pinned = false;
+                                }
+                            },
+                            { divider: true }
+                        ]
+                    }
+                },
+                state: responsive(shell.state({
+                    root: {
+                        active: 'notes',
+                        id: 'group-1',
+                        kind: 'group',
+                        surfaces: [{ id: 'inbox', kind: 'inbox' }, { id: 'notes', kind: 'notes' }, { id: 'readme', kind: 'readme' }]
+                    }
+                })),
+                tabs: { menu: { icons: true } }
+            })}
+        </div>
+    `;
+}
+
 function responsive(state: ReturnType<typeof shell.state>) {
     effect(() => {
         let width = state.width;
@@ -462,6 +510,10 @@ export default {
         {
             render: counts,
             title: 'tab counts'
+        },
+        {
+            render: menus,
+            title: 'tab menu'
         },
         {
             render: toggles,
