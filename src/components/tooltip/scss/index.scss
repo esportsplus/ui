@@ -474,7 +474,8 @@
             width: var(--width);
 
 
-            &--covered::after {
+            // Qualified once more than the scrim it shows, so it wins wherever sorting places it.
+            &.tooltip-menu-panel--covered::after {
                 cursor: pointer;
                 opacity: 1;
                 pointer-events: auto;

@@ -110,7 +110,7 @@
         --offset: var(--size-200);
         --open-duration: 0.16s;
         --open-timing-function: cubic-bezier(0.2, 0, 0, 1);
-        --scrim: oklch(from var(--surface-shadow-color) 0 0 0 / calc(alpha * 6.4));
+        --scrim: oklch(from var(--surface-shadow-color) 0 0 0 / calc(alpha * 6));
         --viewport-margin: var(--size-200);
         --width: 17rem;
 
