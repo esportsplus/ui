@@ -195,7 +195,7 @@
         --font-size: var(--font-size-200);
         --gap-horizontal: var(--size-100);
         --max-width: 144px;
-        --padding-horizontal: var(--size-200);
+        --padding-horizontal: var(--size-300);
         --padding-vertical: var(--size-200);
 
         &--icon {
@@ -264,8 +264,8 @@
         --inset: inherit;
     }
 }
-
-
+
+
 // A panel's root, a sidebar frame's and the launcher take the scrollbar modifier's bar when they scroll, without its
 // class. No specificity, so whatever a panel sets on its own scroller wins, the modifier included.
 :where(.shell-host > *, .shell-launcher, .shell-sidebar-frame > *) {
