@@ -139,8 +139,12 @@
         }
     }
 
+    // Above and below the tabs, read by the strip and by the controls after it, which line up with the tabs through it.
+    // Set here rather than as the strip's padding, so the controls follow.
     &-header {
         --gap-horizontal: calc(var(--size-300) / 4);
+        --inset-bottom: var(--inset);
+        --inset-top: var(--inset);
     }
 
     &-launcher {

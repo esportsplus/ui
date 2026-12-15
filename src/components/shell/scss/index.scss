@@ -91,6 +91,7 @@ $sidebar-space: (
     &-action {
         flex: none;
         height: var(--size);
+        margin-block: var(--inset-top) var(--inset-bottom);
         margin-inline-end: var(--inset);
         width: var(--size);
     }
@@ -411,6 +412,8 @@ $sidebar-space: (
         width: 0;
     }
 
+    // Centred on the tabs rather than the header: its block margins match the strip's padding, however unevenly the
+    // strip is inset.
     &-mode {
         align-items: center;
         color: var(--color);
@@ -418,6 +421,7 @@ $sidebar-space: (
         flex: none;
         height: var(--size);
         justify-content: center;
+        margin-block: var(--inset-top) var(--inset-bottom);
         margin-inline-end: var(--inset);
         width: var(--size);
     }
@@ -568,7 +572,8 @@ $sidebar-space: (
         gap: var(--gap-horizontal);
         min-width: 0;
         overflow: auto hidden;
-        padding: var(--inset);
+        padding-block: var(--inset-top) var(--inset-bottom);
+        padding-inline: var(--inset);
         position: relative;
         // A tab scrolled into view stops an inset short of the strip's edge, as the first and last rest.
         scroll-padding-inline: var(--inset);
