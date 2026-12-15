@@ -13,12 +13,17 @@ import './scss/index.scss';
 
 type A = Attributes<HTMLDialogElement> & {
     [OVERLAY_HANDLE]?: Attributes;
+    // Whether it drags to dismiss (default true); off, it closes only by 'state', Escape or a press outside.
+    drag?: boolean;
     flow?: boolean;
     modal?: boolean;
     oncancel?: never;
     onclick?: never;
     onclose?: never;
     onconnect?: never;
+    // Asked before the overlay dismisses itself, by Escape, a press outside or a drag let go past its threshold;
+    // returning false keeps it open, a drag easing back home. A close through 'state' isn't asked.
+    ondismiss?: (reason: Dismissal) => boolean | void;
     ondisconnect?: never;
     onpointercancel?: never;
     onpointerdown?: never;
@@ -27,6 +32,8 @@ type A = Attributes<HTMLDialogElement> & {
     rail?: boolean;
     state?: { active: boolean };
 };
+
+type Dismissal = 'drag' | 'escape' | 'outside';
 
 type Layer = {
     dragging: boolean;
@@ -255,7 +262,7 @@ function view() {
 export default component(
     // The dialog is rendered only while it shows or plays its close, so its content comes as a function, rendered on
     // every open. A rail is always open and stays rendered.
-    function(this, { flow = false, modal = !flow, rail = false, state = reactive({ active: false }), ...attributes }: A, content: () => Renderable<unknown>) {
+    function(this, { drag: draggable = true, flow = false, modal = !flow, ondismiss, rail = false, state = reactive({ active: false }), ...attributes }: A, content: () => Renderable<unknown>) {
         let element: HTMLDialogElement | undefined,
             fill = 0,
             height = 0,
@@ -279,6 +286,11 @@ export default component(
                 state.height = undefined;
                 space = undefined;
             }
+        }
+
+        // Whether a dismissal the overlay starts itself goes ahead: 'ondismiss' keeps it open by returning false.
+        function dismissable(reason: Dismissal) {
+            return ondismiss?.(reason) !== false;
         }
 
         function settle(element: HTMLDialogElement, close: boolean, drag: Drag) {
@@ -364,7 +376,7 @@ export default component(
 
         let gesture = drag({
             begin: (e, element) => {
-                if (rail || e.button !== 0 || !state.active) {
+                if (rail || !draggable || e.button !== 0 || !state.active) {
                     return null;
                 }
 
@@ -418,7 +430,8 @@ export default component(
                     restack();
                 }
             },
-            release: (element, drag, dismiss) => settle(element as HTMLDialogElement, dismiss, drag)
+            // Asked before the throw, so one kept open snaps back rather than leaving the screen.
+            release: (element, drag, dismiss) => settle(element as HTMLDialogElement, dismiss && dismissable('drag'), drag)
         });
 
         // '--active' follows the dialog's own open and close rather than 'state.active': it has to land after
@@ -544,7 +557,7 @@ export default component(
                             }
                         }
                     }
-                    : { class: 'overlay--draggable', tabindex: -1 }}
+                    : { class: draggable && 'overlay--draggable', tabindex: -1 }}
                 ${this?.attributes}
                 ${attributes}
                 ${gesture}
@@ -566,12 +579,15 @@ export default component(
                     inert: !rail && (() => !self.shown || self.covered),
                     oncancel: (e) => {
                         e.preventDefault();
-                        state.active = false;
+
+                        if (dismissable('escape')) {
+                            state.active = false;
+                        }
                     },
                     onclick: (e) => {
                         let element = e.currentTarget as HTMLDialogElement;
 
-                        if (e.target === element && outside(element, e)) {
+                        if (e.target === element && outside(element, e) && dismissable('outside')) {
                             state.active = false;
                         }
                     },

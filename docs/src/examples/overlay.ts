@@ -95,7 +95,7 @@ function rail() {
     `;
 }
 
-function demo(variant: string, description: string, style = '') {
+function demo(variant: string, description: string, style = '', options: { drag?: boolean } = {}) {
     let state = reactive({ active: false });
 
     return html`
@@ -105,6 +105,7 @@ function demo(variant: string, description: string, style = '') {
 
         ${overlay(
             {
+                ...options,
                 class: `card ${variant}`,
                 state,
                 style: `--padding-horizontal: var(--size-500); --padding-vertical: var(--size-500); ${style}`
@@ -124,6 +125,50 @@ function demo(variant: string, description: string, style = '') {
     `;
 }
 
+
+// Escape, the backdrop or a drag only warns the first time, keeping it open, and closes it the second; the button,
+// through 'state', closes it at once.
+function guarded() {
+    let state = reactive({ active: false, warned: false });
+
+    return html`
+        <div class='button --surface' onclick='${() => { state.warned = false; state.active = true; }}'>
+            open overlay
+        </div>
+
+        ${overlay(
+            {
+                class: 'card overlay--s',
+                ondismiss: () => {
+                    if (state.warned) {
+                        return true;
+                    }
+
+                    state.warned = true;
+
+                    return false;
+                },
+                state,
+                style: '--padding-horizontal: var(--size-500); --padding-vertical: var(--size-500);'
+            },
+            () => html`
+                <h3 style='margin: 0 0 var(--size-400);'>Unsaved changes</h3>
+                <div class='preview-text'>
+                    ${() => state.warned
+                        ? 'Dismiss it again to close it and lose your changes.'
+                        : 'Drag it down, click the backdrop or press Esc: the first try is refused and it eases back.'}
+                </div>
+                <div
+                    class='button --surface'
+                    style='${BUTTON}'
+                    onclick='${() => state.active = false}'
+                >
+                    close
+                </div>
+            `
+        )}
+    `;
+}
 
 // Each sheet opens the next over itself; 'modal: false' keeps them, and the page they push back, inside the stage.
 function stacked(modal: boolean) {
@@ -219,6 +264,14 @@ export default {
         {
             render: () => demo('overlay--w overlay--floating', 'Inset from the edges, with every corner rounded.'),
             title: 'floating'
+        },
+        {
+            render: () => demo('overlay--s', "Doesn't drag: close it with the backdrop, Esc or the button below.", '', { drag: false }),
+            title: 'not draggable'
+        },
+        {
+            render: guarded,
+            title: 'asks before dismissing'
         },
         {
             render: () => contained('No backdrop, the page behind stays interactive, and it sits inside its positioned container.'),
