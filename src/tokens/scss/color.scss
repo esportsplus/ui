@@ -51,15 +51,17 @@ $themes: (
         ),
         surface: (
             active: 3,
-            border: 4.8,
             hover: 2,
-            lowered: 1.6,
             pressed: 3,
-            primary: 1.6,
-            raised: 1.6,
+
+            lowered: 2,
+            raised: 2,
+
+            border: 4.8,
+            primary: 2.4,
             shadow: (
                 depth: 0.24,
-                opacity: 8
+                opacity: 10
             )
         ),
         weights: (
@@ -75,15 +77,17 @@ $themes: (
         ),
         surface: (
             active: 2,
-            border: 4.8,
             hover: 1,
-            lowered: 1.6,
             pressed: 2,
-            primary: 3.2,
+
+            lowered: 2,
             raised: 1,
+
+            border: 6,
+            primary: 4,
             shadow: (
                 depth: 0.24,
-                opacity: 2
+                opacity: 4
             )
         ),
         weights: (
