@@ -65,9 +65,10 @@ const shared = (options: Parameters<typeof surface>[0] = {}) => {
 
 // A label with a help icon after it in place of the underline, the two a single trigger. It carries 'text' as its
 // 'data-tooltip', for the shared hint of whatever holds it; the icon takes the keyboard's focus and names the hint.
+// Short of room, the label trims with an ellipsis and the icon stays.
 const term = component(({ text, ...attributes }: Term, label) => html`
     <span class='tooltip--hint' data-tooltip='${text}' ${attributes}>
-        ${label}
+        <span class='tooltip-hint-label'>${label}</span>
         ${icon({ 'aria-label': text, class: 'tooltip-hint-icon', role: 'img', tabindex: '0' }, help)}
     </span>
 `);

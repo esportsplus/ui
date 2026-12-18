@@ -21,18 +21,14 @@ const KV_VALUE = Symbol.for('@esportsplus/ui/kv.value');
 
 // One key and its value: stacked, or with 'class: "kv--row"' on one line, a leader running from the key to the value.
 // The key gives way to the value, trimming with an ellipsis.
-const kv = ({ hint, key, value, ...attributes }: A) => {
-    let text = html`<span class='kv-key-text tooltip--hint-clipped'>${key}</span>`;
-
-    return html`
-        <div class='kv' ${attributes}>
-            <span class='kv-key' ${attributes[KV_KEY]}>
-                ${hint ? tooltip.hint.term({ text: hint }, text) : text}
-            </span>
-            <span class='kv-value' ${attributes[KV_VALUE]}>${value}</span>
-        </div>
-    `;
-};
+const kv = ({ hint, key, value, ...attributes }: A) => html`
+    <div class='kv' ${attributes}>
+        <span class='kv-key tooltip--hint-clipped' ${attributes[KV_KEY]}>
+            ${hint ? tooltip.hint.term({ text: hint }, key) : key}
+        </span>
+        <span class='kv-value' ${attributes[KV_VALUE]}>${value}</span>
+    </div>
+`;
 
 
 export default component(kv, { key: KV_KEY, value: KV_VALUE });

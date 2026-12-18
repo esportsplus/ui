@@ -75,12 +75,20 @@
             outline: var(--focus-width) solid var(--focus-color);
         }
 
+        // No wider than what holds it, so its label trims and the icon stays in view.
         &:has(> .tooltip-hint-icon) {
             align-items: center;
             display: inline-flex;
             gap: var(--gap-horizontal);
+            max-width: 100%;
+            min-width: 0;
             text-decoration: none;
         }
+    }
+
+    // A term's label, which trims with an ellipsis when the term is short of room.
+    &-hint-label {
+        @extend %text-truncate;
     }
 
     // Focused by keyboard, it rings; its label lightens it.

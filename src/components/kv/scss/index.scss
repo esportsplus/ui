@@ -30,21 +30,26 @@
         flex-direction: row;
         justify-content: space-between;
 
-        // The value keeps its width; the key gives way to it.
-        > .kv-value {
-            flex: none;
+        // The leader, between the key and the value: the pair's own, so the key stays a block that trims its text. The
+        // margin takes the gap before it back to the leader's own.
+        &::before {
+            border-top: var(--leader-width) var(--leader-style) var(--leader-color);
+            content: '';
+            flex: 1;
+            margin-inline-start: calc(var(--leader-margin-horizontal) - var(--gap-horizontal));
+            min-width: var(--leader-min-width);
+            order: 1;
         }
 
+        // The key gives way to the value, which keeps its width.
         > .kv-key {
-            flex: 1;
+            display: block;
+            flex: 0 1 auto;
+        }
 
-            &::after {
-                border-top: var(--leader-width) var(--leader-style) var(--leader-color);
-                content: '';
-                flex: 1;
-                margin-inline-start: var(--leader-margin-horizontal);
-                min-width: var(--leader-min-width);
-            }
+        > .kv-value {
+            flex: none;
+            order: 2;
         }
     }
 
@@ -68,17 +73,11 @@
         white-space: nowrap;
     }
 
-    // A key's text, in an element of its own so it trims with an ellipsis beside a help icon or a row's leader. With
-    // 'tooltip--hint-clipped' too, the shared hint of whatever holds the pair shows it in full while it is cut short.
-    &-key-text {
+    // A key trims with an ellipsis; a term in it trims its own label, keeping its help icon in view. With
+    // 'tooltip--hint-clipped' too, the shared hint of whatever holds the pair shows the key in full while it is cut
+    // short.
+    &-key {
         @extend %text-truncate;
-        display: block;
-    }
-
-    // A hint around the key's text shrinks with it, keeping its help icon in view.
-    &-key > .tooltip--hint {
-        max-width: 100%;
-        min-width: 0;
     }
 
     // Stacked, each is a block, so its text trims to its capitals and can ellipsize. 'text-box' trims a block's text
