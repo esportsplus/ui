@@ -92,13 +92,15 @@
 
         // A part of such a line trims itself, and a part laid out as a flex box, such as text led by an icon, holds
         // its text in children its own trim doesn't reach, so each of those trims too. Text directly in such a part is
-        // out of reach: wrap it.
-        > * {
+        // out of reach: wrap it. A tooltip's surface is a child of its trigger, so one in the key or value would be
+        // trimmed to a capital's height and overflow its own padding into a scrollbar; every child of a '.tooltip' is
+        // left out, whatever its kind.
+        > :not(.tooltip > *) {
             line-height: 1;
             min-width: 0;
             text-box: trim-both cap alphabetic;
 
-            > * {
+            > :not(.tooltip > *) {
                 text-box: trim-both cap alphabetic;
             }
         }
