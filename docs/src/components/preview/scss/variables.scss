@@ -77,7 +77,11 @@
         // Pulls the buttons down onto the card below, out of the page's gap.
         --overlap: calc(var(--size-200) - var(--spacer-200));
 
-
+        .highlight {
+            :where([data-theme='dark']) & {
+                --surface-step: 4;
+            }
+        }
         // Clears the buttons above it, so scrolling to the example still shows them. Qualified so it beats the card's
         // own scroll margin.
         + .preview.card {

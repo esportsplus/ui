@@ -281,7 +281,8 @@
             color: var(--color);
             font-size: var(--font-size);
             font-weight: var(--font-weight);
-            padding-inline-start: var(--padding-start);
+            padding: var(--padding-vertical) var(--padding-horizontal);
+            text-align: center;
         }
     }
 }

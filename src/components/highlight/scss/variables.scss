@@ -136,14 +136,6 @@
     // takes the active layer's, which shows at rest; the hover layer fills from it too.
     &.--surface {
         @extend %background-surface;
-
-
-        :where([data-theme='dark']) & {
-            --surface-step: 4;
-        }
-
-        :where([data-theme='light']) & {
-            --surface-step: 2;
-        }
+        --surface-step: 2;
     }
 }

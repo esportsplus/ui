@@ -161,6 +161,11 @@
         &-tabs.group--surface {
             --background: var(--surface-background-pressed);
             --border-radius: var(--border-radius-400);
+            --surface-step: 1;
+
+            > .highlight {
+                --surface-step: 0;
+            }
 
             // Chained through the group so it outranks the surface group's own sizes.
             > .notification-tooltip-tab {
@@ -173,6 +178,7 @@
                 // A row's inset less the tabs' own, so the first label starts where a row's content does.
                 --padding-horizontal: calc(var(--size-300) - var(--size-50));
                 --padding-vertical: var(--size-200);
+                --surface-step: 1;
             }
         }
 
@@ -181,7 +187,8 @@
             --color: var(--color-text-500);
             --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-500);
-            --padding-start: var(--size-300);
+            --padding-horizontal: 0;
+            --padding-vertical: var(--size-100);
         }
     }
 }
