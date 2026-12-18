@@ -39,10 +39,10 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
 
 
     &-badge {
+        @extend %text-numeric;
         display: flex;
         flex-shrink: 0;
         font-size: var(--badge-font-size);
-        font-variant-numeric: tabular-nums;
         font-weight: var(--badge-font-weight);
         gap: var(--gap-vertical) var(--gap-horizontal);
         margin-inline-start: auto;
@@ -113,9 +113,9 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
         }
 
         &-count {
+            @extend %text-numeric;
             color: var(--ignored-color);
             font-size: var(--badge-font-size);
-            font-variant-numeric: tabular-nums;
             font-weight: var(--badge-font-weight);
         }
 
@@ -184,10 +184,10 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
         }
 
         &-count {
+            @extend %text-numeric;
             color: var(--find-note-color);
             flex-shrink: 0;
             font-size: var(--find-note-font-size);
-            font-variant-numeric: tabular-nums;
             padding-inline: var(--padding-horizontal);
             white-space: nowrap;
 
@@ -339,7 +339,6 @@ $edge: calc(var(--file-tree-progress) * var(--motion-rows) * var(--row-height));
     &-name {
         @extend %text-truncate;
         color: var(--tone, inherit);
-        min-width: 0;
         text-decoration: var(--name-decoration, none);
     }
 

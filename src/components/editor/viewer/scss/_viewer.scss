@@ -1,3 +1,4 @@
+@use 'css-utilities/text';
 @use '../../code/scss/minimap';
 
 
@@ -41,11 +42,8 @@
     }
 
     &-filename {
+        @extend %text-truncate;
         font-weight: var(--font-weight-600);
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     &-fold {
@@ -157,7 +155,7 @@
 
     // '--digits' is set per render on the lines, so the width resolves here rather than on the root.
     &-number {
-        font-variant-numeric: tabular-nums;
+        @extend %text-numeric;
         text-align: end;
         width: calc(var(--digits) * 1ch + var(--padding-horizontal));
     }

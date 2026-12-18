@@ -376,7 +376,6 @@
         &-title {
             @extend %text-truncate;
             flex: 1;
-            min-width: 0;
         }
 
         // Trimmed to the capitals so centring lines them up with the row's icon whatever the font's line box; the
@@ -600,9 +599,8 @@
 
             &-bold,
             &-regular {
+                @extend %text-truncate;
                 grid-area: 1 / 1;
-                overflow: hidden;
-                text-overflow: ellipsis;
                 transition: opacity var(--open-duration) var(--open-timing-function);
             }
 

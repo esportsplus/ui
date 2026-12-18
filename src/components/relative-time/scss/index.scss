@@ -1,11 +1,12 @@
 @use '/tokens';
 @use 'css-utilities/hidden';
+@use 'css-utilities/text';
 @use 'variables';
 
 .relative-time {
+    @extend %text-numeric;
     color: var(--color);
     display: inline-flex;
-    font-variant-numeric: tabular-nums;
     font-weight: var(--font-weight);
     outline: none;
     transition: color var(--transition-duration) var(--transition-timing-function);

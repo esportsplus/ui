@@ -61,11 +61,10 @@
 
         &-id {
             @extend %font-geist-mono;
+            @extend %text-truncate;
             color: var(--muted-color);
             font-family: var(--font-family);
             font-size: var(--font-size-100);
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         &-key {

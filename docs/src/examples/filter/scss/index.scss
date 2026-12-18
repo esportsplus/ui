@@ -1,3 +1,4 @@
+@use 'css-utilities/text';
 
 
 .filter-demo {
@@ -11,9 +12,9 @@
     width: 100%;
 
     &-count {
+        @extend %text-numeric;
         color: var(--count-color);
         font-size: 0.84em;
-        font-variant: tabular-nums;
         opacity: var(--count-opacity);
     }
 
@@ -73,17 +74,15 @@
     }
 
     &-meta {
+        @extend %text-numeric;
         color: var(--color-text-300);
         font-size: var(--font-size-300);
-        font-variant: tabular-nums;
     }
 
     &-name {
+        @extend %text-truncate;
         font-size: var(--font-size-400);
         font-weight: var(--font-weight-500);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     &-trigger {

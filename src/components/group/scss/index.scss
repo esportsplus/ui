@@ -1,5 +1,6 @@
 @use 'css-utilities/absolute';
 @use 'css-utilities/group';
+@use 'css-utilities/text';
 @use 'variables';
 
 // Items in a row that wraps, spaced by the gap, as a grid of whatever they are. '--column' stacks a label, a control and
@@ -139,10 +140,10 @@
         // height to baseline, so the label's centering lands on the digits at any size, its own or the label's; the
         // font's ascent, descent and leading would otherwise sit unevenly above and below them.
         &-counter {
+            @extend %text-numeric;
             color: var(--color);
             flex: 0 0 auto;
             font-size: var(--font-size);
-            font-variant-numeric: tabular-nums;
             font-weight: var(--font-weight);
             line-height: 1;
             margin-inline-start: auto;

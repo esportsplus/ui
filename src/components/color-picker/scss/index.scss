@@ -1,6 +1,7 @@
 @use 'css-utilities/font/geist';
 @use 'css-utilities/hidden';
 @use 'css-utilities/layer';
+@use 'css-utilities/text';
 @use 'variables';
 
 .color-picker {
@@ -127,10 +128,10 @@
     // Qualified by the row so it wins over the reused input styles regardless of stylesheet order.
     &-fields > #{&}-alpha {
         @extend %font-geist-mono;
+        @extend %text-numeric;
         cursor: default;
         flex: 0 0 var(--width);
         font-family: var(--font-family);
-        font-variant-numeric: tabular-nums;
         justify-content: center;
         user-select: none;
     }
@@ -291,6 +292,6 @@
     }
 
     &-value {
-        font-variant-numeric: tabular-nums;
+        @extend %text-numeric;
     }
 }

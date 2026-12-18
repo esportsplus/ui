@@ -1,6 +1,7 @@
 @use 'css-utilities/absolute';
 @use 'css-utilities/hidden';
 @use 'css-utilities/icon';
+@use 'css-utilities/text';
 @use 'variables';
 
 .progress {
@@ -34,8 +35,8 @@
     }
 
     &-percent {
+        @extend %text-numeric;
         color: var(--color);
-        font-variant-numeric: tabular-nums;
     }
 
     &-status {
@@ -116,9 +117,9 @@
         }
 
         &-percent {
+            @extend %text-numeric;
             color: var(--color);
             display: flex;
-            font-variant-numeric: tabular-nums;
             transition-duration: var(--transition-duration);
             transition-property: filter, opacity;
             transition-timing-function: var(--transition-timing-function);

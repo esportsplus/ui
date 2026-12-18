@@ -1,4 +1,5 @@
 @use 'css-utilities/hidden';
+@use 'css-utilities/text';
 @use 'variables';
 
 .counter {
@@ -46,9 +47,9 @@
     }
 
     &-character {
+        @extend %text-numeric;
         display: grid;
         font-size: var(--font-size);
-        font-variant: tabular-nums;
         font-weight: var(--font-weight);
         height: 1lh;
         overflow: hidden;

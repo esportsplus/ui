@@ -46,13 +46,11 @@
             @extend %text-truncate;
             color: var(--color);
             margin-left: auto;
-            min-width: 0;
         }
 
         &-label {
             @extend %text-truncate;
             flex: none;
-            max-width: 100%;
         }
     }
 

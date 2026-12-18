@@ -1,4 +1,5 @@
 @use 'css-utilities/hidden';
+@use 'css-utilities/text';
 @use 'variables';
 
 // A container so its services measure the space it is given, not the whole-pixel width they snap down to.
@@ -55,7 +56,7 @@
 
         &-day,
         &-percentage {
-            font-variant-numeric: tabular-nums;
+            @extend %text-numeric;
         }
 
         &-axis {
@@ -90,12 +91,9 @@
 
         // Each caption change mounts a fresh node, so the entry animation replays per swap.
         &-message {
+            @extend %text-numeric;
             animation: uptime-service-message var(--enter-duration) var(--enter-timing-function);
-            font-variant-numeric: tabular-nums;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            @extend %text-truncate;
 
 
             &--active {

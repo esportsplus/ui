@@ -1,3 +1,4 @@
+@use 'css-utilities/text';
 @use 'variables';
 
 .heatmap {
@@ -136,7 +137,7 @@
 
     // Tabular figures, so the tooltip holds its width as the counts change cell to cell.
     .tooltip-shared {
-        font-variant-numeric: tabular-nums;
+        @extend %text-numeric;
     }
 }
 

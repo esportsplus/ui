@@ -1,5 +1,6 @@
 @use 'css-utilities/background';
 @use 'css-utilities/color';
+@use 'css-utilities/text';
 
 
 .chat {
@@ -15,9 +16,9 @@
         }
 
         &-status {
+            @extend %text-numeric;
             color: var(--color-text-300);
             font-size: var(--font-size-400);
-            font-variant-numeric: tabular-nums;
         }
     }
 

@@ -1,5 +1,6 @@
 @use '/tokens';
 @use 'css-utilities/disabled';
+@use 'css-utilities/text';
 @use 'variables';
 
 .pagination {
@@ -66,10 +67,10 @@
     }
 
     &-caption {
+        @extend %text-numeric;
         color: var(--color);
         flex-basis: 100%;
         font-size: var(--font-size);
-        font-variant-numeric: tabular-nums;
         text-align: center;
     }
 
@@ -153,7 +154,7 @@
     }
 
     &-page {
-        font-variant-numeric: tabular-nums;
+        @extend %text-numeric;
         min-width: var(--size);
 
 

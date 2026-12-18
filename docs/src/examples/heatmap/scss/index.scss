@@ -1,5 +1,6 @@
 @use 'css-utilities/background';
 @use 'css-utilities/color';
+@use 'css-utilities/text';
 
 
 .heatmap-demo {
@@ -15,8 +16,8 @@
     }
 
     &-count {
+        @extend %text-numeric;
         color: var(--color-text-500);
-        font-variant-numeric: tabular-nums;
         font-weight: var(--font-weight-600);
     }
 
@@ -38,9 +39,9 @@
     }
 
     &-status {
+        @extend %text-numeric;
         color: var(--color-text-300);
         font-size: var(--font-size-400);
-        font-variant-numeric: tabular-nums;
     }
 
     &-summary {

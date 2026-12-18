@@ -6,10 +6,10 @@
 
 
     &-count {
+        @extend %text-numeric;
         color: var(--color);
         flex-shrink: 0;
         font-size: var(--font-size);
-        font-variant-numeric: tabular-nums;
         user-select: none;
         white-space: nowrap;
     }
@@ -52,7 +52,6 @@
     &-label {
         @extend %text-truncate;
         flex: 1 1 auto;
-        min-width: 0;
     }
 
     &-list {

@@ -97,9 +97,9 @@
     }
 
     &--otp {
+        @extend %text-numeric;
         flex: 0 0 var(--size);
         font-family: var(--font-family);
-        font-variant-numeric: tabular-nums;
         font-weight: var(--font-weight);
         text-align: center;
         width: var(--size);
@@ -179,7 +179,7 @@
         // Its end mirrors the label's start: the group's measured inset plus the label's own padding, less the border
         // its padding already insets by.
         & > #{&}-field {
-            font-variant-numeric: tabular-nums;
+            @extend %text-numeric;
             padding-inline-end: calc(var(--start-inset) + var(--padding-end) - var(--border-width));
             text-align: var(--text-align);
         }

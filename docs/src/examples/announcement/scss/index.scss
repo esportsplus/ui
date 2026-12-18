@@ -1,5 +1,6 @@
 @use 'css-utilities/background';
 @use 'css-utilities/color';
+@use 'css-utilities/text';
 
 
 .announcement-demo {
@@ -199,17 +200,14 @@
     }
 
     &-text {
+        @extend %text-truncate;
         margin: 0;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     &-value {
+        @extend %text-numeric;
         color: var(--color-text-500);
         font-size: var(--font-size-400);
-        font-variant-numeric: tabular-nums;
         font-weight: var(--font-weight-500);
         margin: 0;
     }

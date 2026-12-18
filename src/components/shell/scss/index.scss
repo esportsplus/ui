@@ -531,10 +531,9 @@ $sidebar-space: (
 
         // A count among a tab's badges, after its title. Trimmed as the label is, so the two share a line.
         &-count {
-            @extend %text-crop;
+            @extend %text-crop, %text-numeric;
             color: var(--color);
             flex: none;
-            font-variant-numeric: tabular-nums;
             margin-inline-start: 2px;
         }
 
@@ -547,7 +546,6 @@ $sidebar-space: (
             @extend %text-crop, %text-truncate;
             flex: 1;
             font-weight: var(--font-weight);
-            min-width: 0;
             padding-block: var(--padding-vertical);
         }
 

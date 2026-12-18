@@ -1,4 +1,5 @@
 @use 'css-utilities/font/geist';
+@use 'css-utilities/text';
 @use 'variables';
 
 .usage-meter {
@@ -19,7 +20,7 @@
     &-breakdown,
     &-cost,
     &-count {
-        font-variant-numeric: tabular-nums;
+        @extend %text-numeric;
     }
 
     &-breakdown,

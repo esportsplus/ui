@@ -1,5 +1,6 @@
 @use '/tokens';
 @use 'css-utilities/hidden';
+@use 'css-utilities/text';
 @use 'minimap';
 
 .code-editor {
@@ -106,8 +107,8 @@
         }
 
         &-status {
+            @extend %text-numeric;
             color: var(--muted-color);
-            font-variant-numeric: tabular-nums;
             min-width: 6ch;
             text-align: center;
             white-space: nowrap;

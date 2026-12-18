@@ -1,3 +1,6 @@
+@use 'css-utilities/text';
+
+
 .diffs {
     background: var(--background);
     border: var(--border-width) solid var(--border-color);
@@ -86,11 +89,8 @@
     }
 
     &-filename {
+        @extend %text-truncate;
         font-weight: var(--font-weight-600);
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     &-gap {
@@ -132,9 +132,9 @@
     }
 
     &-number {
+        @extend %text-numeric;
         color: var(--muted-color);
         font-size: var(--font-size);
-        font-variant-numeric: tabular-nums;
         padding-inline: var(--padding-horizontal);
         text-align: end;
         user-select: none;

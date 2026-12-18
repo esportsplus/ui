@@ -122,16 +122,15 @@
 
 
             &-detail {
+                @extend %text-numeric;
                 color: var(--color);
                 flex: 0 0 auto;
                 font-size: var(--font-size);
-                font-variant-numeric: tabular-nums;
             }
 
             &-label {
                 @extend %text-truncate;
                 flex: 1;
-                min-width: 0;
             }
 
 
@@ -241,7 +240,6 @@
         &-value {
             @extend %text-truncate;
             flex: 1;
-            min-width: 0;
         }
     }
 

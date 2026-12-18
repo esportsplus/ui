@@ -128,6 +128,13 @@
         }
     }
 
+    // A figure: the app's number font where '--font-family--number' is set, its digits all one width so they hold still
+    // as they change.
+    &-numeric {
+        font-family: var(--font-family--number, inherit);
+        font-variant-numeric: tabular-nums;
+    }
+
     // The text keeps a translucent fill, so the clipped band behind it reads as a glint passing through the letters.
     // Prefixed, so the host component's own '--color' is left alone.
     &-shiny {
@@ -151,9 +158,12 @@
         }
     }
 
+    // One line, trimmed with an ellipsis. Clipped across only, so descenders and a cropped line's overhang still paint;
+    // 'min-width' lets it shrink as a flex or grid item, which a clip doesn't do by itself.
     &-truncate {
         max-width: 100%;
-        overflow: hidden;
+        min-width: 0;
+        overflow: clip visible;
         text-overflow: ellipsis;
         white-space: nowrap;
     }

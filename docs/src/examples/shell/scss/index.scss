@@ -1,3 +1,6 @@
+@use 'css-utilities/text';
+
+
 .shell-demo {
     border: 1px solid var(--surface-border-default);
     border-radius: var(--border-radius-400);
@@ -78,8 +81,8 @@
     }
 
     &-count {
+        @extend %text-numeric;
         font-size: var(--font-size-700);
-        font-variant-numeric: tabular-nums;
         font-weight: var(--font-weight-500);
     }
 

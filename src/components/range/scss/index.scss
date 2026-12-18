@@ -1,5 +1,6 @@
 @use '/tokens';
 @use 'css-utilities/disabled';
+@use 'css-utilities/text';
 @use 'variables';
 
 
@@ -261,9 +262,9 @@
         // the thumb rather than in it, so the thumb's scale never resizes it. Centred on its thumb until that would run
         // past the track, then held at the track's edge, which near an end lines it up with the thumb's own outer side.
         &-tip {
+            @extend %text-numeric;
             color: var(--color);
             font-size: var(--font-size);
-            font-variant-numeric: tabular-nums;
             font-weight: var(--font-weight);
             left: var(--center);
             top: calc(100% + var(--offset));
@@ -456,8 +457,8 @@
         // Edited in place. Chained through the inline edit's own parts so these win over them regardless of stylesheet
         // order.
         &-value {
+            @extend %text-numeric;
             font-size: var(--font-size);
-            font-variant-numeric: tabular-nums;
             font-weight: var(--font-weight);
 
 

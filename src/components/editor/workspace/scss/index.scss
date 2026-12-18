@@ -226,7 +226,6 @@
         &-title {
             @extend %text-truncate;
             color: var(--muted-color);
-            min-width: 0;
         }
     }
 
@@ -286,8 +285,6 @@
 
         &-message {
             @extend %text-truncate;
-            min-width: 0;
-
 
             &--error {
                 color: var(--error-color);
@@ -297,7 +294,6 @@
         &-path {
             @extend %text-truncate;
             flex: 1;
-            min-width: 0;
         }
 
         &-position {

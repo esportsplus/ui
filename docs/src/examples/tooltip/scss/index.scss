@@ -2,6 +2,7 @@
 @use 'css-utilities/color';
 @use 'css-utilities/flex';
 @use 'css-utilities/group';
+@use 'css-utilities/text';
 
 
 .tooltip {
@@ -53,8 +54,8 @@
         }
 
         &-count {
+            @extend %text-numeric;
             color: var(--color-text-500);
-            font-variant-numeric: tabular-nums;
             font-weight: var(--font-weight-600);
         }
 

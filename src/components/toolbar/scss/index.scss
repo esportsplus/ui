@@ -356,7 +356,6 @@
 
             &-name {
                 @extend %text-truncate;
-                min-width: 0;
             }
 
             // The scrim over the rows, as over a menu panel with a sub-panel open; the rows still take the pointer.

@@ -47,9 +47,9 @@
     }
 
     &-index {
+        @extend %text-numeric;
         color: var(--color);
         font-size: var(--font-size);
-        font-variant-numeric: tabular-nums;
         margin-inline-end: var(--gap-horizontal);
     }
 

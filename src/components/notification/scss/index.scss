@@ -4,6 +4,7 @@
 @use 'variables';
 
 .notification {
+    @extend %text-numeric;
     align-items: center;
     background: var(--background);
     border-radius: var(--border-radius);
@@ -11,7 +12,6 @@
     color: var(--color);
     display: inline-flex;
     font-size: var(--font-size);
-    font-variant-numeric: tabular-nums;
     font-weight: var(--font-weight);
     height: var(--size);
     justify-content: center;
@@ -256,8 +256,8 @@
 
             // After the label, trimmed to its capitals.
             &-count {
+                @extend %text-numeric;
                 color: var(--color);
-                font-variant-numeric: tabular-nums;
                 margin-left: var(--margin-left);
                 text-box: trim-both cap alphabetic;
             }

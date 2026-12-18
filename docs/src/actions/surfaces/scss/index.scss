@@ -1,4 +1,5 @@
 @use 'css-utilities/background';
+@use 'css-utilities/text';
 @use '../../../../../src/modifiers/surface/scss/functions' as surface;
 
 
@@ -59,10 +60,10 @@
         position: relative;
 
         &::before {
+            @extend %text-numeric;
             color: var(--color-text-300);
             content: counter(level);
             font-size: var(--font-size-200);
-            font-variant-numeric: tabular-nums;
             left: var(--size-200);
             position: absolute;
             top: var(--size-200);
@@ -159,10 +160,10 @@
         padding-bottom: var(--size-200);
 
         &::after {
+            @extend %text-numeric;
             color: var(--color-text-300);
             content: counter(level);
             font-size: var(--font-size-200);
-            font-variant-numeric: tabular-nums;
         }
     }
 
