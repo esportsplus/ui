@@ -17,7 +17,7 @@ type Row = {
     // Shown from the label and the help icon after it.
     hint?: string;
     label: Renderable<unknown>;
-    tone?: () => '' | 'down' | 'up' | 'warn';
+    tone?: () => '' | 'green' | 'primary' | 'red' | 'secondary' | 'yellow';
     value: Renderable<unknown>;
 };
 

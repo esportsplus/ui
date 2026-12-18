@@ -29,9 +29,9 @@ export default {
                 <div style='${WIDTH}'>
                     ${kv.rows([
                         { hint: 'Wallets holding the token', label: 'Holders', value: '469' },
-                        { hint: 'Share of supply held by the ten largest wallets', label: 'Top 10', tone: () => 'up', value: '12.85%' },
-                        { label: 'Snipers', tone: () => 'down', value: '3.97%' },
-                        { label: 'Dex paid', tone: () => 'warn', value: 'Unpaid' },
+                        { hint: 'Share of supply held by the ten largest wallets', label: 'Top 10', tone: () => 'green', value: '12.85%' },
+                        { label: 'Snipers', tone: () => 'red', value: '3.97%' },
+                        { label: 'Dex paid', tone: () => 'yellow', value: 'Unpaid' },
                         { label: 'Supply', value: '1B' }
                     ])}
                 </div>

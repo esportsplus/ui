@@ -29,10 +29,6 @@
 
     &-row {
         --gap-horizontal: var(--size-200);
-
-        &--sub {
-            --font-size: var(--font-size-300);
-        }
     }
 
     &-value {
@@ -40,15 +36,25 @@
         --font-weight: var(--font-weight-500);
         --gap-horizontal: var(--size-100);
 
-        &--down {
-            --color-default: var(--color-red-400);
-        }
-
-        &--up {
+        &--green {
             --color-default: var(--color-green-400);
         }
 
-        &--warn {
+        &--primary {
+            --color-default: var(--color-text-500);
+            --font-weight: var(--font-weight-600);
+        }
+
+        &--red {
+            --color-default: var(--color-red-400);
+        }
+
+        &--secondary {
+            --color-default: var(--color-text-300);
+            --font-weight: var(--font-weight-400);
+        }
+
+        &--yellow {
             --color-default: var(--color-yellow-400);
         }
     }
