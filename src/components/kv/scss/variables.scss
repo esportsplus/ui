@@ -1,25 +1,13 @@
 @use '/tokens';
 
 .kv {
-    --font-size: var(--font-size-400);
     --gap-horizontal: var(--size-200);
     --gap-vertical: 10px;
 
 
-    &--row {
-        --font-size: var(--font-size-300);
-    }
-
-
-    &-key,
-    &-value {
-        .icon {
-            --size: 12px;
-        }
-    }
-
     &-key {
         --color-default: var(--color-text-300);
+        --font-size: var(--font-size-300);
         --gap-horizontal: var(--size-100);
         --leader-color: var(--surface-border-default);
         --leader-margin-horizontal: var(--size-100);
@@ -30,21 +18,39 @@
 
     &-value {
         --color-default: currentColor;
+        --font-size: var(--font-size-400);
         --font-weight: var(--font-weight-500);
         --gap-horizontal: var(--size-100);
+    }
 
 
+    // After the key's and the value's own, which they replace at the same specificity.
+    &-key,
+    &-value {
         &--primary {
             --color-default: var(--color-text-500);
+            --font-size: var(--font-size-400);
             --font-weight: var(--font-weight-600);
         }
 
         &--secondary {
             --color-default: var(--color-text-300);
+            --font-size: var(--font-size-300);
             --font-weight: var(--font-weight-400);
         }
 
+        // On one line the two share a size, whichever of the above they carry.
+        .kv--row > & {
+            --font-size: var(--font-size-300);
+        }
 
+        .icon {
+            --size: 12px;
+        }
+    }
+
+    // After primary and secondary, so a colour replaces theirs.
+    &-value {
         &--green {
             --color-default: var(--color-green-400);
         }
