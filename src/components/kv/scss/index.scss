@@ -49,19 +49,6 @@
         align-items: stretch;
     }
 
-    // Pointed at it lightens through '%color-state'; focused by keyboard, it lightens the same and rings.
-    &-hint.icon {
-        border-radius: 50%;
-        cursor: help;
-        outline: none;
-        transition: color var(--transition-duration) var(--transition-timing-function);
-
-        &:focus-visible {
-            --color: var(--color-hover);
-            outline: var(--focus-width) solid var(--focus-color);
-        }
-    }
-
     &-label {
         @extend %text;
         align-items: center;

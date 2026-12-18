@@ -1,6 +1,7 @@
 @use '/tokens';
 @use 'css-utilities/background';
 @use 'css-utilities/box-shadow';
+@use 'css-utilities/color';
 
 .tooltip {
     // Set a translucent color to review the safe area shape.
@@ -13,6 +14,7 @@
         --focus-color: var(--surface-border-active);
         --focus-radius: var(--border-radius-200);
         --focus-width: var(--border-width-500);
+        --gap-horizontal: var(--size-100);
         --transition-duration: 0.15s;
         --transition-timing-function: ease;
         --underline-offset: 3px;
@@ -99,6 +101,12 @@
             --expand-duration: 0s;
             --expand-fade-delay: 0s;
         }
+    }
+
+    &-hint-icon.icon {
+        @extend %color-state;
+        --color-default: var(--color-text-300);
+        --color-hover: var(--color-text-500);
     }
 
     &-menu {
@@ -392,6 +400,12 @@
 
         &--w {
             --box-translate: var(--rise) 0;
+        }
+
+        // For a sentence or two: narrow, its text wrapping.
+        &--wrap {
+            --max-width: 240px;
+            --white-space: normal;
         }
 
 

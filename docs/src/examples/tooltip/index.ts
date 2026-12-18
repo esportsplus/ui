@@ -291,6 +291,21 @@ export default {
             `,
             title: 'hint'
         },
+        // Labels with a help icon, sharing one hint that glides between them; '--wrap' keeps its sentences narrow.
+        {
+            render: () => {
+                let tip = tooltip.hint.shared({ class: 'tooltip-shared--wrap' });
+
+                return html`
+                    <span style='display: flex; gap: var(--size-500);' ${tip.delegate()}>
+                        ${tooltip.hint.term({ text: 'Value pooled against the token, which trades fill from' }, 'Liquidity')}
+                        ${tooltip.hint.term({ text: 'How far the price may move against a trade before it fails' }, 'Slippage')}
+                    </span>
+                    ${tip.render()}
+                `;
+            },
+            title: 'hint.term'
+        },
         // Inside a box that clips its overflow, and scrolls: both open in the top layer over its edges, beside the trigger
         // and covering it as '--expand' content does, and stay on their triggers as the box scrolls.
         {

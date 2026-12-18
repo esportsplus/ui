@@ -50,7 +50,8 @@
         }
     }
 
-    // The dotted underline says the label explains itself.
+    // The dotted underline says the label explains itself. With a help icon after it ('.tooltip-hint-icon') the icon says
+    // so instead, and the two open the hint and lighten together from anywhere along them.
     &--hint {
         color: var(--color-default);
         cursor: help;
@@ -60,12 +61,36 @@
         transition: color var(--transition-duration) var(--transition-timing-function);
 
         &:focus-visible,
+        &:has(> .tooltip-hint-icon:focus-visible),
         &:hover {
             color: var(--color-hover);
+
+            > .tooltip-hint-icon {
+                --color: var(--color-hover);
+            }
         }
 
         &:focus-visible {
             border-radius: var(--focus-radius);
+            outline: var(--focus-width) solid var(--focus-color);
+        }
+
+        &:has(> .tooltip-hint-icon) {
+            align-items: center;
+            display: inline-flex;
+            gap: var(--gap-horizontal);
+            text-decoration: none;
+        }
+    }
+
+    // Focused by keyboard, it rings; its label lightens it.
+    &-hint-icon.icon {
+        border-radius: 50%;
+        flex: none;
+        outline: none;
+        transition: color var(--transition-duration) var(--transition-timing-function);
+
+        &:focus-visible {
             outline: var(--focus-width) solid var(--focus-color);
         }
     }
@@ -660,6 +685,11 @@
             @include tokens.state(active) {
                 pointer-events: auto;
             }
+        }
+
+        // Its lines wrap at '--max-width', so the layer is trimmed to its text and the padding alone spaces it.
+        &--wrap .tooltip-shared-layer {
+            text-box: trim-both cap alphabetic;
         }
 
 

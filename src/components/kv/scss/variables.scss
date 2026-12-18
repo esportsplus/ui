@@ -1,5 +1,4 @@
 @use '/tokens';
-@use 'css-utilities/color';
 
 .kv {
     --font-size: var(--font-size-400);
@@ -16,14 +15,6 @@
         .icon {
             --size: 12px;
         }
-    }
-
-    &-hint.icon {
-        @extend %color-state;
-        --color-default: var(--color-text-300);
-        --color-hover: var(--color-text-500);
-        --focus-color: var(--surface-border-active);
-        --focus-width: var(--border-width-500);
     }
 
     &-label {
