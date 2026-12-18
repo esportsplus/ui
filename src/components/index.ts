@@ -59,6 +59,7 @@ export { default as tasklist } from './tasklist';
 export { default as textarea } from './textarea';
 export { default as theme } from './theme';
 export { default as toaster } from './toast';
+export { default as toggle } from './toggle';
 export { default as toolbar } from './toolbar';
 export { default as tooltip } from './tooltip';
 export { default as truncate } from './truncate';

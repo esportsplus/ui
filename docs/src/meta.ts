@@ -162,6 +162,9 @@ const meta: Record<string, Meta> = {
     toast: {
         description: 'Independent toasters that stack your content: a close button, swipe-to-dismiss, a capped stack that fans out on hover, and a CSS clock that runs only on the front toast.'
     },
+    toggle: {
+        description: 'Button that shows both of its options with a separator between, lights the chosen one and switches to the other on a click.'
+    },
     toolbar: {
         description: 'A bar of flat buttons and dividers the consumer defines, sortable by drag, that can morph into a launcher of more buttons; as a dock, its buttons launch apps with a hop and a running dot, and a button thrown off it goes back to the drawer.'
     },

@@ -1,0 +1,12 @@
+@use '/tokens';
+
+.toggle {
+    --separator: '/';
+    --separator-gap: 0.25em;
+
+
+    &-label {
+        --color-active: var(--color-text-500);
+        --font-weight-active: var(--font-weight-600);
+    }
+}

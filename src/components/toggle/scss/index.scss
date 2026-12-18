@@ -1,0 +1,27 @@
+@use '/tokens';
+@use 'variables';
+
+.toggle {
+    &-label {
+        @include tokens.state(active) {
+            color: var(--color-active);
+            font-weight: var(--font-weight-active);
+        }
+
+        &:first-child {
+            order: -1;
+        }
+    }
+
+    // The separator's spacing is the toggle's own rather than the gap a consumer gives its buttons. Chained through
+    // the button so it outranks the button's gap, whichever stylesheet loads first.
+    &.button {
+        gap: var(--separator-gap);
+    }
+
+    // The separator is the button's own, so it keeps the button's colour and weight whichever label is lit. The first
+    // label is ordered ahead of it.
+    &::before {
+        content: var(--separator);
+    }
+}
