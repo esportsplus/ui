@@ -30,6 +30,11 @@
         flex-direction: row;
         justify-content: space-between;
 
+        // The value keeps its width; the key gives way to it.
+        > .kv-value {
+            flex: none;
+        }
+
         > .kv-key {
             flex: 1;
 
@@ -61,6 +66,19 @@
         margin: 0;
         min-width: 0;
         white-space: nowrap;
+    }
+
+    // A key's text, in an element of its own so it trims with an ellipsis beside a help icon or a row's leader. With
+    // 'tooltip--hint-clipped' too, the shared hint of whatever holds the pair shows it in full while it is cut short.
+    &-key-text {
+        @extend %text-truncate;
+        display: block;
+    }
+
+    // A hint around the key's text shrinks with it, keeping its help icon in view.
+    &-key > .tooltip--hint {
+        max-width: 100%;
+        min-width: 0;
     }
 
     // Stacked, each is a block, so its text trims to its capitals and can ellipsize. 'text-box' trims a block's text

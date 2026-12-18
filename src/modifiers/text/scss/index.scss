@@ -1,0 +1,11 @@
+@use 'css-utilities/text';
+
+.--text {
+    &-numeric {
+        @extend %text-numeric;
+    }
+
+    &-truncate {
+        @extend %text-truncate;
+    }
+}

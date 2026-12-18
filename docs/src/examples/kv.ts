@@ -50,6 +50,21 @@ export default {
                 `;
             },
             title: 'row · in a group list'
+        },
+        {
+            render: () => {
+                let tip = tooltip.hint.shared({ class: 'tooltip-shared--wrap' });
+
+                return html`
+                    <div class='group group--list' style='width: min(100%, 240px);' ${tip.delegate()}>
+                        ${kv({ class: 'kv--row', key: 'Largest wallet holds at most 8.00%', [kv.value]: { class: 'kv-value--primary' }, value: '8.86%' })}
+                        ${kv({ class: 'kv--row', hint: 'Share of supply held by the ten largest wallets', key: 'Top 10 wallets hold at most 35.0%', [kv.value]: { class: 'kv-value--primary' }, value: '12.85%' })}
+                        ${kv({ class: 'kv--row', key: 'Not renounced', [kv.value]: { class: 'kv-value--primary' }, value: 'No' })}
+                    </div>
+                    ${tip.render()}
+                `;
+            },
+            title: 'row · a key cut short shows in full on hover'
         }
     ]
 };

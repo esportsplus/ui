@@ -14,6 +14,9 @@ type Term = Attributes & {
 };
 
 
+const CLIPPED = '.tooltip--hint-clipped';
+
+
 // A label underlined to say it explains itself: hovering or focusing it shows 'text'.
 const hint = component(({ text, ...attributes }: A, label) => onhover(
     {
@@ -26,13 +29,37 @@ const hint = component(({ text, ...attributes }: A, label) => onhover(
 ));
 
 // The one tooltip every hint in a container opens, gliding between them, above or below its trigger. Its 'delegate()'
-// finds each 'term()' by default. Hints of a sentence or two take 'class: "tooltip-shared--wrap"'.
+// finds each 'term()' by default, and each '.tooltip--hint-clipped': text that trims with an ellipsis, which it shows in
+// full only while it is cut short. A hint around such text comes first. Hints of a sentence or two take
+// 'class: "tooltip-shared--wrap"'.
 const shared = (options: Parameters<typeof surface>[0] = {}) => {
     let tip = surface({ axis: 'y', swap: false, ...options });
 
     return {
         ...tip,
-        delegate: (options: Parameters<typeof tip.delegate>[0] = {}) => tip.delegate({ selector: '.tooltip--hint', ...options })
+        delegate: ({ selector = '.tooltip--hint', ...options }: Parameters<typeof tip.delegate>[0] = {}) => {
+            let hints = tip.delegate({ selector, ...options }),
+                whole = tip.delegate({ content: (trigger) => trigger.textContent ?? '', edge: options.edge, selector: CLIPPED });
+
+            return {
+                ...hints,
+                onpointerover: (e: PointerEvent) => {
+                    let node = e.target as Element | null,
+                        text = node?.closest?.<HTMLElement>(CLIPPED);
+
+                    if (!text || node?.closest?.(selector)) {
+                        (hints.onpointerover as (e: PointerEvent) => void)(e);
+                    }
+                    else if (text.scrollWidth > text.clientWidth) {
+                        (whole.onpointerover as (e: PointerEvent) => void)(e);
+                    }
+                    // Whole, it has nothing more to say, and the last one's text isn't its own.
+                    else {
+                        tip.release();
+                    }
+                }
+            };
+        }
     };
 };
 
