@@ -1,4 +1,4 @@
-import { icon, kv } from '@esportsplus/ui/components';
+import { icon, kv, tooltip } from '@esportsplus/ui/components';
 import { html } from '@esportsplus/template';
 import bolt from '@esportsplus/ui/svg/bolt.svg';
 
@@ -11,32 +11,45 @@ export default {
     variants: [
         {
             render: () => html`
-                <div class='kv' style='font-size: var(--font-size-300);'>
-                    <span class='kv-row' style='font-size: var(--font-size-500); font-weight: var(--font-weight-600);'>ACME</span>
-                    <span class='kv-row'>
-                        <span class='kv-row-item'>Acme Token</span>
-                        <span class='kv-row-item' style='color: var(--color-green-400); display: flex; gap: 2px;'>
+                <div style='display: flex; gap: var(--size-600);'>
+                    ${kv({ key: 'Market Cap', [kv.value]: { class: 'kv-value--primary' }, value: '$36.8K' })}
+                    ${kv({ class: 'kv--center', key: '24H Vol.', [kv.value]: { class: 'kv-value--primary' }, value: '$231.5K' })}
+                    ${kv({ class: 'kv--end', key: 'Change', [kv.value]: { class: 'kv-value--primary kv-value--green' }, value: '+4.22%' })}
+                </div>
+            `,
+            title: 'stack'
+        },
+        {
+            render: () => html`
+                <div class='kv'>
+                    <span class='kv-key' style='display: flex; gap: var(--size-100);'>
+                        <span>Acme Token</span>
+                        <span style='color: var(--color-green-400); display: flex; gap: 2px;'>
                             ${icon({ 'aria-hidden': 'true' }, bolt)}
                             <span>1h</span>
                         </span>
                     </span>
+                    <span class='kv-value kv-value--primary'>ACME</span>
                 </div>
             `,
-            title: 'stack · items'
+            title: 'stack · a line of parts'
         },
         {
-            render: () => html`
-                <div style='${WIDTH}'>
-                    ${kv.rows([
-                        { hint: 'Wallets holding the token', label: 'Holders', value: '469' },
-                        { hint: 'Share of supply held by the ten largest wallets', label: 'Top 10', tone: () => 'green', value: '12.85%' },
-                        { label: 'Snipers', tone: () => 'red', value: '3.97%' },
-                        { label: 'Dex paid', tone: () => 'yellow', value: 'Unpaid' },
-                        { label: 'Supply', value: '1B' }
-                    ])}
-                </div>
-            `,
-            title: 'rows · drag to reorder'
+            render: () => {
+                let tip = tooltip.hint.shared();
+
+                return html`
+                    <div class='group group--list' style='${WIDTH}' ${tip.delegate()}>
+                        ${kv({ class: 'kv--row', hint: 'Wallets holding the token', key: 'Holders', value: '469' })}
+                        ${kv({ class: 'kv--row', hint: 'Share of supply held by the ten largest wallets', key: 'Top 10', [kv.value]: { class: 'kv-value--green' }, value: '12.85%' })}
+                        ${kv({ class: 'kv--row', key: 'Snipers', [kv.value]: { class: 'kv-value--red' }, value: '3.97%' })}
+                        ${kv({ class: 'kv--row', key: 'Dex paid', [kv.value]: { class: 'kv-value--yellow' }, value: 'Unpaid' })}
+                        ${kv({ class: 'kv--row', key: 'Supply', [kv.value]: { class: 'kv-value--secondary' }, value: '1B' })}
+                    </div>
+                    ${tip.render()}
+                `;
+            },
+            title: 'row · in a group list'
         }
     ]
 };

@@ -2,6 +2,7 @@
 
 .kv {
     --font-size: var(--font-size-400);
+    --gap-horizontal: var(--size-200);
     --gap-vertical: 10px;
 
 
@@ -10,14 +11,14 @@
     }
 
 
-    &-label,
+    &-key,
     &-value {
         .icon {
             --size: 12px;
         }
     }
 
-    &-label {
+    &-key {
         --color-default: var(--color-text-300);
         --gap-horizontal: var(--size-100);
         --leader-color: var(--surface-border-default);
@@ -27,31 +28,29 @@
         --leader-width: var(--border-width-400);
     }
 
-    &-row {
-        --gap-horizontal: var(--size-200);
-    }
-
     &-value {
         --color-default: currentColor;
         --font-weight: var(--font-weight-500);
         --gap-horizontal: var(--size-100);
 
-        &--green {
-            --color-default: var(--color-green-400);
-        }
 
         &--primary {
             --color-default: var(--color-text-500);
             --font-weight: var(--font-weight-600);
         }
 
-        &--red {
-            --color-default: var(--color-red-400);
-        }
-
         &--secondary {
             --color-default: var(--color-text-300);
             --font-weight: var(--font-weight-400);
+        }
+
+
+        &--green {
+            --color-default: var(--color-green-400);
+        }
+
+        &--red {
+            --color-default: var(--color-red-400);
         }
 
         &--yellow {

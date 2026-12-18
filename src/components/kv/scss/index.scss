@@ -1,15 +1,16 @@
 @use 'css-utilities/text';
 @use 'variables';
 
-// A stack of lines ('.kv-row'), each held to its capitals with a line-height of 1, so '--gap-vertical' is the whole space
-// between them and the stack centres exactly in whatever holds it. A line made of parts (a ticker, its links, an age)
-// lays each out as a '.kv-row-item'.
+// A key over its value, each a line held to its capitals with a line-height of 1, so '--gap-vertical' is the whole space
+// between them and the pair centres exactly in whatever holds it. '--row' sets the two on one line instead, a leader
+// running from the key to the value. One pair and nothing else: a list of them is a 'group' of kvs.
 .kv {
     align-items: flex-start;
     display: flex;
     flex-direction: column;
     font-size: var(--font-size);
     gap: var(--gap-vertical);
+    margin: 0;
     min-width: 0;
 
 
@@ -23,80 +24,67 @@
         text-align: end;
     }
 
-    // Each line a label, a leader running to its value, and the value, at the line's natural height so the icons in
-    // them have room; 'kv.rows' builds one.
+    // At the line's natural height, so the icons in the key and the value have room.
     &--row {
-        align-items: stretch;
-        display: grid;
-        margin: 0;
+        align-items: center;
+        column-gap: var(--gap-horizontal);
+        flex-direction: row;
+        justify-content: space-between;
 
-        > .kv-row {
-            align-items: center;
-            column-gap: var(--gap-horizontal);
-            display: flex;
-            height: auto;
-            justify-content: space-between;
-            line-height: inherit;
+        > .kv-key {
+            flex: 1;
 
-            &.kv-row--hidden {
-                display: none;
+            &::after {
+                border-top: var(--leader-width) var(--leader-style) var(--leader-color);
+                content: '';
+                flex: 1;
+                margin-inline-start: var(--leader-margin-horizontal);
+                min-width: var(--leader-min-width);
             }
         }
     }
 
-    // For lines that shrink to the column and ellipsize, or spread their items across it.
+    // For lines that shrink to the column and ellipsize, or spread their parts across it.
     &--stretch {
         align-items: stretch;
     }
 
-    &-label {
-        @extend %text;
-        align-items: center;
-        flex: 1;
-        white-space: nowrap;
-
-        &::after {
-            border-top: var(--leader-width) var(--leader-style) var(--leader-color);
-            content: '';
-            flex: 1;
-            margin-inline-start: var(--leader-margin-horizontal);
-            min-width: var(--leader-min-width);
-        }
+    // Its own display would otherwise outrank the attribute's.
+    &[hidden] {
+        display: none;
     }
 
-    // 'text-box' trims a block's text but not a flex container's, so the height holds a line of items to its capitals as
-    // well; anything taller in it (an icon, a padded button) overflows it rather than growing it.
-    &-row {
-        height: 1cap;
-        line-height: 1;
-        margin: 0;
-        min-width: 0;
-        text-box: trim-both cap alphabetic;
-        white-space: nowrap;
 
-        &-item {
-            line-height: 1;
-            min-width: 0;
-            text-box: trim-both cap alphabetic;
-
-            // An item laid out as a flex box, such as text led by an icon, holds its text in children that its own trim
-            // doesn't reach, so each trims itself. Text directly in such an item is out of reach: wrap it.
-            > * {
-                text-box: trim-both cap alphabetic;
-            }
-        }
-
-        &:has(> .kv-row-item) {
-            align-items: center;
-            column-gap: var(--gap-horizontal);
-            display: flex;
-        }
-    }
-
+    &-key,
     &-value {
         @extend %text;
         align-items: center;
         margin: 0;
+        min-width: 0;
         white-space: nowrap;
+    }
+
+    // Stacked, each is a block, so its text trims to its capitals and can ellipsize. 'text-box' trims a block's text
+    // but not a flex container's, so the height holds a line its consumer lays out as one (a ticker, its links, an age)
+    // to its capitals as well; anything taller in it (an icon, a padded button) overflows it rather than growing it.
+    &:not(&--row) > &-key,
+    &:not(&--row) > &-value {
+        display: block;
+        height: 1cap;
+        line-height: 1;
+        text-box: trim-both cap alphabetic;
+
+        // A part of such a line trims itself, and a part laid out as a flex box, such as text led by an icon, holds
+        // its text in children its own trim doesn't reach, so each of those trims too. Text directly in such a part is
+        // out of reach: wrap it.
+        > * {
+            line-height: 1;
+            min-width: 0;
+            text-box: trim-both cap alphabetic;
+
+            > * {
+                text-box: trim-both cap alphabetic;
+            }
+        }
     }
 }

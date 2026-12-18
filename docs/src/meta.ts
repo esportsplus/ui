@@ -85,7 +85,7 @@ const meta: Record<string, Meta> = {
         description: 'Structured JSON viewer with download support.'
     },
     kv: {
-        description: 'Stacked lines held to their capitals so spacing and centring are exact, with lines made of parts, and label-to-value rows joined by a leader, with hints, tones and drag to reorder.'
+        description: 'One key and its value: stacked, each line held to its capitals so spacing and centring are exact, or on one line joined by a leader, with a hint on the key and attributes of their own for the key and the value.'
     },
     launcher: {
         description: 'A button that grows into a panel of tiles to launch from, with an optional search, keyboard navigation and an A to Z rail; its tiles drag out to any list sharing its sortable group, such as a row of quick links, and back.'
