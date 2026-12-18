@@ -282,7 +282,7 @@ export default {
             title: 'rail'
         },
         {
-            render: () => demo('overlay--c', 'Slides a short distance while fading.', '--translate: 0 var(--size-400);'),
+            render: () => demo('overlay--slide', 'Rises a short distance while fading in, and sinks back as it fades out.'),
             title: 'slide'
         },
         {
