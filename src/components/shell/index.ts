@@ -7,7 +7,7 @@ import type { Options as Scrollbar } from '~/modifiers/scrollbar';
 import { mac } from '~/shared/platform';
 import { observe } from '~/shared/resize';
 import fit from './fit';
-import { group, launcher, type Catalog, type Context, type Kind, type Search } from './group';
+import { group, launcher, type Catalog, type Context, type Highlight, type Kind, type Search } from './group';
 import state, { allGroups, bounded, contains, docked, DOCK, findGroup, findSplit, findSurfaceGroup, MEASURE, MIN_FRACTION, stationary, type Docks, type Group, type Layout, type Mobile, type Mode, type Node, type Placement, type Saved, type Sharing, type Split, type Store, type Style, type Surface } from './model';
 import { resized, separator } from './resize';
 import { frame, grip, resizer, sidebar, toggle, type Edge, type Options, type Sidebars, type Toggle, type View } from './sidebar';
@@ -20,12 +20,17 @@ import '~/modifiers/surface/scss/index.scss';
 import './scss/index.scss';
 
 
+const SHELL_HIGHLIGHT = Symbol.for('@esportsplus/ui/shell.highlight');
+
 const SHELL_SEARCH = Symbol.for('@esportsplus/ui/shell.search');
 
 const SHELL_TOGGLE = Symbol.for('@esportsplus/ui/shell.toggle');
 
 
 type A = Attributes & {
+    // Passed to every group's tab strip highlight, such as 'surface' to fill the tabs from a surface stepped up from the
+    // strip's; its class joins the strip's own.
+    [SHELL_HIGHLIGHT]?: Highlight;
     // Given, an empty group's launcher leads with a search field in place of its plus, which takes these attributes and
     // narrows the menu under it to the rows whose label holds what is typed; '/' focuses the field and Enter opens the
     // first row left.
@@ -496,6 +501,7 @@ const shell = component(
             corner: (group: string) => corner(shown(state.layout).main, 'right')?.id === group,
             empty,
             held: (e: MouseEvent) => apple ? e.metaKey : e.ctrlKey,
+            highlight: attributes[SHELL_HIGHLIGHT],
             icon: tabs.icon === true,
             icons,
             items: (group?: string, query?: () => string) => rows(() => group, query),
@@ -1121,7 +1127,7 @@ const shell = component(
             </div>
         `;
     },
-    { search: SHELL_SEARCH, toggle: SHELL_TOGGLE }
+    { highlight: SHELL_HIGHLIGHT, search: SHELL_SEARCH, toggle: SHELL_TOGGLE }
 );
 
 

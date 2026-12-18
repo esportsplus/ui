@@ -41,6 +41,8 @@ type Context = {
     empty: ((group?: string) => Renderable<unknown>) | undefined;
     // Whether the press holds the modifier that picks tabs to zoom to: ⌘ on Apple platforms, Ctrl elsewhere.
     held: (e: MouseEvent) => boolean;
+    // Given, every tab strip's highlight takes these options, such as 'surface' to fill from a surface of its own.
+    highlight: Highlight | undefined;
     // The add menu's rows for the group, actions last: what its add button and its launcher both offer. A launcher's
     // 'query' narrows them to the rows it matches.
     items: (group?: string, query?: () => string) => Item[];
@@ -100,6 +102,11 @@ type Kind = {
 type Live = () => { group: Group; layout: Layout };
 
 // What the launcher's search field keeps for itself: its tie to the launcher and the text it narrows the menu by.
+// What the tab strip's highlight keeps for itself: the tabs it tracks. Its class joins the strip's own.
+type Highlight = Parameters<typeof highlight>[0] & {
+    target?: never;
+};
+
 type Search = Omit<Parameters<typeof field>[0], 'onconnect' | 'query'> & {
     onconnect?: never;
     query?: never;
@@ -453,7 +460,11 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
                         }
                     }}
                 >
-                    ${highlight({ class: 'shell-tabs-highlight', target: '.shell-tab' })}
+                    ${highlight({
+                        ...context.highlight,
+                        class: ['shell-tabs-highlight', context.highlight?.class ?? []].flat(),
+                        target: '.shell-tab'
+                    })}
                     ${list.render()}
                     ${(context.actions.length > 0 || context.addable.length > 0) && html`
                         <button
@@ -508,4 +519,4 @@ const group = (context: Context, live: Live, attributes: Attributes = {}) => {
 
 
 export { group, launcher };
-export type { Catalog, Context, Kind, Search };
+export type { Catalog, Context, Highlight, Kind, Search };
