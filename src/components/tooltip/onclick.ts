@@ -92,14 +92,21 @@ function raise(host: HTMLElement) {
         return;
     }
 
-    if (!backdrop.matches(':popover-open')) {
-        backdrop.showPopover();
-    }
-
     let content = surface(host),
         nodes = host.childNodes,
         parts = 0,
         trigger: Node | undefined;
+
+    if (!backdrop.matches(':popover-open')) {
+        backdrop.showPopover();
+
+        // A kept surface is shown by 'overlay.popup' before this runs, which leaves it under the backdrop; shown again,
+        // it lies over it.
+        if (content?.matches(':popover-open')) {
+            content.hidePopover();
+            content.showPopover();
+        }
+    }
 
     for (let i = 0, n = nodes.length; i < n; i++) {
         let node = nodes[i];
