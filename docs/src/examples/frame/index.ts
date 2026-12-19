@@ -5,11 +5,14 @@ import 'docs/examples/frame/scss/index.scss';
 
 
 let instance = 0,
-    options: { mode: 'instant' | 'scroll' | 'slide' | 'swap'; title: string }[] = [
+    options: { mode: 'instant' | 'scroll' | 'slide' | 'swap'; axis?: string; title: string }[] = [
         { mode: 'instant', title: 'Default · Instant' },
         { mode: 'slide', title: 'frame--slide · Horizontal' },
+        { mode: 'slide', axis: '--y: 1', title: 'frame--slide · Vertical, --y: 1 on each frame' },
         { mode: 'scroll', title: 'frame--scroll · Vertical' },
-        { mode: 'swap', title: 'frame--swap · Crossfade in place' }
+        { mode: 'scroll', axis: '--x: 1', title: 'frame--scroll · Horizontal, --x: 1 on each frame' },
+        { mode: 'swap', title: 'frame--swap · Crossfade in place' },
+        { mode: 'swap', axis: '--y: 1', title: 'frame--swap · Crossfade, drifting vertically, --y: 1 on each frame' }
     ];
 
 
@@ -40,7 +43,7 @@ function demo(option: typeof options[number]) {
                         class='frame ${option.mode !== 'instant' && `frame--${option.mode}`} ${() => state.active === index && '--active'}'
                         id='${id}-panel-${index}'
                         role='tabpanel'
-                        style='--n: ${index}'
+                        style='--n: ${index}; ${option.axis ?? ''}'
                         aria-labelledby='${id}-tab-${index}'
                         aria-hidden='${() => String(state.active !== index)}'
                         inert='${() => state.active !== index}'

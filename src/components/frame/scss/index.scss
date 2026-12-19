@@ -8,16 +8,17 @@
 
 // One of several frames sharing a spot, '.--active' marking the one shown. '--n' is a frame's own index and '--i' the
 // active frame's, usually set once on the parent. Without a modifier frames switch instantly; the modifiers move them,
-// stacked in one grid cell so the tallest sets the height, and the parent clips whatever sits outside it.
+// stacked in one grid cell, and the parent clips whatever sits outside it. Sliding and scrolling frames stay laid out,
+// so the tallest sets the height; a swapped-out frame is skipped once it has faded, so only what shows does.
 .frame {
-    // Each frame sits its distance from the active one away, so the frames move together like one track.
-    &--scroll {
-        translate: 0 calc(var(--distance) * (100% + var(--gap-vertical)));
-    }
-
+    // Each frame sits its distance from the active one away along the axis, so the frames move together like one
+    // track: a slide across, a scroll up and down.
     &--scroll,
     &--slide {
         transition: translate var(--transition-duration) var(--transition-timing-function);
+        translate:
+            calc(var(--distance) * var(--axis-x) * (100% + var(--gap-horizontal)))
+            calc(var(--distance) * var(--axis-y) * (100% + var(--gap-vertical)));
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;
@@ -41,37 +42,35 @@
         }
     }
 
-    &--slide {
-        translate: calc(var(--distance) * (100% + var(--gap-horizontal))) 0;
-    }
-
     // Frames swap in place: a waiting frame sits one shift off along '--translate-x' and '--translate-y', so the incoming
     // frame drifts in from there while the outgoing one carries on out the other way. The travel defaults to the
-    // frame's side of the active one; frames without an index, like 'tooltip.shared' content, set the travel
-    // themselves and mark the outgoing frame 'frame--swap-leaving'.
+    // frame's side of the active one along the axis; frames without an index, like 'tooltip.shared' content, set the
+    // travel themselves and mark the outgoing frame 'frame--swap-leaving'.
     &--swap {
-        // Stays visible until it has faded, so the outgoing frame can leave.
+        // Drawn until it has faded, so the outgoing frame can leave, then skipped: not drawn, focused or read out.
+        // Unlike 'visibility', which every descendant inherits, switching it restyles none of the content, and a
+        // skipped frame's content isn't laid out as it changes.
         transition:
+            content-visibility 0s var(--fade-duration) allow-discrete,
             filter var(--fade-duration) var(--transition-timing-function),
             opacity var(--fade-duration) linear,
-            translate var(--fade-duration) var(--transition-timing-function),
-            visibility var(--fade-duration) linear;
+            translate var(--fade-duration) var(--transition-timing-function);
         translate: calc(var(--shift) * var(--translate-x)) calc(var(--shift) * var(--translate-y));
 
 
         // No filter at rest rather than 'blur(0)', which would still trap fixed-position descendants.
         @include tokens.state(active) {
             transition:
+                content-visibility 0s allow-discrete,
                 filter var(--transition-duration) var(--transition-timing-function),
                 opacity var(--fade-duration) linear,
-                translate var(--transition-duration) var(--transition-timing-function),
-                visibility var(--fade-duration) linear;
+                translate var(--transition-duration) var(--transition-timing-function);
         }
 
         @include tokens.state(inactive) {
+            content-visibility: hidden;
             filter: blur(var(--blur));
             opacity: 0;
-            visibility: hidden;
         }
     }
 

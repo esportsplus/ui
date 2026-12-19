@@ -43,7 +43,7 @@ const groups: Record<string, Group[]> = {
         { title: 'select', members: [['select, description · pick a weekend day', 'Default']] }
     ],
     filter: [{ title: 'layout', members: [['Grid · 3 columns', 'Default'], ['Rows · Single column list', 'Rows'], ['Max rows · Scrolls past 2 rows', 'Max rows']] }],
-    frame: [{ title: 'transition', members: [['Default · Instant', 'Default'], ['frame--slide · Horizontal', 'Slide'], ['frame--scroll · Vertical', 'Scroll'], ['frame--swap · Crossfade in place', 'Swap']] }],
+    frame: [{ title: 'transition', members: [['Default · Instant', 'Default'], ['frame--slide · Horizontal', 'Slide'], ['frame--slide · Vertical, --y: 1 on each frame', 'Slide vertical'], ['frame--scroll · Vertical', 'Scroll'], ['frame--scroll · Horizontal, --x: 1 on each frame', 'Scroll horizontal'], ['frame--swap · Crossfade in place', 'Swap'], ['frame--swap · Crossfade, drifting vertically, --y: 1 on each frame', 'Swap vertical']] }],
     grid: [{ title: 'auto-fit', members: [['auto-fit (min 200px)', 'Default'], 'min-width 120px'] }],
     heatmap: [{ title: 'heatmap', members: [['default (GitHub contributions)', 'Default'], ['heatmap--blue, custom thresholds and tooltip template', 'Blue, custom thresholds and tooltip'], ['controlled state', 'Controlled state']] }],
     highlight: [

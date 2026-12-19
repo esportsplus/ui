@@ -13,12 +13,30 @@
     --transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
 
+    // The axis the frames move along: up and down for a scroll, across for a slide or a swap. A frame turns it by
+    // setting the other axis to 1, which zeroes the default one; set on each frame, since these declarations would
+    // shadow a value inherited from the parent.
+    &--scroll {
+        --axis-x: var(--x);
+        --axis-y: calc(var(--y) * (1 - var(--x)));
+        --x: 0;
+        --y: 1;
+    }
+
+    &--slide,
+    &--swap {
+        --axis-x: calc(var(--x) * (1 - var(--y)));
+        --axis-y: var(--y);
+        --x: 1;
+        --y: 0;
+    }
+
     &--swap {
         --blur: var(--blur-300);
         --fade-duration: calc(var(--transition-duration) / 2);
         --shift: 60%;
-        --translate-x: clamp(-1, var(--distance), 1);
-        --translate-y: 0;
+        --translate-x: calc(clamp(-1, var(--distance), 1) * var(--axis-x));
+        --translate-y: calc(clamp(-1, var(--distance), 1) * var(--axis-y));
 
         // Swaps still crossfade, without the drift or blur.
         @media (prefers-reduced-motion: reduce) {

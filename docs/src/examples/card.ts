@@ -1,4 +1,4 @@
-import { reactive } from '@esportsplus/reactivity';
+import { flush, reactive } from '@esportsplus/reactivity';
 import { html } from '@esportsplus/template';
 
 
@@ -19,6 +19,7 @@ function morph() {
         let layer = rendered[index];
 
         state.active = index;
+        flush();
 
         if (!shell || !layer) {
             return;
