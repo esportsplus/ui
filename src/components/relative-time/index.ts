@@ -9,6 +9,8 @@ import './scss/index.scss';
 
 type A = Attributes & {
     [RELATIVE_TIME_TOOLTIP]?: Attributes;
+    // Abbreviated, with no 'ago': '12s', '5m', '3h', '6d', '2mo', '1y', for tight spots such as a table's cells.
+    compact?: boolean;
     date: Value;
     onanimationcancel?: never;
     onanimationend?: never;
@@ -55,6 +57,8 @@ const LEADING_DIGITS = /^(\d+)(.*)$/;
 
 const MIN = 60 * 1000;
 
+const MONTH = 30 * DAY;
+
 const RELATIVE_TIME_TOOLTIP = Symbol.for('@esportsplus/ui/relative-time.tooltip');
 
 const SEC = 1000;
@@ -78,9 +82,36 @@ const VIEWPORT_GUTTER = 8;
 
 const WEEK = 7 * DAY;
 
+const YEAR = 365 * DAY;
+
 
 let uid = 0;
 
+
+// The compact form: always the largest whole unit, so it never falls back to a date. A date ahead reads as '0s'.
+function abbreviated(diff: number) {
+    if (diff < MIN) {
+        return `${Math.max(0, Math.floor(diff / SEC))}s`;
+    }
+
+    if (diff < HOUR) {
+        return `${Math.floor(diff / MIN)}m`;
+    }
+
+    if (diff < DAY) {
+        return `${Math.floor(diff / HOUR)}h`;
+    }
+
+    if (diff < MONTH) {
+        return `${Math.floor(diff / DAY)}d`;
+    }
+
+    if (diff < YEAR) {
+        return `${Math.floor(diff / MONTH)}mo`;
+    }
+
+    return `${Math.floor(diff / YEAR)}y`;
+}
 
 // What an item renders as: rolling in when it arrives, and once leaving, out of the flow where it stood, until its
 // own exit ends.
@@ -237,10 +268,17 @@ function timeOf(value: Value) {
     return value === null ? null : new Date(value).getTime();
 }
 
-// Milliseconds until label() would return something different, so the element wakes once per visible change.
-function untilChange(diff: number) {
+// Milliseconds until label() would return something different, so the element wakes once per visible change. The
+// compact form changes every second, minute, hour and day in turn; past a month, a daily wake is soon enough.
+function untilChange(diff: number, compact: boolean) {
     if (diff < 0) {
         return -diff;
+    }
+
+    if (compact) {
+        let unit = diff < MIN ? SEC : diff < HOUR ? MIN : diff < DAY ? HOUR : DAY;
+
+        return unit - (diff % unit);
     }
 
     if (diff < 10 * SEC) {
@@ -257,7 +295,7 @@ function untilChange(diff: number) {
 }
 
 
-function template(this: { attributes?: Partial<A> } | void, { date, state = reactive({ date, now: null as number | null }), ...attributes }: A) {
+function template(this: { attributes?: Partial<A> } | void, { compact = false, date, state = reactive({ date, now: null as number | null }), ...attributes }: A) {
     let cancel: VoidFunction | undefined,
         clock = reactive({ tick: 0 }),
         id = `relative-time-${++uid}`,
@@ -270,7 +308,13 @@ function template(this: { attributes?: Partial<A> } | void, { date, state = reac
 
             clock.tick;
 
-            return value === null ? null : label((state.now ?? Date.now()) - value, value);
+            if (value === null) {
+                return null;
+            }
+
+            let diff = (state.now ?? Date.now()) - value;
+
+            return compact ? abbreviated(diff) : label(diff, value);
         }),
         tip = reactive({ active: false, shift: 0 });
 
@@ -306,7 +350,7 @@ function template(this: { attributes?: Partial<A> } | void, { date, state = reac
 
         let now = Date.now();
 
-        cancel = deadline(now + untilChange(now - value) + SETTLE, tick);
+        cancel = deadline(now + untilChange(now - value, compact) + SETTLE, tick);
     }
 
     function tick() {

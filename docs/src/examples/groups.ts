@@ -105,7 +105,7 @@ const groups: Record<string, Group[]> = {
         { title: 'vertical sliders', members: [['vertical slider', 'Default'], ['vertical dual-thumb slider', 'Two thumbs'], ['disabled vertical slider', 'Disabled']] },
         { title: 'range filter', members: [['price range (hover outside the selection)', 'Default'], ['stepped price range', 'Stepped'], ['single value', 'Single value'], ['disabled', 'Disabled'], ['custom unit, shared state', 'Custom unit, shared state'], ['larger numbers', 'Larger numbers']] }
     ],
-    'relative-time': [{ title: 'relative time', members: ['default', ['every unit, live seconds', 'Every unit'], ['unknown until set (placeholder)', 'Placeholder']] }],
+    'relative-time': [{ title: 'relative time', members: ['default', ['every unit, live seconds', 'Every unit'], ['compact, every unit', 'Compact'], ['unknown until set (placeholder)', 'Placeholder']] }],
     scrollbar: [
         { title: 'vertical bar', members: [['default bar', 'Default'], 'visible on hover or keyboard focus', 'hidden bar', 'color states', 'rail color', 'square thumb', 'width variable'] },
         { title: 'horizontal bar', members: [['horizontal bar', 'Default'], ['auto (horizontal)', 'Platform width'], ['drag (horizontal)', 'Drag horizontally'], ['drag (both)', 'Drag both axes'], ['wheel (horizontal)', 'Mouse wheel']] },

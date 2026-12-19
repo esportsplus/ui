@@ -112,6 +112,30 @@ export default {
         },
         {
             render: () => {
+                let now = Date.now();
+
+                return html`
+                    <ul class='relative-time-demo-list'>
+                        ${[
+                            ['Build finished', now - 45 * SEC],
+                            ['Comment posted', now - 12 * MIN],
+                            ['Branch merged', now - 30 * HOUR],
+                            ['Release tagged', now - 4 * DAY],
+                            ['Project created', now - 75 * DAY],
+                            ['Account opened', now - 800 * DAY]
+                        ].map(([label, date]) => html`
+                            <li class='relative-time-demo-item'>
+                                <span class='relative-time-demo-label'>${label}</span>
+                                ${relativeTime({ compact: true, date })}
+                            </li>
+                        `)}
+                    </ul>
+                `;
+            },
+            title: 'compact, every unit'
+        },
+        {
+            render: () => {
                 let state = reactive({ date: null as number | null, now: null as number | null });
 
                 return html`
