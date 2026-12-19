@@ -19,6 +19,21 @@
     }
 
 
+    // Fills side by side, each taking its share of the row against the others'.
+    &-bar {
+        display: flex;
+        gap: var(--gap-horizontal);
+
+
+        &-fill {
+            background: var(--background);
+            border-radius: var(--border-radius);
+            flex-grow: var(--fill-value);
+            height: var(--height);
+            min-width: var(--min-width);
+        }
+    }
+
     &-header {
         align-items: baseline;
         display: flex;

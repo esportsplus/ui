@@ -1,5 +1,6 @@
 import { reactive } from '@esportsplus/reactivity';
 import { html, type Attributes } from '@esportsplus/template';
+import bar from './bar';
 import text from './text';
 import './scss/index.scss';
 
@@ -24,7 +25,7 @@ function clamp(value: number) {
 }
 
 
-function bar({ label, percent = true, state, status, value = 0, ...attributes }: A) {
+function track({ label, percent = true, state, status, value = 0, ...attributes }: A) {
     state ??= reactive({ value });
 
     let current = () => clamp(state.value),
@@ -59,7 +60,7 @@ function bar({ label, percent = true, state, status, value = 0, ...attributes }:
 }
 
 
-const progress: typeof bar & { text: typeof text } = Object.assign(bar, { text });
+const progress: typeof track & { bar: typeof bar, text: typeof text } = Object.assign(track, { bar, text });
 
 
 export default progress;

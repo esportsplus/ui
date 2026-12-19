@@ -118,7 +118,7 @@ const meta: Record<string, Meta> = {
         description: 'Numbered page navigation that folds overflow into ellipses. Previous and next links come as large cards or compact arrow buttons, each nudging its arrow the way it points.'
     },
     progress: {
-        description: 'Progress bar with an optional label, percentage, and a status line derived from the value, plus progress shown in the label itself: ink fills the letters, digits roll, and a drawn check lands when done.'
+        description: 'Progress bar with an optional label, percentage, and a status line derived from the value, a bar of fills each as wide as its share, plus progress shown in the label itself: ink fills the letters, digits roll, and a drawn check lands when done.'
     },
     radio: {
         description: 'Single-choice selection from a grouped set of options.'

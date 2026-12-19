@@ -13,6 +13,28 @@
     }
 
 
+    &-bar {
+        --gap-horizontal: var(--size-100);
+
+
+        // Uncoloured, a fill is the track's colour, so the share left over reads as the rest of the bar.
+        &-fill {
+            --background: var(--surface-border-default);
+            --border-radius: var(--border-radius-100);
+            --height: 4px;
+            --min-width: 4px;
+
+
+            &--green {
+                --background: var(--color-green-400);
+            }
+
+            &--red {
+                --background: var(--color-red-400);
+            }
+        }
+    }
+
     &-indicator {
         --background: var(--surface-primary-default);
         --transition-duration: 150ms;

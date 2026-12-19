@@ -101,6 +101,29 @@ export default {
             title: 'static values'
         },
         {
+            render: () => html`
+                <div style='display: grid; gap: 16px; max-width: 100%; width: 448px;'>
+                    ${progress.bar({
+                        'aria-label': 'Buys against sells',
+                        fills: [
+                            { class: 'progress-bar-fill--green', value: 62 },
+                            { class: 'progress-bar-fill--red', value: 38 }
+                        ],
+                        role: 'img'
+                    })}
+                    ${progress.bar({
+                        'aria-label': 'Market cap against its all-time high',
+                        fills: [
+                            { class: 'progress-bar-fill--green', value: 61 },
+                            { value: 39 }
+                        ],
+                        role: 'img'
+                    })}
+                </div>
+            `,
+            title: 'bar · shares'
+        },
+        {
             render: () => demo({}, 'Uploading 3 files', 'Uploaded'),
             title: 'text · upload'
         },
