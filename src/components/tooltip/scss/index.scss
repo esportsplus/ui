@@ -120,10 +120,15 @@
         overflow: hidden;
         position: absolute;
         scale: var(--scale);
+        // Content kept in the page while closed ('persist') is hidden once its close has played out: not drawn,
+        // focused or read out. Eased linearly over the close, 'visibility' holds until its end and shows at once on
+        // opening; the spring's overshoot would flick it off early.
         transition:
             opacity var(--transition-duration) var(--transition-timing-function),
             scale var(--transition-duration) var(--transition-timing-function),
-            translate var(--transition-duration) var(--transition-timing-function);
+            translate var(--transition-duration) var(--transition-timing-function),
+            visibility var(--transition-duration) linear;
+        visibility: hidden;
         width: var(--width);
         z-index: 9;
 
@@ -138,7 +143,8 @@
             clip-path: inset(var(--morph-top) var(--morph-right) var(--morph-bottom) var(--morph-left) round var(--morph-radius));
             transition:
                 clip-path var(--expand-duration) var(--expand-timing-function),
-                opacity var(--expand-fade-duration) var(--expand-fade-timing-function) var(--expand-fade-delay);
+                opacity var(--expand-fade-duration) var(--expand-fade-timing-function) var(--expand-fade-delay),
+                visibility max(var(--expand-duration), calc(var(--expand-fade-delay) + var(--expand-fade-duration))) linear;
 
             // Open, the clip overhangs the box so the shadow isn't cut off.
             #{$active} {
@@ -271,6 +277,7 @@
         #{$active} {
             opacity: 1;
             scale: 1;
+            visibility: visible;
         }
 
         // Inherited rather than set on every descendant: a universal selector under the trigger's state would make

@@ -229,7 +229,8 @@
     }
 
     // A group's panel, off the bar over the group's slot, growing out from the bar as it shows. It stays in the page
-    // while closed, so it lets the pointer through until it shows.
+    // while closed, so it lets the pointer through until it shows, and is hidden once it has faded out: not drawn,
+    // focused or read out. A button carried out of it shows all the same, see '.sortable-drag'.
     &-group {
         display: flex;
         flex-direction: column;
@@ -237,9 +238,11 @@
         pointer-events: none;
         position: absolute;
         scale: var(--scale);
-        transition-duration: var(--transition-duration);
-        transition-property: opacity, scale;
-        transition-timing-function: var(--transition-timing-function);
+        transition:
+            opacity var(--transition-duration) var(--transition-timing-function),
+            scale var(--transition-duration) var(--transition-timing-function),
+            visibility 0s linear var(--transition-duration);
+        visibility: hidden;
         z-index: 1;
 
 
@@ -247,6 +250,10 @@
             opacity: 1;
             pointer-events: auto;
             scale: 1;
+            transition:
+                opacity var(--transition-duration) var(--transition-timing-function),
+                scale var(--transition-duration) var(--transition-timing-function);
+            visibility: visible;
         }
 
 

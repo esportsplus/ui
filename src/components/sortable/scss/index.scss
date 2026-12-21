@@ -66,6 +66,8 @@
         // On 'transform' rather than 'translate' and 'rotate', which the held animations own, so both stack.
         transform: translate3d(var(--sortable-x), var(--sortable-y), 0) rotate(var(--sortable-angle));
         transform-origin: var(--sortable-origin);
+        // In the top layer but still a child of its list, so it would inherit a closed panel's 'hidden'.
+        visibility: visible;
         transition:
             box-shadow var(--transition-duration) var(--transition-timing-function),
             scale var(--transition-duration) var(--transition-timing-function);

@@ -382,9 +382,12 @@ $open: ':is(:hover, :focus-within, .--held)';
         padding-block: var(--padding-vertical);
         pointer-events: none;
         position: fixed;
+        // Hidden once it has faded out, so it is neither drawn nor read out while there is nothing to head.
         transition:
-        opacity var(--transition-duration) var(--transition-timing-function),
-        padding-block var(--transition-duration) var(--transition-timing-function);
+            opacity var(--transition-duration) var(--transition-timing-function),
+            padding-block var(--transition-duration) var(--transition-timing-function),
+            visibility 0s linear var(--transition-duration);
+        visibility: hidden;
         width: min(var(--width), calc(100% - var(--margin-horizontal) * 2));
         z-index: var(--z-index);
 
@@ -392,6 +395,10 @@ $open: ':is(:hover, :focus-within, .--held)';
         &.--active {
             opacity: 1;
             pointer-events: auto;
+            transition:
+                opacity var(--transition-duration) var(--transition-timing-function),
+                padding-block var(--transition-duration) var(--transition-timing-function);
+            visibility: visible;
         }
 
         &.--scrolled {

@@ -261,7 +261,12 @@ $placed: ();
         opacity: 0;
         pointer-events: none;
         position: fixed;
-        transition: opacity var(--transition-duration) var(--transition-timing-function);
+        // Hidden once it has faded out. See-through alone it still covers the window, a blur over all of it with
+        // '--glass', and the browser presents frames for it that change nothing.
+        transition:
+            opacity var(--transition-duration) var(--transition-timing-function),
+            visibility 0s linear var(--transition-duration);
+        visibility: hidden;
         z-index: var(--z-index);
 
 
@@ -280,6 +285,8 @@ $placed: ();
         @include tokens.state(active) {
             opacity: 1;
             pointer-events: auto;
+            transition: opacity var(--transition-duration) var(--transition-timing-function);
+            visibility: visible;
         }
     }
 

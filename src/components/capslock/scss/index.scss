@@ -8,18 +8,23 @@
     @extend %text;
     filter: blur(var(--blur));
     opacity: 0;
+    // Hidden once it has faded out, so the blur isn't kept for a warning nobody sees; 'visibility' holds to the end of
+    // its transition and shows at once on the way in.
     transition-duration: var(--transition-duration);
-    transition-property: filter, opacity;
-    transition-timing-function: var(--transition-timing-function);
+    transition-property: filter, opacity, visibility;
+    transition-timing-function: var(--transition-timing-function), var(--transition-timing-function), linear;
     user-select: none;
+    visibility: hidden;
 
     @media (prefers-reduced-motion: reduce) {
-        transition-property: opacity;
+        transition-property: opacity, visibility;
+        transition-timing-function: var(--transition-timing-function), linear;
     }
 
     @include tokens.state(active) {
         filter: none;
         opacity: 1;
+        visibility: visible;
     }
 
     @include tokens.state(inactive) {
@@ -53,7 +58,9 @@
         }
     }
 
+    // Kept in the page for screen readers while the warning is hidden, so its announcement has a region to land in.
     &-live {
         @extend %hidden-visually;
+        visibility: visible;
     }
 }
