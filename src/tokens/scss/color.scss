@@ -26,7 +26,8 @@ $colors: list.join(primary text, map.keys($color));
 // tinted to 24% of the chroma the gamut allows at its lightness, so every tone carries the same faint blue; black takes
 // three quarters of that, 18%, since the dark surfaces step up from it and the tint grows with them. Light text on a
 // dark page reads weaker than its WCAG ratio, so dark 400 sits halfway between light 400's ratio and its perceived
-// (APCA) contrast.
+// (APCA) contrast. 'overlay' is the one dim laid over what sits behind something open, a page under a dialog or a menu
+// under its submenu, black in both modes with its opacity in it, less of it in light, where it shows more.
 //
 // 'surface' is the ladder in lightness points, every step moving the level's default the same way in both modes:
 // active, hover and each raised level lighter, pressed and each lowered level darker. 'border' moves each state's
@@ -45,6 +46,7 @@ $theme-white: oklch(97% 0.0036 257);
 $themes: (
     dark: (
         color: (
+            overlay: oklch(10% 0.008 257 / 0.52),
             primary: $theme-white,
             surface: $theme-black,
             text: oklch(90% 0.016 257)
@@ -71,6 +73,7 @@ $themes: (
     ),
     light: (
         color: (
+            overlay: oklch(10% 0.008 257 / 0.43),
             primary: $theme-black,
             surface: $theme-white,
             text: oklch(36% 0.032 257)

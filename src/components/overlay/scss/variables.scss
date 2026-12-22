@@ -2,14 +2,14 @@
 
 
 // The one dim behind every modal surface, read by the overlay's own '::backdrop' and by the 'overlay-backdrop' element
-// toasters and tooltips open over the page: opaque black, or glass, which also blurs what lies under it.
+// toasters and tooltips open over the page: the theme's overlay color, or glass, which also blurs what lies under it.
 %backdrop {
-    --backdrop: color-mix(in srgb, var(--color-black-500) 60%, transparent);
+    --backdrop: var(--color-overlay);
     --backdrop-filter: none;
 }
 
 %backdrop--glass {
-    --backdrop: color-mix(in srgb, var(--color-black-500) 40%, transparent);
+    --backdrop: var(--color-overlay);
     --backdrop-filter: blur(var(--blur-500));
 }
 
