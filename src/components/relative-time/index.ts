@@ -120,10 +120,13 @@ function bind(item: Item, block: string): Attributes {
         class: () => item.state.exiting && `${block}--exiting`,
         onanimationcancel: (e: AnimationEvent) => retire(item, e),
         onanimationend: (e: AnimationEvent) => retire(item, e),
-        onconnect: (element: HTMLElement) => {
+        // The element is taken as it binds: 'onconnect' waits on a frame, which a background tab doesn't run, and an item
+        // leaving before it had one would never be retired.
+        style: (element: HTMLElement) => {
             item.element = element;
-        },
-        style: () => item.state.exiting && `--leave-left: ${item.state.left}px; --leave-top: ${item.state.top}px;`
+
+            return item.state.exiting && `--leave-left: ${item.state.left}px; --leave-top: ${item.state.top}px;`;
+        }
     };
 }
 

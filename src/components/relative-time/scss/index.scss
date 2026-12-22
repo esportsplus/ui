@@ -25,6 +25,14 @@
         animation: relative-time-enter var(--animation-duration) var(--animation-timing-function);
     }
 
+    &-digits,
+    &-rests,
+    &-roll,
+    &-slot {
+        display: inline-flex;
+        position: relative;
+    }
+
     // Pinned where it stood, which JS hands over as '--leave-left' and '--leave-top'. After the base rules, so its
     // 'position' wins.
     &-digit--exiting,
@@ -34,14 +42,6 @@
         left: var(--leave-left);
         position: absolute;
         top: var(--leave-top);
-    }
-
-    &-digits,
-    &-rests,
-    &-roll,
-    &-slot {
-        display: inline-flex;
-        position: relative;
     }
 
     // An empty flex item would lend the line its bottom edge as a baseline, lifting "just now".
