@@ -617,11 +617,12 @@
 
         // A text item: a block of prose among the rows, wrapping rather than cut to one line, padded as far above and
         // below as at its sides, with its first line's capitals and last line's baseline trimmed so the padding alone
-        // spaces it.
+        // spaces it. A menu inside a button inherits the button's 'nowrap', so the wrapping is set here.
         &-text {
             overflow-wrap: anywhere;
             padding: var(--padding-horizontal);
             text-box: trim-both cap alphabetic;
+            white-space: normal;
         }
 
         // Regular and bold copies of the title are stacked; crossfading them morphs the weight without reflowing the
