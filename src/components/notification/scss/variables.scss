@@ -136,6 +136,8 @@
         // A scrollbar's room is kept only while it scrolls, so the rows sit evenly in the list otherwise.
         &-list {
             --max-height: min(640px, 64dvh);
+            // Instant, so the virtual list's own scroll corrections hold the rows still rather than playing as a scroll.
+            --scrollbar-behavior: auto;
             --scrollbar-gutter: auto;
         }
 

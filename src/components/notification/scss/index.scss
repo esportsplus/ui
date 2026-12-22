@@ -201,6 +201,11 @@
             overflow-y: auto;
 
 
+            // The virtual list's spacers, which stand in for the rows not rendered, keep their height.
+            > * {
+                flex: none;
+            }
+
             // Qualified through the row, to outrank 'group--list''s own row display whichever loads first. Unread, a dot in
             // its top-left corner. Seen as soon as it shows, so the dot lingers a beat before fading, long enough to show
             // which were new; a new one shows its dot at once.

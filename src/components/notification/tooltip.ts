@@ -1,5 +1,5 @@
-import { effect, onCleanup, reactive, untrack, type Reactive } from '@esportsplus/reactivity';
-import { html, type Attributes, type Renderable } from '@esportsplus/template';
+import { effect, onCleanup, reactive, ReactiveArray, untrack, type Reactive } from '@esportsplus/reactivity';
+import { html, type Attributes, type Renderable, type VirtualSlot } from '@esportsplus/template';
 import group from '~/components/group';
 import tooltip from '~/components/tooltip';
 import type { Options as Tooltip } from '~/components/tooltip/onclick';
@@ -35,9 +35,46 @@ type Options<T> = Attributes & Omit<Tooltip, 'content'> & {
 };
 
 
+// Brings 'list' to 'next' by the fewest changes when items only come and go, so the virtual list keeps the rows being
+// read still: those gone leave, then the new ones land in place. A reordered item moves by landing again.
+function reconcile<T>(list: ReactiveArray<T>, next: T[]) {
+    let kept = new Set(next);
+
+    for (let i = list.length - 1; i >= 0; i--) {
+        let end = i;
+
+        while (i >= 0 && !kept.has(list[i])) {
+            i--;
+        }
+
+        if (i < end) {
+            list.splice(i + 1, end - i);
+        }
+    }
+
+    for (let i = 0, n = next.length; i < n; i++) {
+        let end = i;
+
+        while (end < n && (i >= list.length || next[end] !== list[i])) {
+            end++;
+        }
+
+        if (end > i) {
+            list.splice(i, 0, ...next.slice(i, end));
+            i = end - 1;
+        }
+    }
+
+    if (list.length > next.length) {
+        list.splice(next.length, list.length - next.length);
+    }
+}
+
+
 // A notification's items, opened from it in a card: a title and tabs over a list of them, with a button marking them
-// read below. One observer on the list watches every row for 'onseen'; rows can connect before the list holding them.
-// What opens it, and when, is the caller's, through 'state' and the tooltip's own options.
+// read below. Only the rows near the view render, and one observer on the list watches each of those for 'onseen'; rows
+// can connect before the list holding them. What opens it, and when, is the caller's, through 'state' and the tooltip's
+// own options.
 export default <T>(
     {
         empty = 'No notifications yet.',
@@ -58,6 +95,8 @@ export default <T>(
     let local = reactive({ tab: tabs[0]?.id ?? '' }),
         observer: IntersectionObserver | undefined,
         rows = new Map<Element, T>(),
+        scroller: HTMLElement | undefined,
+        slot: VirtualSlot<T> | undefined,
         // The items showing in the list, seen as they show while it's open, or the moment it finishes opening.
         visible = new Set<T>();
 
@@ -77,10 +116,20 @@ export default <T>(
         return n;
     }
 
-    function shows(item: T) {
-        let match = tabs.find((tab) => tab.id === local.tab)?.match;
+    // The items in the open tab.
+    function shown() {
+        let match = tabs.find((tab) => tab.id === local.tab)?.match,
+            out: T[] = [];
 
-        return !match || match(item);
+        for (let i = 0, length = items.length; i < length; i++) {
+            let item = items[i];
+
+            if (!match || match(item)) {
+                out.push(item);
+            }
+        }
+
+        return out;
     }
 
     // The content renders while the card is still opening, before it counts as open, so what already shows is seen here.
@@ -94,8 +143,9 @@ export default <T>(
         observer?.disconnect();
     });
 
-    let list = {
+    let observed = {
             onconnect: (element: HTMLElement) => {
+                scroller = element;
                 observer = new IntersectionObserver((entries) => {
                     let shown: T[] = [];
 
@@ -128,17 +178,16 @@ export default <T>(
             ondisconnect: () => {
                 observer?.disconnect();
                 observer = undefined;
+                scroller = undefined;
                 visible.clear();
             }
         },
         row = (item: T) => {
             let element: Element | undefined;
 
-            // A row in another tab is hidden, so it isn't seen until its tab is open.
             return html`
                 <div class='card --surface group-item notification-tooltip-item' ${{
                     class: () => unread(item) && '--unread',
-                    hidden: () => !shows(item),
                     onconnect: (e: HTMLElement) => {
                         element = e;
                         rows.set(e, item);
@@ -166,8 +215,20 @@ export default <T>(
                     'aria-selected': () => String(local.tab === id),
                     class: [() => local.tab === id && '--active', () => count(id) === 0 && '--disabled'],
                     disabled: () => count(id) === 0,
+                    // A tab opens at its newest item, wherever the last one was scrolled to.
                     onclick: () => {
+                        if (local.tab === id) {
+                            return;
+                        }
+
                         local.tab = id;
+                        slot?.flush();
+                        slot?.scrollTo(0);
+
+                        // The slot stops at its first row; the list's own padding is above that.
+                        if (scroller) {
+                            scroller.scrollTop = 0;
+                        }
                     },
                     role: 'tab'
                 }}
@@ -189,36 +250,48 @@ export default <T>(
             toggle: true,
             ...attributes,
             class: ['notification-tooltip', ...[attributes.class ?? []].flat()],
-            content: () => html`
-                <div class='tooltip-content --surface notification-tooltip-content' ${{ onclick: () => {} }}>
-                    <div class='--surface notification-tooltip-body'>
-                        <div class='notification-tooltip-head'>
-                            <span class='notification-tooltip-title'>${title}</span>
-                            ${tabs.length > 0 && group(
-                                { [group.highlight]: { surface: true }, class: 'group--surface --surface notification-tooltip-tabs', role: 'tablist' },
-                                tabs.map(tab)
-                            )}
+            content: () => {
+                let list = new ReactiveArray<T>();
+
+                // Its first run fills the list before the slot exists, so the first rows don't read as arriving.
+                effect(() => {
+                    let next = shown();
+
+                    untrack(() => reconcile(list, next));
+                });
+                slot = html.virtual(list, row);
+
+                return html`
+                    <div class='tooltip-content --surface notification-tooltip-content' ${{ onclick: () => {} }}>
+                        <div class='--surface notification-tooltip-body'>
+                            <div class='notification-tooltip-head'>
+                                <span class='notification-tooltip-title'>${title}</span>
+                                ${tabs.length > 0 && group(
+                                    { [group.highlight]: { surface: true }, class: 'group--surface --surface notification-tooltip-tabs', role: 'tablist' },
+                                    tabs.map(tab)
+                                )}
+                            </div>
+                            <div class='group group--list notification-tooltip-list' ${scrollbar()} ${observed}>
+                                ${slot.fragment}
+                            </div>
+                            ${() => count(local.tab) === 0 && html`<p class='notification-tooltip-empty'>${empty}</p>`}
                         </div>
-                        <div class='group group--list notification-tooltip-list' ${scrollbar()} ${list}>
-                            ${html.reactive(items, row)}
+                        <div class='notification-tooltip-foot'>
+                            <button
+                                class='button notification-tooltip-read'
+                                type='button'
+                                ${{
+                                    class: () => count(local.tab, true) === 0 && '--disabled',
+                                    disabled: () => count(local.tab, true) === 0,
+                                    onclick: () => onread(local.tab)
+                                }}
+                            >
+                                ${read}
+                            </button>
                         </div>
-                        ${() => count(local.tab) === 0 && html`<p class='notification-tooltip-empty'>${empty}</p>`}
                     </div>
-                    <div class='notification-tooltip-foot'>
-                        <button
-                            class='button notification-tooltip-read'
-                            type='button'
-                            ${{
-                                class: () => count(local.tab, true) === 0 && '--disabled',
-                                disabled: () => count(local.tab, true) === 0,
-                                onclick: () => onread(local.tab)
-                            }}
-                        >
-                            ${read}
-                        </button>
-                    </div>
-                </div>
-            `,
+                `;
+            },
             state
         },
         trigger
