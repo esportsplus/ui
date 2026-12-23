@@ -27,5 +27,9 @@
     "include": [
         "src/**/*",
         "../vite-env.d.ts"
-    ]
+    ],
+    "tsc-guard": {
+        // Examples load through import.meta.glob, and the library's own source is not this package's to judge
+        "deadcode": { "severity": "off" }
+    }
 }

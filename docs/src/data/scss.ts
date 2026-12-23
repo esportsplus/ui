@@ -183,7 +183,7 @@ const themeColors = (mode: string, names: string[]) => {
     let host = document.createElement('div'),
         n = names.length,
         out: Record<string, string> = {},
-        styles: CSSStyleDeclaration[] = new Array(n);
+        styles = new Array<CSSStyleDeclaration>(n);
 
     host.dataset.theme = mode;
 

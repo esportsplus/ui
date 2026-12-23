@@ -1,16 +1,16 @@
 {
     "author": "ICJR",
     "dependencies": {
-        "@esportsplus/action": "^0.1.10",
-        "@esportsplus/reactivity": "^0.43.4",
-        "@esportsplus/template": "^0.61.6",
+        "@esportsplus/action": "^0.1.11",
+        "@esportsplus/reactivity": "^0.43.5",
+        "@esportsplus/template": "^0.61.7",
         "@esportsplus/utilities": "^0.28.8",
-        "@esportsplus/workers": "^0.11.5",
+        "@esportsplus/workers": "^0.11.6",
         "modern-normalize": "^3.0.1"
     },
     "devDependencies": {
-        "@esportsplus/typescript": "^0.42.0",
-        "@esportsplus/vite": "^0.19.1",
+        "@esportsplus/typescript": "^0.43.1",
+        "@esportsplus/vite": "^0.19.3",
         "@types/node": "^26.6.6",
         "glob": "^14.0.3",
         "lightningcss": "^1.33.0",
@@ -58,7 +58,7 @@
     },
     "scripts": {
         "build": "run-s build:vite build:ts",
-        "build:ts": "tsc",
+        "build:ts": "esportsplus-tsc",
         "build:vite": "vite build",
         "-": "-",
         "dev": "pnpm --dir docs dev",

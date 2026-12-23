@@ -2047,7 +2047,7 @@ export default [
                             onclick='${() => {
                                 // As a consumer would store it, then hand it back.
                                 mounted.saved = JSON.stringify(snapshot);
-                                snapshot = JSON.parse(mounted.saved);
+                                snapshot = JSON.parse(mounted.saved) as typeof snapshot;
                                 mounted.count++;
                             }}'
                             type='button'

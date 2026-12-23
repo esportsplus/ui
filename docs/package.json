@@ -4,17 +4,17 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "esportsplus-tsc --noEmit"
     },
     "dependencies": {
-        "@esportsplus/reactivity": "^0.43.4",
+        "@esportsplus/reactivity": "^0.43.5",
         "@esportsplus/routing": "^0.11.12",
-        "@esportsplus/template": "^0.61.6",
+        "@esportsplus/template": "^0.61.7",
         "@esportsplus/ui": "workspace:*"
     },
     "devDependencies": {
-        "@esportsplus/typescript": "^0.42.0",
-        "@esportsplus/vite": "^0.18.0",
+        "@esportsplus/typescript": "^0.43.1",
+        "@esportsplus/vite": "^0.19.3",
         "@types/node": "^26.6.6"
     }
 }

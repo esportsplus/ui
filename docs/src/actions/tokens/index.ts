@@ -174,15 +174,15 @@ function swatch(token: Token, shade: string, ink: string, mode?: Mode) {
             type='button'
             ${{
                 'data-theme': mode,
-                onclick: async () => {
-                    let copied = await clipboard.write(token.value);
-
-                    clearTimeout(timer);
-                    state.copied = copied;
-                    toast(() => copied ? 'Color copied.' : 'Could not copy color.');
-                    timer = setTimeout(() => {
-                        state.copied = false;
-                    }, 3000);
+                onclick: () => {
+                    void clipboard.write(token.value).then((copied) => {
+                        clearTimeout(timer);
+                        state.copied = copied;
+                        toast(() => copied ? 'Color copied.' : 'Could not copy color.');
+                        timer = setTimeout(() => {
+                            state.copied = false;
+                        }, 3000);
+                    });
                 },
                 ondisconnect: () => {
                     clearTimeout(timer);
