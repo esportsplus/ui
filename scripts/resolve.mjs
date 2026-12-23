@@ -28,6 +28,12 @@ function locate(url) {
 
 
 registerHooks({
+    // Vite bundles the stylesheets a component imports; here they load as nothing.
+    load(url, context, next) {
+        return url.startsWith(ROOT) && url.endsWith('.scss')
+            ? { format: 'module', shortCircuit: true, source: '' }
+            : next(url, context);
+    },
     resolve(specifier, context, next) {
         let parent = context.parentURL ?? '';
 

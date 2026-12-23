@@ -13,7 +13,7 @@ async function fixture({ files = FILES, head, session, delay = 1 } = {}) {
     const host = createMemoryWorkspaceHost(files, {}, [], { head }),
         model = new EditorWorkspaceModel(host, '/project'),
         view = { shown: undefined },
-        hosting = hosted(model, () => view.shown, delay);
+        hosting = hosted(model, (tab) => (view.shown?.tab === tab ? view.shown.controller : undefined), delay);
     const writes = [];
     if (session !== undefined) await host.session.set(session);
     const set = host.session.set;
@@ -23,6 +23,12 @@ async function fixture({ files = FILES, head, session, delay = 1 } = {}) {
     };
     return { host, hosting, model, view, writes };
 }
+
+// Stands in for the template's 'on': listens on the element itself.
+const on = (element, type, listener, options) => {
+    element.addEventListener(type, listener, options);
+    return () => {};
+};
 
 const idle = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -74,6 +80,7 @@ test('parse keeps well-formed fields and drops what a hand-edited store got wron
     }), {
         active: null,
         explorer: { expanded: ['src'], scroll: 0 },
+        layout: null,
         tabs: [{ folds: [1, 4], path: 'a.ts', pinned: false, preview: false, scroll: { left: 0, top: 0 }, selection: { anchor: 2, head: 1 } }]
     });
 });
@@ -81,7 +88,7 @@ test('parse keeps well-formed fields and drops what a hand-edited store got wron
 test('the session stores tabs, selection, scroll, folds, explorer state and only unsaved drafts', async (t) => {
     const { host, hosting, model, view, writes } = await fixture({ session: null });
     t.after(() => model.dispose());
-    const stop = hosting.connect({ addEventListener() {}, ownerDocument: {} });
+    const stop = hosting.connect({ addEventListener() {}, ownerDocument: {} }, on);
     t.after(stop);
     await hosting.restore();
     const a = await model.open('src/a.ts'),
@@ -142,7 +149,7 @@ test('restore brings back tabs, hot-exit drafts against the file on disk and the
     const { hosting, model, view, writes } = await fixture({ session: stored });
     t.after(() => model.dispose());
     assert.equal(hosting.ready(), false);
-    hosting.connect({ addEventListener() {}, ownerDocument: {} });
+    hosting.connect({ addEventListener() {}, ownerDocument: {} }, on);
     await hosting.restore();
     assert.equal(hosting.ready(), true);
     assert.deepEqual(hosting.explorer, { expanded: ['src'], scroll: 24 });
@@ -190,7 +197,7 @@ test('baselines are fetched per open tab, marked when they differ, and fetched a
     const head = { 'src/a.ts': 'alpha\n', 'src/b.ts': FILES['src/b.ts'] },
         { host, hosting, model } = await fixture({ head });
     t.after(() => model.dispose());
-    hosting.connect({ addEventListener() {}, ownerDocument: {} });
+    hosting.connect({ addEventListener() {}, ownerDocument: {} }, on);
     await hosting.restore();
     let reads = 0;
     const baseline = host.baseline;
@@ -325,7 +332,7 @@ test('the navigation keys follow the editor keymap, rebindings included, ahead o
         handler;
     const runs = [],
         navigation = navigate({ bindings: () => bindings, hosting, model, tree: () => undefined });
-    navigation.connect({ addEventListener: (_type, listener) => (handler = listener) });
+    navigation.connect({ addEventListener: (_type, listener) => (handler = listener) }, on);
     const press = (key, extra = {}) => {
         const event = {
             altKey: false, code: key, ctrlKey: false, defaultPrevented: false, isComposing: false, key, metaKey: false, shiftKey: false,

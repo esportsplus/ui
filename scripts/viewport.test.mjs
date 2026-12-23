@@ -14,7 +14,7 @@ Object.assign(globalThis, {
     innerWidth: 1000
 });
 
-let { fit, flip, viewport } = await import('../src/shared/viewport.ts'),
+let { fit, viewport } = await import('../src/shared/viewport.ts'),
     { default: place } = await import('../src/components/select/placement.ts');
 
 
@@ -30,14 +30,8 @@ test('fit keeps a box inside the margins, and the near margin wins when it fits 
     assert.equal(fit(400, 2000, 985, 12), 12);
 });
 
-test('flip opens toward the far end unless that crosses its margin, never past the near margin', () => {
-    assert.equal(flip(100, 200, 985, 8), 100);
-    // 900 + 80 is past 985 - 8 though inside the 1000px window: it opens back from the point instead.
-    assert.equal(flip(900, 80, 985, 8), 820);
-    assert.equal(flip(50, 200, 240, 8), 8);
-});
-
-function select({ count = 20, left = 100, selected = 0, top = 100 } = {}) {
+// 'natural' is the panel's width with every option uncut; by default narrower than the trigger, which then sets it.
+function select({ count = 20, left = 100, natural = 0, selected = 0, top = 100 } = {}) {
     let trigger = {
         getBoundingClientRect: () => ({ height: 32, left, top, width: 120 }),
         offsetHeight: 32,
@@ -53,7 +47,7 @@ function select({ count = 20, left = 100, selected = 0, top = 100 } = {}) {
         scroller: { style: { paddingTop: '4px' } },
         trigger,
         value: { offsetLeft: 0 }
-    }, count, selected);
+    }, count, selected, natural);
 }
 
 function style(result) {

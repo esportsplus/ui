@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './resolve.mjs';
+const { allGroups } = await import('../src/components/shell/model.ts');
 const { EditorWorkspaceModel } = await import('../src/components/editor/workspace/model.ts');
-const { closable, compareKey, order, place, sides } = await import('../src/components/editor/workspace/tabs.ts');
+const { closable, compareKey, sides } = await import('../src/components/editor/workspace/tabs.ts');
 const { createMemoryWorkspaceHost } = await import('../docs/src/examples/editor/fixtures/workspace.ts');
 async function fixture(files = { 'a.ts': 'a', 'b.ts': 'b', 'c.ts': 'c', 'd.ts': 'd' }) {
     const host = createMemoryWorkspaceHost(files),
@@ -11,17 +12,26 @@ async function fixture(files = { 'a.ts': 'a', 'b.ts': 'b', 'c.ts': 'c', 'd.ts': 
     return { host, model };
 }
 const paths = (model) => model.state.tabs.map((tab) => tab.path);
+// The files in the order the layout shows their tabs, which is where that order is kept.
+const shown = (model) =>
+    allGroups(model.layout.layout.root).flatMap((group) => group.surfaces.flatMap((surface) => model.find(surface.id)?.path ?? []));
 const stub = (path, fields = {}) => ({ dirty: false, missing: false, path, pinned: false, preview: false, ...fields });
 
-test('a preview takes the last preview tab\'s place and pinned tabs sort first, stably', () => {
-    const tabs = [stub('a'), stub('b', { preview: true }), stub('c')];
-    assert.equal(place(tabs, stub('d', { preview: true })).path, 'b');
-    assert.deepEqual(tabs.map((tab) => tab.path), ['a', 'd', 'b', 'c']);
-    assert.equal(place(tabs, stub('e')), undefined);
-    assert.equal(tabs.at(-1).path, 'e');
-    const list = [stub('a'), stub('b', { pinned: true }), stub('c'), stub('d', { pinned: true })];
-    order(list);
-    assert.deepEqual(list.map((tab) => tab.path), ['b', 'd', 'a', 'c']);
+test('a preview takes the last preview tab\'s place and pinned tabs sort first, stably', async (t) => {
+    const { model } = await fixture({ a: '', b: '', c: '', d: '', e: '' });
+    t.after(() => model.dispose());
+    await model.open('a');
+    await model.open('b', undefined, undefined, true);
+    await model.open('c');
+    assert.deepEqual(shown(model), ['a', 'b', 'c']);
+    await model.open('d', undefined, undefined, true);
+    assert.deepEqual(shown(model), ['a', 'd', 'c']);
+    assert.ok(!paths(model).includes('b'));
+    await model.open('e');
+    assert.deepEqual(shown(model), ['a', 'd', 'c', 'e']);
+    model.pin('d');
+    model.pin('e');
+    assert.deepEqual(shown(model), ['d', 'e', 'a', 'c']);
 });
 
 test('bulk closes spare pinned tabs, the tab asked from, and unsaved or missing drafts for close saved', () => {
@@ -84,13 +94,15 @@ test('pinning moves a tab to the end of the pinned group, keeps it from preview 
     await model.open('d.ts', undefined, undefined, true);
     model.pin('c.ts');
     model.pin('d.ts');
-    assert.deepEqual(paths(model), ['c.ts', 'd.ts', 'a.ts', 'b.ts']);
-    assert.equal(model.state.tabs[1].preview, false);
-    assert.equal(model.state.tabs[1].pinned, true);
+    assert.deepEqual(shown(model), ['c.ts', 'd.ts', 'a.ts', 'b.ts']);
+    const d = model.state.tabs.find((tab) => tab.path === 'd.ts');
+    assert.equal(d.preview, false);
+    assert.equal(d.pinned, true);
     model.unpin('c.ts');
-    assert.deepEqual(paths(model), ['d.ts', 'c.ts', 'a.ts', 'b.ts']);
+    assert.deepEqual(shown(model), ['d.ts', 'c.ts', 'a.ts', 'b.ts']);
     assert.equal(await model.closeOthers('a.ts'), true);
-    assert.deepEqual(paths(model), ['d.ts', 'a.ts']);
+    assert.deepEqual(shown(model), ['d.ts', 'a.ts']);
+    assert.deepEqual(paths(model).sort(), ['a.ts', 'd.ts']);
 });
 
 test('close to the right and close saved ask once for every unsaved draft they close', async (t) => {

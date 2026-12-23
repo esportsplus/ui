@@ -8,6 +8,8 @@ let errors = [],
 
 Object.assign(globalThis, {
     cancelAnimationFrame: (id) => frames.delete(id),
+    // The marquee imports the template runtime, which makes a template element as it loads.
+    document: { createElement: () => ({ cloneNode: () => ({ content: { firstChild: null } }) }) },
     reportError: (error) => errors.push(error),
     requestAnimationFrame: (callback) => {
         frames.set(++frameId, callback);

@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { FOLDERS, NAMES, resolve, resolver } from '../src/components/editor/tree/icons.ts';
+import { FOLDERS, resolve, resolver } from '../src/components/editor/tree/icons.ts';
 import Elements from '../src/components/editor/tree/model.ts';
 
+
+const SOURCE = readFileSync(new URL('../src/components/editor/tree/icons.ts', import.meta.url), 'utf8');
+
+// The file icons, which the module lists but keeps to itself.
+const NAMES = [...SOURCE.match(/^const NAMES = \[([^\]]+)\]/m)[1].matchAll(/'(\w+)'/g)].map((match) => match[1]);
 
 const SVG = new URL('../storage/svg/', import.meta.url);
 
@@ -202,6 +207,8 @@ test('every icon has its sprite, drawn in currentColor, and its color family', (
     assert.equal(families.size, 12);
 
     for (const name of NAMES) {
+        assert.deepEqual(resolver({ byFileName: { x: name } })(file('x')), { name }, name);
+
         const sprite = new URL(name === 'file' ? 'file.svg' : `file-${name}.svg`, SVG);
 
         assert.ok(existsSync(sprite), name);
@@ -224,9 +231,8 @@ test('every icon has its sprite, drawn in currentColor, and its color family', (
 
 test('every icon is drawn for something, so none is dead', () => {
     const reached = new Set(['file']);
-    const source = readFileSync(new URL('../src/components/editor/tree/icons.ts', import.meta.url), 'utf8');
 
-    for (const match of source.matchAll(/:\s*'(\w+)'|, '(\w+)'\]/g)) {
+    for (const match of SOURCE.matchAll(/:\s*'(\w+)'|, '(\w+)'\]/g)) {
         reached.add(match[1] ?? match[2]);
     }
 

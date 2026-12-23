@@ -65,27 +65,29 @@ test('typing reaches a reader only when its tab turns dirty or clean; other tabs
     t.after(() => model.dispose());
     const a = await model.open('src/a.ts'),
         b = await model.open('b.md');
-    let runs = { a: 0, b: 0, status: 0, tabs: 0 };
+    let runs = { a: 0, b: 0, order: 0, status: 0, tabs: 0 };
     const saved = a.saved,
         stop = root((dispose) => {
             effect(() => (a.dirty, runs.a++));
             effect(() => (b.dirty, runs.b++));
+            effect(() => (model.layout.layout, runs.order++));
             effect(() => (model.state.status, runs.status++));
             effect(() => (model.state.tabs, runs.tabs++));
             return dispose;
         }),
         settled = () => (flush(), { ...runs });
-    assert.deepEqual(settled(), { a: 1, b: 1, status: 1, tabs: 1 });
+    assert.deepEqual(settled(), { a: 1, b: 1, order: 1, status: 1, tabs: 1 });
     a.document.setValue(`${saved}!`);
-    assert.deepEqual(settled(), { a: 2, b: 1, status: 1, tabs: 1 });
+    assert.deepEqual(settled(), { a: 2, b: 1, order: 1, status: 1, tabs: 1 });
     for (let i = 0; i < 50; i++) a.document.replace(a.document.value.length, a.document.value.length, 'x');
-    assert.deepEqual(settled(), { a: 2, b: 1, status: 1, tabs: 1 });
+    assert.deepEqual(settled(), { a: 2, b: 1, order: 1, status: 1, tabs: 1 });
     a.document.setValue(saved);
-    assert.deepEqual(settled(), { a: 3, b: 1, status: 1, tabs: 1 });
+    assert.deepEqual(settled(), { a: 3, b: 1, order: 1, status: 1, tabs: 1 });
     assert.equal(a.dirty, false);
     a.document.select({ start: 1, end: 1 });
+    // Pinning reorders the layout, which holds the order of the tabs; the documents in 'tabs' stay as they are.
     model.pin('b.md');
-    assert.deepEqual(settled(), { a: 3, b: 1, status: 1, tabs: 2 });
+    assert.deepEqual(settled(), { a: 3, b: 1, order: 2, status: 1, tabs: 1 });
     stop();
 });
 

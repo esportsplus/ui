@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './resolve.mjs';
-const { lead, span, step } = await import('../src/components/chat-minimap/range.ts');
+const { lead, span, step } = await import('../src/components/chat/minimap/model.ts');
 
 
 test('lead puts the turn first and keeps the range size', () => {

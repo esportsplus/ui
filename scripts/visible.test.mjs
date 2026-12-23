@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import './resolve.mjs';
 
 
 // A native observer queues an initial entry for every target it starts observing, re-observing included.

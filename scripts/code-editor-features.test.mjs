@@ -8,7 +8,7 @@ const { colorLiterals, formatColor, toHex } = await import('../src/components/ed
 const { detectIndent } = await import('../src/components/editor/code/commands.ts');
 const { conflictsOf, resolveConflict, tints } = await import('../src/components/editor/code/conflicts.ts');
 const { EditorDocument } = await import('../src/components/editor/code/document.ts');
-const { stickyFolds, structures } = await import('../src/components/editor/code/folding.ts');
+const { stickyFolds, structureOf } = await import('../src/components/editor/code/folding.ts');
 const { chord, COMMANDS, keymap } = await import('../src/components/editor/code/keymap.ts');
 const { linksIn } = await import('../src/components/editor/code/links.ts');
 const { SyntaxCache } = await import('../src/components/editor/code/syntax.ts');
@@ -278,7 +278,7 @@ test('stickyFolds pins the enclosing headers of the top line, outermost first', 
             '    }',
             '}'
         ].join('\n'),
-        folds = structures(text, 'typescript').folds;
+        folds = structureOf(new SyntaxCache(new EditorDocument(text), 'typescript')).folds;
 
     assert.deepEqual(stickyFolds(folds, 4, 5).map((fold) => fold.line), [1, 2, 3]);
     assert.deepEqual(stickyFolds(folds, 4, 2).map((fold) => fold.line), [1, 2]);

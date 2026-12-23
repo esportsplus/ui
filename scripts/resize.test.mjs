@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import './resolve.mjs';
 
 
 // The module keeps one observer for its lifetime, so the fakes stay installed for the whole file.

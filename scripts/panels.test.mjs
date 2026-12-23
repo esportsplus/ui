@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import state from '../src/components/panels/model.ts';
+import state from '../src/components/shell/model.ts';
 
 
 const surface = (id) => ({ id, kind: id });
@@ -133,17 +133,22 @@ test('resizing keeps every pane above the minimum share', () => {
     panels.resize('split-1', [0.99, 0.01]);
     assert.deepEqual(panels.layout.root.sizes.map((size) => +size.toFixed(3)), [0.892, 0.108]);
 
-    panels.resizeBottom(2);
+    panels.resizeDock('bottom', 2);
     assert.equal(panels.layout.bottom.size, 0.9);
 });
 
-test('focusing another group while one is maximized maximizes it instead', () => {
+test('a maximized group stays so while another is focused, until another is maximized instead', () => {
     let panels = pair();
 
     panels.maximize('group-1');
     assert.equal(panels.layout.maximized, 'group-1');
 
     panels.focus('group-2');
+    assert.equal(panels.layout.active, 'group-2');
+    assert.equal(panels.layout.maximized, 'group-1');
+
+    // What a press on a collapsed group's strip does.
+    panels.maximize('group-2');
     assert.equal(panels.layout.maximized, 'group-2');
 
     panels.maximize('group-2');
@@ -158,16 +163,27 @@ test('focusing another group while one is maximized maximizes it instead', () =>
 test('the dock closes, and opens with an empty group to launch into', () => {
     let panels = pair();
 
-    panels.toggleBottom();
+    // A dock without groups counts as hidden, so flipping it would open it.
+    panels.toggle('bottom', false);
     assert.equal(panels.layout.bottom.open, false);
 
-    panels.toggleBottom();
+    panels.toggle('bottom');
 
     let docked = panels.layout.root.children.at(-1);
 
     assert.equal(panels.layout.bottom.open, true);
     assert.equal(docked.placement, 'bottom');
     assert.deepEqual(docked.surfaces, []);
+
+    // It comes back with the group it has rather than another.
+    let before = tabs(panels.layout);
+
+    panels.toggle('bottom');
+    assert.equal(panels.layout.bottom.open, false);
+
+    panels.toggle('bottom');
+    assert.equal(panels.layout.bottom.open, true);
+    assert.deepEqual(tabs(panels.layout), before);
 });
 
 test('nested splits along one axis flatten, keeping their shares', () => {
@@ -220,14 +236,14 @@ test('zooming narrows the view, and each zoom returns to the one before', () => 
     let panels = row();
 
     panels.zoom(['group-1', 'group-2']);
-    assert.deepEqual(panels.layout.zoom, [['group-1', 'group-2']]);
+    assert.deepEqual(panels.layout.zoom, [{ groups: ['group-1', 'group-2'], maximized: null }]);
 
     panels.zoom(['group-2']);
-    assert.deepEqual(panels.layout.zoom.at(-1), ['group-2']);
+    assert.deepEqual(panels.layout.zoom.at(-1), { groups: ['group-2'], maximized: null });
     assert.equal(panels.layout.active, 'group-2');
 
     panels.unzoom();
-    assert.deepEqual(panels.layout.zoom, [['group-1', 'group-2']]);
+    assert.deepEqual(panels.layout.zoom, [{ groups: ['group-1', 'group-2'], maximized: null }]);
 
     panels.unzoom();
     assert.deepEqual(panels.layout.zoom, []);
@@ -242,11 +258,11 @@ test('a zoom keeps to the groups that exist and takes in groups made inside it',
 
     panels.zoom(['group-1', 'group-2']);
     panels.closeGroup('group-2');
-    assert.deepEqual(panels.layout.zoom, [['group-1']]);
+    assert.deepEqual(panels.layout.zoom, [{ groups: ['group-1'], maximized: null }]);
 
     panels.open(surface('d'), 'group-1');
     panels.split('d', 'group-1', 'column', 'after');
-    assert.deepEqual(panels.layout.zoom, [['group-1', 'group-4']]);
+    assert.deepEqual(panels.layout.zoom, [{ groups: ['group-1', 'group-4'], maximized: null }]);
 
     panels.closeGroup('group-1');
     panels.closeGroup('group-4');

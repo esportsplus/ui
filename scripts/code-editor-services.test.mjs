@@ -3,10 +3,14 @@ import test from 'node:test';
 import './resolve.mjs';
 
 
+// The addon imports the template runtime, which makes a template element as it loads.
+globalThis.document = { createElement: () => ({ cloneNode: () => ({ content: { firstChild: null } }) }) };
+
+
 const { EditorDocument } = await import('../src/components/editor/code/document.ts');
 const { diagnostics } = await import('../src/components/editor/code/services/diagnostics.ts');
 const { session: services } = await import('../src/components/editor/code/services/session.ts');
-const { applyCompletion, expandSnippet, fileUri, languageIdFor, localWords, mapStops, offsetAt, positionAt } =
+const { applyCompletion, fileUri, languageIdFor, localWords, mapStops, offsetAt, positionAt } =
     await import('../src/components/editor/code/services/model.ts');
 const { referenceRpcTransport } = await import('../src/components/editor/code/services/transport.ts');
 const { mockLanguageTransport } = await import('../docs/src/examples/editor/fixtures/language.ts');
@@ -90,16 +94,15 @@ test('textEdit and additionalTextEdits apply atomically with selection and histo
 });
 
 test('snippets expand stops, mirrors, choices and escapes; edits inside the active stop move the others', () => {
-    let snippet = expandSnippet('call(${1:name}, $1, ${2|one,two|})$0 \\$x');
+    let doc = new EditorDocument(''),
+        stops = applyCompletion(doc, { insertText: 'call(${1:name}, $1, ${2|one,two|})$0 \\$x', insertTextFormat: 2, label: 'call' }, 0);
 
-    assert.equal(snippet.text, 'call(name, name, one) $x');
-    assert.deepEqual(snippet.stops.map((stop) => stop.index), [1, 1, 2, 0]);
+    assert.equal(doc.value, 'call(name, name, one) $x');
+    assert.deepEqual(stops.map((stop) => stop.index), [1, 1, 2, 0]);
 
-    let doc = new EditorDocument('ca');
-
+    doc = new EditorDocument('ca');
     doc.select({ start: 2 });
-
-    let stops = applyCompletion(doc, { insertText: 'call(${1:name})$0', insertTextFormat: 2, label: 'call' }, 2);
+    stops = applyCompletion(doc, { insertText: 'call(${1:name})$0', insertTextFormat: 2, label: 'call' }, 2);
 
     assert.equal(doc.value, 'call(name)');
     assert.equal(doc.value.slice(doc.selection.start, doc.selection.end), 'name');

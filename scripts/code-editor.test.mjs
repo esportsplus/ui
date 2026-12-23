@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './resolve.mjs';
+import './template.mjs';
 
 
 const {
@@ -23,15 +24,14 @@ const {
     enclosingFold,
     foldAt,
     mapFolds,
-    matchingPair,
     openBracket,
     outerFolds,
     pairAround,
     pairAt,
-    structureOf,
-    structures
+    structureOf
 } = await import('../src/components/editor/code/folding.ts');
 const { EditorLayout } = await import('../src/components/editor/code/layout.ts');
+const { minimap } = await import('../src/components/editor/code/minimap.ts');
 const { NativeText } = await import('../src/components/editor/code/projection.ts');
 const { nextMatch, replaceMatches, search, searchDocument } = await import('../src/components/editor/code/search.ts');
 const { commentSyntax, highlightLine, languageFor, SyntaxCache, syntaxCache } = await import(
@@ -130,6 +130,15 @@ function lexAll(value, language) {
     }
 
     return lines;
+}
+
+// The pair touching 'offset' from either side in a full scan's closing order, to check the windowed 'pairAt' against.
+function matchingPair(pairs, offset) {
+    return pairs.find((pair) => [offset, offset - 1].some((at) => pair.from === at || pair.to === at)) ?? null;
+}
+
+function structures(source, language) {
+    return structureOf(new SyntaxCache(new EditorDocument(source), language));
 }
 
 
@@ -1237,13 +1246,14 @@ test('fold projection hides source without losing CRLF mapping or mutating sourc
 
 test('lexical brackets and folds ignore string/comment delimiters and handle nested blocks', () => {
     let source = '{\n  "}"; // ]\n  [\n    1\n  ]\n}',
-        scan = structures(source, 'javascript');
+        cache = new SyntaxCache(new EditorDocument(source), 'javascript'),
+        scan = structureOf(cache);
 
     assert.equal(scan.pairs.length, 2);
     assert.equal(scan.folds.length, 2);
     assert.equal(outerFolds(scan.folds).length, 1);
-    assert.equal(matchingPair(scan.pairs, 0).to, source.length - 1);
-    assert.equal(matchingPair(scan.pairs, source.indexOf('"}') + 1), null);
+    assert.equal(pairAt(cache, 0).to, source.length - 1);
+    assert.equal(pairAt(cache, source.indexOf('"}') + 1), null);
     assert.equal(structures('def f():\n  x=1\n  y=2\nz=3', 'python').folds.length, 1);
     assert.equal(structures('<div>\n<p>x</p>\n<p>y</p>\n</div>', 'html').folds.length, 1);
     // Pairs closing on their own line don't fold, as in CodeMirror.
@@ -1269,24 +1279,49 @@ test('wrapping fallback aligns row geometry, tab stops, CRLF source offsets and 
     assert.equal(nowrap.rect(8).left, 56);
 });
 
-test('minimap slider click/drag maps endpoints, short documents and resize', async (t) => {
-    // The minimap module renders through '@esportsplus/template', which needs a DOM as soon as it loads.
-    let module = await import('../src/components/editor/code/minimap.ts').catch(() => null);
+test('minimap slider click/drag maps endpoints, short documents and resize', (t) => {
+    let scrolled = [],
+        view = minimap({ focus: () => {}, scroll: (top) => scrolled.push(top) }),
+        // The map's own handlers, then its canvas's.
+        [handlers, canvas] = view.template().filter((value) => value?.onconnect),
+        drag = (type, y) => {
+            handlers[type]({ button: 0, clientY: y, currentTarget: { setPointerCapture() {} }, preventDefault() {} });
+            return scrolled.at(-1);
+        },
+        paint = (clientHeight, scrollHeight, scrollTop) => {
+            view.paint({ height: scrollHeight, lineHeight: 20 }, { clientHeight, scrollHeight, scrollTop }, {}, 0);
+        };
 
-    if (!module) {
-        t.skip('minimap.ts cannot load without a DOM');
-        return;
-    }
+    globalThis.devicePixelRatio = 1;
+    t.after(() => { delete globalThis.devicePixelRatio; });
+    canvas.onconnect({ getBoundingClientRect: () => ({ top: 0 }), getContext: () => null });
 
-    let { minimapMetrics, minimapScroll } = module,
-        metrics = minimapMetrics(200, 1000, 200, 400);
+    // Fifty lines fill the 200px map: a 40px slider with 160px of travel for 800px of scroll.
+    paint(200, 1000, 400);
+    assert.equal(view.state.height, 40);
+    assert.equal(view.state.top, 80);
 
-    assert.equal(metrics.height, 40);
-    assert.equal(metrics.top, 80);
-    assert.equal(minimapScroll(100, 20, 200, 1000, 200), 400);
-    assert.equal(minimapScroll(200, 20, 200, 1000, 200), 800);
-    assert.equal(minimapScroll(-20, 0, 200, 1000, 200), 0);
-    assert.equal(minimapScroll(10, 0, 200, 100, 200), 0);
+    // Taken 20px down the slider, which keeps that point under the pointer.
+    assert.equal(drag('onpointerdown', 100), 400);
+    assert.equal(drag('onpointermove', 200), 800);
+    assert.equal(drag('onpointermove', -20), 0);
+    handlers.onpointerup();
+    scrolled.length = 0;
+    assert.equal(drag('onpointermove', 100), undefined);
+
+    // Off the slider, a press centers it there.
+    paint(200, 1000, 0);
+    assert.equal(drag('onpointerdown', 100), 400);
+    handlers.onpointerup();
+
+    // Half the height leaves a shorter slider, clamped to its minimum, and more to scroll.
+    paint(100, 1000, 900);
+    assert.equal(view.state.height, 24);
+    assert.equal(view.state.top, 76);
+
+    // Nothing to scroll.
+    paint(200, 100, 0);
+    assert.equal(drag('onpointerdown', 10), 0);
 });
 
 test('visible language token categories cover embedded HTML, JSX, JSONC, SCSS, Python and fenced Markdown', () => {
