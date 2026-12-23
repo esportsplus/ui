@@ -70,5 +70,5 @@
         "**/css-utilities/font/**"
     ],
     "type": "module",
-    "version": "0.133.0"
+    "version": "0.134.0"
 }
