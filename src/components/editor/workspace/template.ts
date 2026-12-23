@@ -202,11 +202,14 @@ function reconcile(store: FileTreeElements, entries: readonly WorkspaceEntry[]) 
                 parent = length === 1 ? null : id;
 
             id = parent === null ? parts[0] : `${parent}/${parts[length - 1]}`;
-            nodes.set(id, {
-                depth: length,
-                element: { id, name: parts[length - 1], type: folder ? 'folder' : 'file', ...(folder ? { children: [] } : {}) },
-                parent
-            });
+
+            let element: FileTreeElement = { id, name: parts[length - 1], type: folder ? 'folder' : 'file' };
+
+            if (folder) {
+                element.children = [];
+            }
+
+            nodes.set(id, { depth: length, element, parent });
         }
     }
 
@@ -1065,23 +1068,27 @@ const workspace = ({
     }
 
     function settings(tab: WorkspaceTab, path: string): EditorOptions {
-        let options = typeof editorOptions === 'function' ? editorOptions(tab) : editorOptions;
+        let options = typeof editorOptions === 'function' ? editorOptions(tab) : editorOptions,
+            merged: EditorOptions = {
+                fold: true,
+                minimap: true,
+                onMerge: () => {
+                    void strip.merge(tab);
+                },
+                ...options,
+                ...statusBar.options(tab),
+                fileName: path,
+                keybindings: merge(options?.keybindings, model.state.preferences.keybindings),
+                label: path,
+                whitespace: view.whitespace,
+                wrap: view.wrap
+            };
 
-        return {
-            fold: true,
-            minimap: true,
-            onMerge: () => {
-                void strip.merge(tab);
-            },
-            ...options,
-            ...statusBar.options(tab),
-            ...(model.host.baseline ? { baseline: hosting.baseline(path) } : {}),
-            fileName: path,
-            keybindings: merge(options?.keybindings, model.state.preferences.keybindings),
-            label: path,
-            whitespace: view.whitespace,
-            wrap: view.wrap
-        };
+        if (model.host.baseline) {
+            merged.baseline = hosting.baseline(path);
+        }
+
+        return merged;
     }
 
     function toggle(key: 'explorerOpen' | 'showWhitespace' | 'wrapText') {
@@ -1194,7 +1201,7 @@ const workspace = ({
             // Closes through the workspace, which checks unsaved drafts first, so its menu stands in for the layout's close
             // rows.
             defaults: false,
-            menu: strip.menu,
+            menu: (subject) => strip.menu(subject),
             render: file,
             tab: (surface) => {
                 let tab = model.find(surface.id);

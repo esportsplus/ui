@@ -167,7 +167,7 @@ function mounted(layout: Layout) {
 function offered(item: Item) {
     let hidden = item.hidden as unknown;
 
-    return !(typeof hidden === 'function' ? hidden() : hidden);
+    return !(typeof hidden === 'function' ? (hidden as () => unknown)() : hidden);
 }
 
 // What the layout shows: under a zoom, its groups fill the main area together, docked or not; otherwise the main
@@ -364,8 +364,8 @@ const shell = component(
                     hidden = () => holds(group(), kind) || !matches(label, query),
                     label = typeof entry.title === 'function' ? entry.title({ id: '', kind }) : entry.title,
                     row: Item = {
-                        ...(entry.icon ? { icon: () => icon({ 'aria-hidden': 'true' }, entry.icon!) } : {}),
                         hidden,
+                        icon: entry.icon ? () => icon({ 'aria-hidden': 'true' }, entry.icon!) : undefined,
                         label,
                         onselect: () => context.add(kind, group())
                     };
@@ -387,8 +387,8 @@ const shell = component(
 
                     gathered.set(entry.submenu, created);
                     rows.push({
-                        ...(options.icon ? { icon: () => icon({ 'aria-hidden': 'true' }, options.icon!) } : {}),
                         hidden: () => created.hidden.every((hidden) => hidden()),
+                        icon: options.icon ? () => icon({ 'aria-hidden': 'true' }, options.icon!) : undefined,
                         items: created.items,
                         label: options.label
                     });
@@ -976,7 +976,7 @@ const shell = component(
             items: Item[] = [
                 ...Object.entries(catalog).flatMap(([name, entry]) => (entry.menu?.(() => ({ group: subject.group, surface: subject.surface })) ?? []).map((item) => ({
                     ...item,
-                    hidden: () => kind() !== name || (typeof item.hidden === 'function' ? !!item.hidden() : !!item.hidden)
+                    hidden: () => kind() !== name || !offered(item)
                 }))),
                 { ...glyph(close), hidden: own, label: 'Close', onselect: () => void state.close(subject.surface) },
                 {

@@ -71,6 +71,8 @@ type Options = {
     frame?: Partial<Record<Edge, string>>;
     // Which docks start open; each does unless set false.
     open?: Partial<Record<Placement, boolean>>;
+    // Told of a surface whose tab is pressed, before it shows; not of one shown by 'activate' or 'open'.
+    picked?: (surface: string) => void;
     // The desktop tree.
     root?: Node | null;
     // Which areas trade surfaces with which; moves within an area are always allowed.
@@ -562,7 +564,7 @@ function zoomed(previous: Layout, next: Layout) {
 
 // The layout's one source of truth: an immutable tree in a signal, replaced whole by each operation. Structural
 // operations restore a maximized group first, as moving panes around under it would leave it covering the wrong one.
-const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sharing = {}, store, style = {} }: Options = {}) => {
+const state = ({ closing, frame = {}, mobile = null, open = {}, picked, root = null, sharing = {}, store, style = {} }: Options = {}) => {
     let counter = 1,
         // A change made while the store has yet to read back, which is saved once it has unless a stored layout
         // replaced it.
@@ -603,7 +605,7 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
     advance(trees.desktop);
     advance(trees.mobile);
 
-    store?.get(KEY).then(
+    void store?.get(KEY).then(
         (value) => {
             let saved = value as Partial<Saved> | null | undefined;
 
@@ -631,6 +633,22 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
             save();
         }
     });
+
+    function activate(surface: string, reveal = true) {
+        update((current) => {
+            let group = findSurfaceGroup(current.root, surface);
+
+            if (!group) {
+                return current;
+            }
+
+            return {
+                ...(reveal ? visible(group, current) : current),
+                active: group.id,
+                root: updateGroup(current.root, group.id, (entry) => ({ ...entry, active: surface }))
+            };
+        });
+    }
 
     // Generated ids continue past every id the tree holds, so a new group never collides with a restored one.
     function advance(node: Node | null) {
@@ -760,23 +778,8 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
     }
 
     return {
-        // Opens the surface's sidebar too, unless 'reveal' is false: a tab pressed in a sidebar is already on screen,
-        // peeking or not, so it leaves the sidebar's open setting as the user set it.
-        activate(surface: string, reveal = true) {
-            update((current) => {
-                let group = findSurfaceGroup(current.root, surface);
-
-                if (!group) {
-                    return current;
-                }
-
-                return {
-                    ...(reveal ? visible(group, current) : current),
-                    active: group.id,
-                    root: updateGroup(current.root, group.id, (entry) => ({ ...entry, active: surface }))
-                };
-            });
-        },
+        // Opens the surface's sidebar too, unless 'reveal' is false.
+        activate,
 
         // Steps back one view: out of a maximized group or bottom dock, then out of each zoom in turn, the last zoom
         // first. False once the layout is back at its own view, with nothing left to step out of.
@@ -1045,6 +1048,13 @@ const state = ({ closing, frame = {}, mobile = null, open = {}, root = null, sha
                     root: updateGroup(root, target.id, (entry) => ({ ...entry, active: surface.id, surfaces: [...entry.surfaces, surface] }))
                 };
             });
+        },
+
+        // A press on the surface's tab, which is already on screen, its sidebar peeking or not, so it leaves the
+        // sidebar's open setting as the user set it.
+        pick(surface: string) {
+            picked?.(surface);
+            activate(surface, false);
         },
 
         // Puts the surface where 'previous' is, in its place among the tabs and active if it was, without asking

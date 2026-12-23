@@ -74,7 +74,7 @@ const GLIDE = 150;
 const LAUNCHER_TRIGGER = Symbol.for('@esportsplus/ui/launcher.trigger');
 
 // The headings and the rail, '#' taking every label that starts with anything but a letter.
-const LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const LETTERS = '#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 
 // Every connected launcher by its sortable group, in the order they connected.
@@ -183,7 +183,7 @@ function build({
     let cancel: VoidFunction | undefined,
         carrying = reactive({ active: false }),
         cells: HTMLElement | undefined,
-        entries = items instanceof ReactiveArray ? items : new ReactiveArray(items),
+        entries: ReactiveArray<Item> = items instanceof ReactiveArray ? items : new ReactiveArray(items),
         extent = reactive({ height: 0, width: 0 }),
         field: HTMLInputElement | undefined,
         frame = 0,
@@ -471,7 +471,7 @@ function build({
                             navigate(e);
                         }
                     },
-                    ...(search ? {} : { tabindex: '-1' })
+                    tabindex: search ? undefined : '-1'
                 }
                 : search ? {} : { onkeydown: navigate, tabindex: '-1' },
             library = sortable(entries, (item, attributes) => html`
@@ -773,8 +773,8 @@ function build({
             carrying.active = false;
             write(pointed, -1);
 
-            // Inline, focus leaves as the panel starts folding, rather than staying on content its end hides.
-            if (inline && panel?.contains(document.activeElement)) {
+            // Focus leaves as the panel starts closing, before it turns inert or its end hides it.
+            if (panel?.contains(document.activeElement)) {
                 trigger?.focus({ preventScroll: true });
             }
 

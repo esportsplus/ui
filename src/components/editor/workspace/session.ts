@@ -95,13 +95,18 @@ function node(value: unknown): Node | null {
             return null;
         }
 
-        return {
+        let restored: Extract<Node, { kind: 'group' }> = {
             active: typeof group.active === 'string' ? group.active : null,
             id: entry.id,
             kind: 'group',
-            ...(group.placement === 'bottom' || group.placement === 'left' || group.placement === 'right' ? { placement: group.placement } : {}),
             surfaces: group.surfaces.filter((surface) => typeof surface?.id === 'string' && typeof surface.kind === 'string').map((surface) => ({ id: surface.id, kind: surface.kind }))
         };
+
+        if (group.placement === 'bottom' || group.placement === 'left' || group.placement === 'right') {
+            restored.placement = group.placement;
+        }
+
+        return restored;
     }
 
     if (entry.kind !== 'split') {
@@ -147,15 +152,20 @@ function parse(value: WorkspaceSession | null | undefined): WorkspaceSession | n
             continue;
         }
 
-        tabs.push({
-            ...(typeof tab.draft === 'string' ? { draft: tab.draft } : {}),
+        let restored: WorkspaceSessionTab = {
             folds: numbers(tab.folds),
             path: tab.path,
             pinned: tab.pinned === true,
             preview: tab.preview === true,
             scroll: { left: Math.max(0, Number(tab.scroll?.left) || 0), top: Math.max(0, Number(tab.scroll?.top) || 0) },
             selection: { anchor: Number(tab.selection?.anchor) || 0, head: Number(tab.selection?.head) || 0 }
-        });
+        };
+
+        if (typeof tab.draft === 'string') {
+            restored.draft = tab.draft;
+        }
+
+        tabs.push(restored);
     }
 
     return {
@@ -435,9 +445,12 @@ const hosted = (model: EditorWorkspaceModel, mounted: Mounted, delay = DELAY) =>
             }
         }
 
-        // Whatever the user opened meanwhile stays in front.
-        if (session.active && !model.state.opening.length) {
-            model.activate(session.active);
+        // Whatever was asked for meanwhile goes back in front of the restored tabs, or comes there once it has loaded.
+        let requested = model.requested,
+            active = model.state.tabs.some((tab) => tab.path === requested) ? requested : session.active;
+
+        if (active && !model.state.opening.includes(requested)) {
+            model.activate(active);
         }
     }
 

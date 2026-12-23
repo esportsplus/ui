@@ -185,7 +185,7 @@ function tab(context: Context, live: Live, surface: Surface, attributes: Attribu
                         void context.state.close(surface.id);
                     }
                 },
-                onclick: () => context.state.activate(surface.id, false),
+                onclick: () => context.state.pick(surface.id),
                 oncontextmenu: (e: MouseEvent) => context.menu(e, group.id, surface.id),
                 onkeydown: (e: KeyboardEvent) => {
                     if (e.key === 'Delete') {
@@ -194,7 +194,7 @@ function tab(context: Context, live: Live, surface: Surface, attributes: Attribu
                     }
                     else if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        context.state.activate(surface.id, false);
+                        context.state.pick(surface.id);
                     }
                 },
                 // A middle press would start autoscroll before the auxclick closes the tab.

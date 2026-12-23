@@ -157,7 +157,9 @@ function preferences() {
         Object.defineProperty(values, key, {
             enumerable: true,
             get: () => read(node),
-            set: (value) => write(node, value)
+            set: (value) => {
+                write(node, value);
+            }
         });
     }
 
@@ -223,6 +225,8 @@ class EditorWorkspaceModel {
     private confirm: WorkspaceHost['confirm'];
     private disposed = false;
     private epoch = 0;
+    // Paths asked for in a tab of their own while they load, which a newer request does not drop.
+    private kept = new Set<string>();
     private lastTarget: number | string | undefined;
     private mutation = 0;
     private openIntent = 0;
@@ -259,7 +263,7 @@ class EditorWorkspaceModel {
 
 
     constructor(host: WorkspaceHost, cwd = '', preferences: Partial<WorkspacePreferences> = {}) {
-        let model = this,
+        let current = () => this.current(),
             signals = this.signals;
 
         this.cwd = cwd;
@@ -267,11 +271,18 @@ class EditorWorkspaceModel {
         this.layout = layout({
             closing: (surfaces) => this.closing(surfaces),
             open: { left: DEFAULTS.explorerSide === 'left', right: DEFAULTS.explorerSide === 'right' },
+            picked: (surface) => {
+                let tab = this.find(surface);
+
+                if (tab) {
+                    this.request(tab);
+                }
+            },
             root: { active: EXPLORER.id, id: 'explorer', kind: 'group', placement: DEFAULTS.explorerSide, surfaces: [EXPLORER] }
         });
         this.state = {
             get active() {
-                return model.current();
+                return current();
             },
             get busy() {
                 return read(signals.busy);
@@ -632,15 +643,34 @@ class EditorWorkspaceModel {
         }
     }
 
-    // Shows the tab in the layout: in place of 'replaced', or where the layout opens new tabs.
-    private show(tab: WorkspaceTab, replaced?: WorkspaceTab) {
+    // The tab is what was last asked for, so a file still loading opens behind it.
+    private request(tab: WorkspaceTab) {
+        this.openIntent++;
+        this.requestedPath = tab.path;
+    }
+
+    // Shows the tab in the layout: in place of 'replaced', or where the layout opens new tabs. Behind the active tab,
+    // when there is one, unless 'front'.
+    private show(tab: WorkspaceTab, { front = true, replaced }: { front?: boolean, replaced?: WorkspaceTab } = {}) {
         if (replaced) {
             this.layout.replace(surfaceOf(replaced).id, surfaceOf(tab));
             this.removeTab(replaced);
+            return;
         }
-        else {
-            this.layout.open(surfaceOf(tab));
+
+        let active = front ? undefined : this.active;
+
+        this.layout.open(surfaceOf(tab), undefined, !active);
+
+        if (active) {
+            this.layout.activate(surfaceOf(active).id, false);
         }
+    }
+
+
+    /** The path last asked for, open or still loading; empty until one is. */
+    get requested() {
+        return this.requestedPath;
     }
 
 
@@ -651,8 +681,7 @@ class EditorWorkspaceModel {
             return;
         }
 
-        this.openIntent++;
-        this.requestedPath = found.path;
+        this.request(found);
         this.layout.activate(surfaceOf(found).id);
     }
 
@@ -877,6 +906,10 @@ class EditorWorkspaceModel {
         let existing = this.tabs.find((tab) => tab.path === path),
             pending = this.opening.get(path);
 
+        if (!existing && !preview) {
+            this.kept.add(path);
+        }
+
         if (!existing && !pending) {
             let closed = this.closed.get(path) ?? 0;
 
@@ -888,11 +921,18 @@ class EditorWorkspaceModel {
                         return;
                     }
 
+                    let front = this.requestedPath === path;
+
+                    // A preview the user has moved on from has nothing left to show.
+                    if (!front && !this.kept.has(path)) {
+                        return;
+                    }
+
                     let tab = new WorkspaceTab(++this.tabId, content, { path, preview }),
-                        replaced = preview ? this.previewed() : undefined;
+                        replaced = preview && front ? this.previewed() : undefined;
 
                     this.tabs = [...this.tabs, tab];
-                    this.show(tab, replaced);
+                    this.show(tab, { front, replaced });
 
                     return tab;
                 }
@@ -903,6 +943,7 @@ class EditorWorkspaceModel {
                 }
                 finally {
                     if (epoch === this.epoch) {
+                        this.kept.delete(path);
                         this.opening.delete(path);
                         this.pending();
                     }
@@ -1322,10 +1363,12 @@ class EditorWorkspaceModel {
         this.unwatch = undefined;
         this.epoch++;
         this.loading = false;
+        this.kept.clear();
         this.openIntent++;
         this.opening.clear();
         this.pending();
         this.refreshIntent++;
+        this.requestedPath = '';
         this.running = false;
     }
 
