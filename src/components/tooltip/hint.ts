@@ -9,6 +9,12 @@ type A = Omit<Parameters<typeof onhover>[0], 'content'> & {
     text: string;
 };
 
+type Shared = Parameters<typeof surface>[0] & {
+    // What the pointer leaves to close the hint: the container holding the labels, so it stays open across the gaps
+    // between them, or the label itself.
+    leave?: 'container' | 'label';
+};
+
 type Term = Attributes & {
     text: string;
 };
@@ -32,7 +38,7 @@ const hint = component(({ text, ...attributes }: A, label) => onhover(
 // finds each 'term()' by default, and each '.tooltip--hint-clipped': text that trims with an ellipsis, which it shows in
 // full only while it is cut short. A hint around such text comes first. Hints of a sentence or two take
 // 'class: "tooltip-shared--wrap"'.
-const shared = (options: Parameters<typeof surface>[0] = {}) => {
+const shared = ({ leave = 'container', ...options }: Shared = {}) => {
     let tip = surface({ axis: 'y', swap: false, ...options });
 
     return {
@@ -47,7 +53,10 @@ const shared = (options: Parameters<typeof surface>[0] = {}) => {
                     let node = e.target as Element | null,
                         text = node?.closest?.<HTMLElement>(CLIPPED);
 
-                    if (!text || node?.closest?.(selector)) {
+                    if (leave === 'label' && !text && !node?.closest?.(selector)) {
+                        tip.release();
+                    }
+                    else if (!text || node?.closest?.(selector)) {
                         (hints.onpointerover as (e: PointerEvent) => void)(e);
                     }
                     else if (text.scrollWidth > text.clientWidth) {
