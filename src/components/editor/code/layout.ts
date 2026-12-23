@@ -466,11 +466,18 @@ class EditorLayout {
 
         this.breaks[index] = breaks.length ? breaks : NONE;
 
-        if (previous.length === breaks.length) {
+        let rows = breaks.length - previous.length;
+
+        if (!rows) {
             return false;
         }
 
-        this.index();
+        // One line's rows in the tree, rather than all of them again: a screen of lines is measured at a time.
+        for (let i = index + 1, n = this.breaks.length, tree = this.tree; i <= n; i += i & -i) {
+            tree[i] += rows;
+        }
+
+        this.total += rows;
 
         return true;
     }

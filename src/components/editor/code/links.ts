@@ -38,10 +38,18 @@ const linksIn = (text: string, local: boolean): Link[] => {
     if (local && text.indexOf('./') !== -1) {
         PATH.lastIndex = 0;
 
+        // The URLs found are in order, as the paths are, so one walk along both leaves out the paths inside a URL.
+        let i = 0,
+            n = out.length;
+
         for (let match = PATH.exec(text); match; match = PATH.exec(text)) {
             let at = match.index;
 
-            if (!out.some((link) => at >= link.from && at < link.to)) {
+            while (i < n && out[i].to <= at) {
+                i++;
+            }
+
+            if (i === n || at < out[i].from) {
                 out.push({ from: at, to: at + match[0].length, url: match[0] });
             }
         }

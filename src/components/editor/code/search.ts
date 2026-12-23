@@ -1,4 +1,5 @@
 import type { Delta, Edit, EditorDocument } from './document';
+import { editAfter, orderEdits, type Edits } from './edits';
 
 
 type Match = Readonly<{ from: number; replacement: string; text: string; to: number }>;
@@ -119,19 +120,20 @@ function update(
         matches: Match[] = [...previous.matches];
 
     for (let i = 0, n = deltas.length; i < n; i++) {
-        let edits = deltas[i].edits,
+        let ordered = orderEdits(deltas[i].edits),
+            edits = ordered.edits,
             kept: Match[] = [];
 
         for (let j = 0, m = matches.length; j < m; j++) {
             let match = matches[j];
 
-            if (!touches(edits, match.from - 2, match.to + 2)) {
-                kept.push({ ...match, from: shift(edits, match.from), to: shift(edits, match.to) });
+            if (!touches(ordered, match.from - 2, match.to + 2)) {
+                kept.push({ ...match, from: shift(ordered, match.from), to: shift(ordered, match.to) });
             }
         }
 
         for (let j = 0, m = dirty.length; j < m; j++) {
-            dirty[j] = [shift(edits, dirty[j][0]), shift(edits, dirty[j][1])];
+            dirty[j] = [shift(ordered, dirty[j][0]), shift(ordered, dirty[j][1])];
         }
 
         let delta = 0;
@@ -201,30 +203,17 @@ function update(
 }
 
 // A position inside a replaced range moves to the start of its replacement.
-function shift(edits: readonly Edit[], offset: number) {
-    let delta = 0;
+function shift(ordered: Edits, offset: number) {
+    let i = editAfter(ordered, offset),
+        { edits, moved } = ordered;
 
-    for (let i = 0, n = edits.length; i < n; i++) {
-        let edit = edits[i];
-
-        if (edit.to > offset) {
-            return edit.from < offset ? edit.from + delta : offset + delta;
-        }
-
-        delta += edit.insert.length - (edit.to - edit.from);
-    }
-
-    return offset + delta;
+    return (i < edits.length && edits[i].from < offset ? edits[i].from : offset) + moved[i];
 }
 
-function touches(edits: readonly Edit[], from: number, to: number) {
-    for (let i = 0, n = edits.length; i < n; i++) {
-        if (edits[i].from <= to && edits[i].to >= from) {
-            return true;
-        }
-    }
+function touches(ordered: Edits, from: number, to: number) {
+    let i = editAfter(ordered, from - 1);
 
-    return false;
+    return i < ordered.edits.length && ordered.edits[i].from <= to;
 }
 
 

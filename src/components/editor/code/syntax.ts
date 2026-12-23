@@ -712,7 +712,10 @@ function highlightMarkdown(text: string, initial: LexState): HighlightedLine {
     let tokens: Token[] = [];
 
     for (let i = 0, n = MARKDOWN.length; i < n; i++) {
-        let [pattern, kind] = MARKDOWN[i];
+        let [pattern, kind] = MARKDOWN[i],
+            // The tokens so far are in order, as are the matches, so one walk along both finds what overlaps.
+            at = 0,
+            n = tokens.length;
 
         pattern.lastIndex = 0;
 
@@ -720,13 +723,21 @@ function highlightMarkdown(text: string, initial: LexState): HighlightedLine {
             let from = match.index,
                 to = from + match[0].length;
 
-            if (!tokens.some((token) => from < token.to && to > token.from)) {
+            while (at < n && tokens[at].to <= from) {
+                at++;
+            }
+
+            if (at === n || tokens[at].from >= to) {
                 tokens.push({ from, kind, to });
             }
         }
+
+        if (n && tokens.length > n) {
+            tokens.sort((a, b) => a.from - b.from);
+        }
     }
 
-    return { state: '', tokens: tokens.sort((a, b) => a.from - b.from) };
+    return { state: '', tokens };
 }
 
 // A small resumable mode stack: literal text stays protected while expression braces remain structural.

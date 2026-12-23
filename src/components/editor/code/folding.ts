@@ -1,4 +1,5 @@
 import { floorIndex, lineStarts, type Edit, type EditorDocument } from './document';
+import { editAfter, orderEdits } from './edits';
 import { SyntaxCache, type Frame, type LineSyntax, type Nesting } from './syntax';
 
 
@@ -389,35 +390,34 @@ const mapFolds = (
     let mapped = [...folds];
 
     for (let i = 0, n = batches.length; i < n; i++) {
-        let batch = batches[i],
-            next: FoldRange[] = [];
+        let next: FoldRange[] = [],
+            ordered = orderEdits(batches[i]),
+            { edits, moved } = ordered,
+            count = edits.length;
+
+        // Whether a character at 'offset', undefined for none, is replaced.
+        let replaced = (offset: number | undefined) => {
+            let k = offset === undefined ? count : editAfter(ordered, offset);
+
+            return k < count && edits[k].from <= offset!;
+        };
 
         let shift = (offset: number, right: boolean) => {
-            let delta = 0;
+            let k = editAfter(ordered, right ? offset : offset - 1),
+                delta = moved[k];
 
-            for (let k = 0, m = batch.length; k < m; k++) {
-                let edit = batch[k];
-
-                if (edit.to < offset || (edit.to === offset && (right || edit.from !== edit.to))) {
-                    delta += edit.insert.length - (edit.to - edit.from);
-                }
+            for (; !right && k < count && edits[k].to === offset; k++) {
+                delta += edits[k].from === offset ? 0 : moved[k + 1] - moved[k];
             }
 
             return delta;
         };
 
         for (let j = 0, m = mapped.length; j < m; j++) {
-            let fold = mapped[j];
+            let fold = mapped[j],
+                inside = editAfter(ordered, fold.from);
 
-            if (
-                batch.some((edit) =>
-                    edit.from === edit.to
-                        ? edit.from > fold.from && edit.from < fold.to
-                        : (edit.from < fold.to && edit.to > fold.from) ||
-                          (fold.open !== undefined && edit.from <= fold.open && edit.to > fold.open) ||
-                          (fold.close !== undefined && edit.from <= fold.close && edit.to > fold.close)
-                )
-            ) {
+            if ((inside < count && edits[inside].from < fold.to) || replaced(fold.open) || replaced(fold.close)) {
                 continue;
             }
 
