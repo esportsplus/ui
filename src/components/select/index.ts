@@ -102,7 +102,7 @@ function template(
     content: (state: State) => Renderable<unknown>
 ) {
     let defaults = this?.attributes,
-        ariaLabel = attributes['aria-label'] ?? defaults?.['aria-label'],
+        ariaLabel = (attributes['aria-label'] ?? defaults?.['aria-label']) as string | (() => string) | undefined,
         options: Option[] = Array.isArray(choices) ? choices : Object.entries(choices).map(([value, choice]) => {
             if (choice !== null && typeof choice === 'object' && 'content' in choice) {
                 return { value, icon: choice.icon, label: choice.content, selected: choice.selected, text: typeof choice.content === 'string' ? choice.content : value };
@@ -323,7 +323,7 @@ function template(
         }, TYPEAHEAD_RESET);
 
         // Pressing the same letter again cycles through its matches.
-        let repeated = [...query].every((c) => c === query[0]),
+        let repeated = query === query[0].repeat(query.length),
             from = state.active ? menu.highlight : selected(),
             needle = repeated ? query[0] : query,
             start = repeated ? from + 1 : from;
@@ -452,7 +452,7 @@ function template(
                 target: () => parts.layer
             })}
         >
-            <span class='select-menu-label' id='${id}-label'>${label ?? defaults?.label ?? String(ariaLabel ?? 'Select option')}</span>
+            <span class='select-menu-label' id='${id}-label'>${label ?? defaults?.label ?? ariaLabel ?? 'Select option'}</span>
             <button
                 aria-haspopup='listbox'
                 aria-labelledby='${id}-label ${id}-value'
@@ -460,7 +460,7 @@ function template(
                 role='combobox'
                 type='button'
                 disabled='${attributes.disabled === true || defaults?.disabled === true}'
-                aria-label='${ariaLabel === undefined ? undefined : String(ariaLabel)}'
+                aria-label='${ariaLabel}'
                 ${defaults?.[SELECT_TRIGGER]}
                 ${attributes[SELECT_TRIGGER]}
                 ${{

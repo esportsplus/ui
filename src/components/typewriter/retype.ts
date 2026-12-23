@@ -1,6 +1,7 @@
 import { html, type Attributes } from '@esportsplus/template';
 import { reactive } from '@esportsplus/reactivity';
 import { timing } from '~/shared/animation';
+import graphemes from '~/shared/graphemes';
 
 
 type A = Attributes & {
@@ -42,7 +43,7 @@ export default ({ prefix = '', words, ...attributes }: A) => {
                     return;
                 }
 
-                let length = words[0].length,
+                let length = 0,
                     word = 0;
 
                 // A key that takes no time, under reduced motion say, lands the whole word at once.
@@ -50,7 +51,7 @@ export default ({ prefix = '', words, ...attributes }: A) => {
                     let computed = getComputedStyle(element),
                         pace = timing(computed, 'key'),
                         spread = timing(computed, 'key-jitter'),
-                        target = words[word],
+                        target = graphemes(words[word]),
                         end = pace ? length + 1 : target.length;
 
                     letters.push(...target.slice(length, end));

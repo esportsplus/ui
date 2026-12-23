@@ -3,18 +3,21 @@ import { html, type Attributes, type Element, type Renderable } from '@esportspl
 import input from './input';
 
 
+// Nested by each field's dotted path; a path ending in '[]' gathers its values in a list.
+type Bucket = { [key: string]: Bucket | FormDataEntryValue | FormDataEntryValue[] };
+
 type Errors = { errors: Response<unknown>['errors'] };
 
 
 function parse(input: ReturnType<FormData['entries']>) {
-    let data: Record<string, any> = {};
+    let data: Bucket = {};
 
     for (let [path, value] of input) {
         let bucket = data,
             segments = path.indexOf('.') !== -1 ? path.split('.') : [path];
 
         for (let i = 0; i < segments.length - 1; i++) {
-            bucket = bucket[segments[i]] ||= {};
+            bucket = (bucket[segments[i]] ||= {}) as Bucket;
         }
 
         let key = segments.at(-1)!;
@@ -24,8 +27,7 @@ function parse(input: ReturnType<FormData['entries']>) {
                 continue;
             }
 
-            bucket = bucket[key.slice(0, -2)] ??= [];
-            bucket.push(value);
+            ((bucket[key.slice(0, -2)] ??= []) as FormDataEntryValue[]).push(value);
         }
         else {
             bucket[key] = value;
@@ -36,13 +38,44 @@ function parse(input: ReturnType<FormData['entries']>) {
 }
 
 
-export default <T extends Record<string, any>>(
+// oxlint-disable-next-line typescript/no-explicit-any -- an action that names no type reads its fields freely
+export default <T extends object = Record<string, any>>(
     { action, state, ...attributes }: {
         action: (data: { input: T, response: typeof response }) => (Promise<Errors> | Errors),
         state?: { processing: boolean }
     } & Attributes,
-    content: Renderable<any>
+    content: Renderable<unknown>
 ) => {
+    async function submit(form: HTMLFormElement) {
+        if (state) {
+            state.processing = true;
+        }
+
+        // Also once 'action' throws, or the form would stay busy for good.
+        try {
+            let { errors } = await action({
+                input: parse(new FormData(form).entries()) as T,
+                response
+            });
+
+            for (let i = 0, n = errors.length; i < n; i++) {
+                let { message, path } = errors[i],
+                    reactive = input.get(form[path!] as Element | undefined);
+
+                if (!reactive) {
+                    continue;
+                }
+
+                reactive.error = `${message[0].toUpperCase()}${message.substring(1)}`;
+            }
+        }
+        finally {
+            if (state) {
+                state.processing = false;
+            }
+        }
+    }
+
     return html`
         <form
             class='form'
@@ -62,32 +95,9 @@ export default <T extends Record<string, any>>(
                         new SubmitEvent('submit', { bubbles: true, cancelable: true, submitter: trigger })
                     );
                 },
-                onsubmit: async function(this: HTMLFormElement, event: SubmitEvent) {
+                onsubmit: function(this: HTMLFormElement, event: SubmitEvent) {
                     event.preventDefault();
-
-                    if (state) {
-                        state.processing = true;
-                    }
-
-                    let { errors } = await action({
-                        input: parse(new FormData(this).entries()) as T,
-                        response
-                    });
-
-                    for (let i = 0, n = errors.length; i < n; i++) {
-                        let { message, path } = errors[i],
-                            reactive = input.get(this[path!] as Element | undefined);
-
-                        if (!reactive) {
-                            continue;
-                        }
-
-                        reactive.error = `${message[0].toUpperCase()}${message.substring(1)}`;
-                    }
-
-                    if (state) {
-                        state.processing = false;
-                    }
+                    void submit(this);
                 }
             }}
         >

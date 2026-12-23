@@ -1,6 +1,7 @@
 import { html, type Attributes } from '@esportsplus/template';
 import { effect, flush, reactive, ReactiveArray } from '@esportsplus/reactivity';
 import { ms, timing } from '~/shared/animation';
+import graphemes from '~/shared/graphemes';
 
 
 type A = Attributes & {
@@ -62,7 +63,7 @@ export default ({ interval = INTERVAL, state = reactive({ index: 0, paused: fals
         // Letters on their way out, kept apart so a swap that rebuilds the word leaves their exits running.
         exits = new ReactiveArray<Letter>(),
         hovered = false,
-        letters = new ReactiveArray<Letter>([...words[current]].map((char) => ({ char }))),
+        letters = new ReactiveArray<Letter>(graphemes(words[current]).map((char) => ({ char }))),
         timer: ReturnType<typeof setTimeout> | undefined;
 
     let leaving = html.reactive(exits, (l) => html`<span class='typewriter-rotate-letter typewriter-rotate-letter--exiting' style='--swap-left: ${l.left ?? 0}px;'>${l.char}</span>`),
@@ -113,7 +114,7 @@ export default ({ interval = INTERVAL, state = reactive({ index: 0, paused: fals
             letters[i].left = ((nodes[i]?.getBoundingClientRect().left ?? from.left) - from.left) / s;
         }
 
-        let chars = [...words[index]],
+        let chars = graphemes(words[index]),
             kept: boolean[] = [],
             pairs = glide ? match(letters.map((l) => l.char), chars) : new Map<number, number>(),
             next = chars.map((char, j): Letter => {
