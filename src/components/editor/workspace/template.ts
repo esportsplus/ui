@@ -210,21 +210,23 @@ function reconcile(store: FileTreeElements, entries: readonly WorkspaceEntry[]) 
         }
     }
 
-    for (let [id, { element }] of [...store.index]) {
-        if (nodes.get(id)?.element.type !== element.type) {
-            store.remove(id);
+    store.batch(() => {
+        for (let [id, { element }] of [...store.index]) {
+            if (nodes.get(id)?.element.type !== element.type) {
+                store.remove(id);
+            }
         }
-    }
 
-    let sorted = [...nodes].sort(([, a], [, b]) => a.depth - b.depth);
+        let sorted = [...nodes].sort(([, a], [, b]) => a.depth - b.depth);
 
-    for (let i = 0, n = sorted.length; i < n; i++) {
-        let [id, node] = sorted[i];
+        for (let i = 0, n = sorted.length; i < n; i++) {
+            let [id, node] = sorted[i];
 
-        if (!store.get(id)) {
-            store.add(node.element, node.parent);
+            if (!store.get(id)) {
+                store.add(node.element, node.parent);
+            }
         }
-    }
+    });
 }
 
 

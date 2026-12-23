@@ -25,7 +25,7 @@ import Loader, { placeholder, type Load, type Notice } from './lazy';
 import Elements, { type Change, type Entry } from './model';
 import Selection from './selection';
 import command, { extending, type Command } from './shortcuts';
-import comparator, { type Case, type Options, type Order, type Sort } from './sort';
+import comparator, { arranger, type Case, type Options, type Order, type Sort } from './sort';
 import spoken from './spoken';
 import stick from './sticky';
 import type { Export, ImportEntry } from './transfer';
@@ -318,6 +318,9 @@ const TONES: Record<Status, Tone> = {
     untracked: 'added'
 };
 
+// The most stretches of rows a batch of changes splices one at a time.
+const PATCHES = 512;
+
 // Open delay for the path tooltip, so it stays out of the way of a pointer passing over the tree.
 const TOOLTIP = 600;
 
@@ -599,6 +602,7 @@ export default ({
         chosen = untrack(() => state.selected),
         clipboard = new Clipboard<Element>(),
         compare = comparator(sort, folder),
+        arrange = compare && arranger(sort, compare, folder),
         // Descendant tones per folder, one count per rank, so a change walks its ancestors instead of the tree.
         counts = new Map<string, number[]>(),
         // The primary selection as rows read it: each asks about its own id alone, so a change re-renders the row it
@@ -811,6 +815,14 @@ export default ({
         anchor: Row | null = null,
         detach: VoidFunction | undefined,
         forget: VoidFunction | undefined,
+        // How many changes a batch of the store's has made.
+        batched = 0,
+        // What it took out of the tree.
+        dropped = new Set<string>(),
+        // Where the batch's last search of the selection for a new primary stopped: all before it are gone.
+        heirs: { at: number; from: ReadonlySet<string>; ids: string[] } | null = null,
+        // The folders it touched, rebuilt as it ends.
+        pending = new Set<string | null>(),
         // The frame a fold motion starts on; 0 while none runs.
         motion = 0,
         root: HTMLElement | undefined,
@@ -848,12 +860,30 @@ export default ({
     }
 
     controller?.({
-        collapseAll: () => all(false),
-        expandAll: () => all(true),
-        find: (text) => search?.open(text),
-        next: (kind) => jump(kind, 1),
-        previous: (kind) => jump(kind, -1),
-        search: (text) => search?.set(text)
+        collapseAll: () => {
+            settled();
+            all(false);
+        },
+        expandAll: () => {
+            settled();
+            all(true);
+        },
+        find: (text) => {
+            settled();
+            search?.open(text);
+        },
+        next: (kind) => {
+            settled();
+            return jump(kind, 1);
+        },
+        previous: (kind) => {
+            settled();
+            return jump(kind, -1);
+        },
+        search: (text) => {
+            settled();
+            search?.set(text);
+        }
     });
 
     // A folder given 'toggle' false is only selected. 'subject' is what's selected: in a compact row, the folder of
@@ -1048,7 +1078,7 @@ export default ({
     }
 
     function build(elements: Element[], depth: number, parent: Row | null) {
-        let arranged = compare && !(roots && !parent) ? [...elements].sort(compare) : elements,
+        let arranged = arrange && !(roots && !parent) ? arrange(elements) : elements,
             gaps = group(arranged, parent),
             n = arranged.length,
             out: Row[] = new Array(n),
@@ -1621,6 +1651,26 @@ export default ({
         return roots && row.parent === null;
     }
 
+    // The first selected row not among 'gone', to take over as the primary; '' with none left.
+    function heir(gone: ReadonlySet<string>) {
+        // A batch passes the ids it dropped, which only grow, so the search picks up where it stopped.
+        let search = heirs;
+
+        if (gone !== dropped || search?.from !== selection.ids) {
+            search = { at: 0, from: selection.ids, ids: [...selection.ids] };
+        }
+
+        if (gone === dropped) {
+            heirs = search;
+        }
+
+        while (search.at < search.ids.length && gone.has(search.ids[search.at])) {
+            search.at++;
+        }
+
+        return search.ids[search.at] ?? '';
+    }
+
     // Every row is the same height, so any row on screen measures them all.
     function height() {
         return viewport?.querySelector<HTMLElement>('.file-tree-row')?.offsetHeight ?? 0;
@@ -1972,6 +2022,49 @@ export default ({
         let size = height();
 
         return size && viewport ? Math.max(1, Math.floor(viewport.clientHeight / size)) : 1;
+    }
+
+    // Replaces every row with 'next', splicing only the stretches that differ so the rest stay rendered and the view
+    // stays on them. Rows that traded places, or stretches past counting, are replaced in one go.
+    function patch(next: Row[]) {
+        let edits: { at: number; items: Row[]; removed: number }[] = [],
+            fresh = new Set(next),
+            held = new Set<Row>(rows),
+            i = 0,
+            j = 0,
+            m = next.length,
+            n = rows.length;
+
+        while (i < n || j < m) {
+            if (i < n && j < m && rows[i] === next[j]) {
+                i++;
+                j++;
+                continue;
+            }
+
+            let at = i,
+                from = j;
+
+            while (i < n && !fresh.has(rows[i])) {
+                i++;
+            }
+
+            while (j < m && !held.has(next[j])) {
+                j++;
+            }
+
+            if ((i === at && j === from) || edits.length === PATCHES) {
+                swap(0, n, next);
+                return;
+            }
+
+            edits.push({ at, items: next.slice(from, j), removed: i - at });
+        }
+
+        // Last first, so the places before each stay as counted.
+        for (let k = edits.length - 1; k >= 0; k--) {
+            splice(edits[k].at, edits[k].removed, edits[k].items);
+        }
     }
 
     // False when the tree has nothing to do with the command, leaving the key to the page.
@@ -2379,7 +2472,7 @@ export default ({
         insert(at, [row, ...(row.open && peek(row.open) ? visible(branch(row)) : [])]);
     }
 
-    // A change from the store, applied to the folders it touched.
+    // A change from the store, applied to the folders it touched; in a batch, those wait for 'settled'.
     function restructure({ elements, from = null, ids, parent, type }: Change) {
         let groups: (string | null)[] = [];
 
@@ -2396,9 +2489,19 @@ export default ({
             shift(ids, parent, null);
             purge(ids);
 
+            if (model.batching) {
+                if (cursor && removed.has(cursor.id)) {
+                    succeed(removed);
+                }
+
+                for (let i = 0, n = ids.length; i < n; i++) {
+                    dropped.add(ids[i]);
+                }
+            }
+
             // The rest of the selection takes over from a removed primary.
             if (removed.has(state.selected)) {
-                primary([...selection.ids].find((id) => !removed.has(id)) ?? '');
+                primary(heir(model.batching ? dropped : removed));
             }
         }
         else {
@@ -2437,7 +2540,82 @@ export default ({
             }
         }
 
-        update([...(type === 'move' && from !== parent ? [from, parent] : [parent]), ...groups]);
+        groups.unshift(...(type === 'move' && from !== parent ? [from, parent] : [parent]));
+
+        if (model.batching) {
+            // As the first of several changes made one by one would.
+            if (!batched++) {
+                prune();
+            }
+
+            for (let i = 0, n = groups.length; i < n; i++) {
+                pending.add(groups[i]);
+            }
+
+            // The cursor starts on the first row to show, and goes along with its own as that moves, so both show now.
+            if (!rows.length || (type !== 'remove' && cursor && ids.includes(cursor.id))) {
+                settled();
+            }
+
+            return;
+        }
+
+        update(groups);
+        search?.refresh();
+    }
+
+    // Shows a batch's changes: each folder they touched rebuilds once, then the rows are swapped together. Leaves the
+    // cursor, the selection and the clipboard where the changes would have one by one, whatever left the tree going
+    // from all three even if it came back within the batch.
+    function settled() {
+        if (!pending.size) {
+            return;
+        }
+
+        let changes = batched,
+            folders = [...pending],
+            lost = dropped;
+
+        batched = 0;
+        dropped = new Set();
+        heirs = null;
+        pending.clear();
+
+        if (changes === 1) {
+            update(folders);
+            search?.refresh();
+            return;
+        }
+
+        settle();
+
+        for (let i = 0, n = folders.length; i < n; i++) {
+            let target = regroup(folders[i]),
+                row = target === null ? null : built.get(target);
+
+            if (row === null) {
+                top = build(model.elements, 0, null);
+            }
+            else if (row?.children) {
+                row.children = null;
+                branch(row);
+            }
+        }
+
+        let at = cursor ? rows.indexOf(cursor) : 0;
+
+        patch(visible(top));
+
+        if (lost.size) {
+            selection.replace([...selection.ids].filter((id) => !lost.has(id)));
+        }
+
+        prune();
+        clipboard.retain((id) => lost.has(id) ? undefined : model.get(id));
+
+        recover(at);
+        ui.any = opened > 0;
+        persist();
         search?.refresh();
     }
 
@@ -2747,6 +2925,12 @@ export default ({
         primary(anchor.locked ? (ids[0] ?? '') : anchor.id);
     }
 
+    // Takes 'removed' rows out at 'at' and puts 'items' there.
+    function splice(at: number, removed: number, items: Row[]) {
+        rows.splice(at, removed, ...items.slice(0, CHUNK));
+        insert(at + CHUNK, items.slice(CHUNK));
+    }
+
     // Whether the row compacts, as built, other than it would now.
     function stale(row: Row) {
         let now = joined(index.get(row.id)?.element ?? row.element),
@@ -2776,8 +2960,46 @@ export default ({
             return;
         }
 
-        rows.splice(at + head, removed, ...items.slice(0, CHUNK));
-        insert(at + head + CHUNK, items.slice(CHUNK));
+        splice(at + head, removed, items);
+    }
+
+    // Moves the cursor off a row a batch is removing, along with 'removed', to the one that would take its place were
+    // the rows to go now.
+    function succeed(removed: ReadonlySet<string>) {
+        let at = rows.indexOf(cursor!),
+            i = at + 1,
+            inside = 0,
+            n = rows.length;
+
+        // The rows ahead of it in the same folder go too, so as many after it move up past its place.
+        for (let j = at - 1; j >= 0 && (removed.has(rows[j].id) || dropped.has(rows[j].id)); j--) {
+            inside += removed.has(rows[j].id) ? 1 : 0;
+        }
+
+        let last: Row | undefined;
+
+        for (; i < n; i++) {
+            if (removed.has(rows[i].id) || dropped.has(rows[i].id)) {
+                continue;
+            }
+
+            last = rows[i];
+
+            if (!inside--) {
+                break;
+            }
+        }
+
+        // Past the end, the last row left.
+        for (i = at - 1; !last && i >= 0; i--) {
+            if (!removed.has(rows[i].id) && !dropped.has(rows[i].id)) {
+                last = rows[i];
+            }
+        }
+
+        if (last) {
+            focus(last);
+        }
     }
 
     // Rebuilds a folder's rows from its element's children, or the top level's for null.
@@ -3022,7 +3244,7 @@ export default ({
                 onconnect: (element: HTMLElement) => {
                     root = element;
                     forget = history?.subscribe(retrace);
-                    unwatch = model.subscribe(restructure);
+                    unwatch = model.subscribe(restructure, settled);
 
                     if (seen !== model.version) {
                         resync();
@@ -3034,6 +3256,7 @@ export default ({
                     // Selection written from outside, like an editor switching tabs, becomes the whole selection and
                     // opens the folders down to it.
                     effect(() => state.selected, (value) => {
+                        settled();
                         write(current, value);
 
                         if (value === known) {
@@ -3055,6 +3278,8 @@ export default ({
                     });
 
                     effect(() => state.selection, (value) => {
+                        settled();
+
                         if (!value || value === selection.ids) {
                             return;
                         }
@@ -3069,6 +3294,7 @@ export default ({
                     // Display written from outside, like a settings toggle, hides and shows rows in place.
                     effect(modes, (value) => {
                         if (value !== settings) {
+                            settled();
                             settings = value;
                             filtered = filter(model.elements, display.dotfiles !== false, excluded, roots);
                             redisplay();
@@ -3094,6 +3320,8 @@ export default ({
                     }
 
                     detach = editor?.subscribe((request) => {
+                        settled();
+
                         if (request.action === 'cancel') {
                             close(!!viewport?.contains(document.activeElement));
                         }
@@ -3108,6 +3336,7 @@ export default ({
 
                     // A file shown again, no longer ignored or deleted, may match.
                     unsubscribe = decorations.subscribe((ids) => {
+                        settled();
                         decorate(ids);
                         search?.refresh();
                     });
@@ -3126,6 +3355,15 @@ export default ({
                     unsubscribe = undefined;
                     unwatch?.();
                     unwatch = undefined;
+
+                    // Disconnected partway through a batch: caught up with on connect, as anything missed is.
+                    if (pending.size) {
+                        batched = 0;
+                        dropped.clear();
+                        heirs = null;
+                        pending.clear();
+                        seen = -1;
+                    }
                 },
                 style: () => ui.motion && `--motion-rows: ${ui.motionRows}`
             }}

@@ -195,6 +195,17 @@ function workspacePath(value: string, cwd = '') {
 
 const containsPath = (parent: string, path: string) => path === parent || path.startsWith(`${parent}/`);
 
+// Whether 'path' is one of 'paths' or inside one, by looking up each folder on the way down to it.
+const containsAny = (paths: ReadonlySet<string>, path: string) => {
+    for (let at = path.indexOf('/'); at !== -1; at = path.indexOf('/', at + 1)) {
+        if (paths.has(path.slice(0, at))) {
+            return true;
+        }
+    }
+
+    return paths.has(path);
+};
+
 // A tab's surface in the layout, by its id, which outlives renames.
 const surfaceOf = (tab: WorkspaceTab): Surface => ({ id: `file-${tab.id}`, kind: 'file' });
 
@@ -769,7 +780,8 @@ class EditorWorkspaceModel {
             return false;
         }
 
-        let tabs = this.tabs.filter((tab) => normalized.some((path) => containsPath(path, tab.path))),
+        let deleted = new Set(normalized),
+            tabs = this.tabs.filter((tab) => containsAny(deleted, tab.path)),
             revisions = await this.authorize('delete', tabs, normalized);
 
         if (!revisions) {
@@ -777,7 +789,7 @@ class EditorWorkspaceModel {
         }
 
         return this.queue('Delete', async () => {
-            let before = this.entries.filter((entry) => normalized.some((path) => containsPath(path, entry.path))),
+            let before = this.entries.filter((entry) => containsAny(deleted, entry.path)),
                 epoch = this.epoch;
 
             this.mutation++;
@@ -792,7 +804,7 @@ class EditorWorkspaceModel {
             this.desire(before, []);
 
             for (let tab of this.tabs.slice()) {
-                if (!normalized.some((path) => containsPath(path, tab.path))) {
+                if (!containsAny(deleted, tab.path)) {
                     continue;
                 }
 

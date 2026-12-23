@@ -173,9 +173,11 @@ class History {
 
         let operations: Operation[] = this.recording = [];
 
-        for (let i = 0, n = step.operations.length; i < n; i++) {
-            apply(this.store, step.operations[i]);
-        }
+        this.store.batch(() => {
+            for (let i = 0, n = step.operations.length; i < n; i++) {
+                apply(this.store, step.operations[i]);
+            }
+        });
 
         this.recording = null;
         from.pop();
@@ -254,7 +256,7 @@ class History {
 
         // What 'fn' changed before it threw is still undoable.
         try {
-            fn();
+            this.store.batch(fn);
         }
         finally {
             this.recording = null;

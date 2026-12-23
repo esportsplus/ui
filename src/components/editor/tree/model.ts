@@ -63,7 +63,9 @@ function walk(elements: Element[], parent: string | null, index: Map<string, Ent
 // skipped and returns false: a file watcher reports changes inside folders a lazy tree hasn't loaded yet, and those
 // arrive with the load instead.
 class Elements {
+    private batches = 0;
     private listeners: Listener[] = [];
+    private settlers: VoidFunction[] = [];
 
     readonly elements: Element[];
     readonly index: Map<string, Entry>;
@@ -139,6 +141,29 @@ class Elements {
         walk(added, parent, this.index);
 
         return this.notify({ at: start, elements: added, ids, parent, type: 'add' });
+    }
+
+    // Whether the changes being made now are part of a batch, whose end the subscribers hear of on its own.
+    get batching() {
+        return this.batches > 0;
+    }
+
+    // Makes the changes 'fn' makes reach the trees' rows once, together, rather than once each: a folder of thousands
+    // rebuilds for every change to it otherwise. The store itself, and whoever subscribes to it, follows each change
+    // as it's made. A batch inside another joins it.
+    batch(fn: VoidFunction) {
+        this.batches++;
+
+        try {
+            fn();
+        }
+        finally {
+            if (!--this.batches) {
+                for (let i = 0, n = this.settlers.length; i < n; i++) {
+                    this.settlers[i]();
+                }
+            }
+        }
     }
 
     get(id: string) {
@@ -217,14 +242,23 @@ class Elements {
         return this.notify({ at, elements: [element], ids: collect(element, []), parent: entry.parent, previous, type: 'rename' });
     }
 
-    subscribe(listener: Listener) {
+    // 'settled' runs as each batch ends, for a listener that puts off work until then.
+    subscribe(listener: Listener, settled?: VoidFunction) {
         this.listeners.push(listener);
+
+        if (settled) {
+            this.settlers.push(settled);
+        }
 
         return () => {
             let i = this.listeners.indexOf(listener);
 
             if (i !== -1) {
                 this.listeners.splice(i, 1);
+            }
+
+            if (settled && (i = this.settlers.indexOf(settled)) !== -1) {
+                this.settlers.splice(i, 1);
             }
         };
     }
