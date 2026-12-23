@@ -1,4 +1,4 @@
-import { preferredEol, type Edit, type EditorDocument } from '../code/document';
+import { lineEnd, preferredEol, type Edit, type EditorDocument } from '../code/document';
 import { referenceLabel } from './inline';
 
 
@@ -81,27 +81,11 @@ const TRAILING_EOL = /(?:\r\n|\r|\n)$/;
 // Line 'i' of a parse: its quote prefix and the text after it.
 function at(text: string, starts: readonly number[], i: number) {
     let from = starts[i],
-        to = end(text, starts, i),
+        to = lineEnd(text, starts, i),
         line = text.slice(from, to),
         quote = quotePrefix(line);
 
     return { from, line, quote, raw: line.slice(quote.length), to };
-}
-
-// End of line 'i' without its break.
-function end(text: string, starts: readonly number[], i: number) {
-    let to = starts[i + 1] ?? text.length,
-        from = starts[i];
-
-    if (to > from && text.charCodeAt(to - 1) === 10) {
-        to--;
-    }
-
-    if (to > from && text.charCodeAt(to - 1) === 13) {
-        to--;
-    }
-
-    return to;
 }
 
 // Characters to drop from 'value' to remove 'columns' columns of indentation.
@@ -337,7 +321,7 @@ function step(text: string, starts: readonly number[], i: number): Step {
 
         while (i + 1 < count && at(text, starts, i + 1).line.trim()) {
             i++;
-            block.contentTo = end(text, starts, i);
+            block.contentTo = lineEnd(text, starts, i);
             block.to = next(text, starts, i);
         }
 
@@ -360,7 +344,7 @@ function step(text: string, starts: readonly number[], i: number): Step {
         }
 
         i++;
-        block.contentTo = end(text, starts, i);
+        block.contentTo = lineEnd(text, starts, i);
         block.to = next(text, starts, i);
     }
 

@@ -293,7 +293,7 @@ export default component(
                 items.splice(at + i, 0, ...next.slice(i, i + CHUNK));
             }
 
-            starts = new Array(diff.changes.length).fill(0);
+            starts = new Array<number>(diff.changes.length).fill(0);
 
             for (let i = 0, n = items.length; i < n; i++) {
                 let item = items[i];

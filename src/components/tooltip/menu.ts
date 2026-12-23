@@ -738,7 +738,7 @@ function createMenu(context = false) {
 
                         <div class='tooltip-menu-scroller ${highlighted && '--highlight-container'}' ${scrollbar({ fade: true })}>
                             ${node.children.map(entry)}
-                            ${highlighted && highlight({ ...(highlighted === true ? {} : highlighted), target: '.tooltip-menu-entry' })}
+                            ${highlighted && highlight(highlighted === true ? { target: '.tooltip-menu-entry' } : { ...highlighted, target: '.tooltip-menu-entry' })}
                         </div>
 
                         ${node.children.map((child) => branch(child) && html`${() => child.state.render && panel(child)}`)}

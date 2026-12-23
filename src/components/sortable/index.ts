@@ -203,19 +203,7 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
 
     // Marks the item the pointer is over in a combining list, which letting go combines with.
     function aim(element: HTMLElement | null) {
-        if (element === aiming) {
-            return;
-        }
-
-        if (aiming) {
-            marks(aiming).target = false;
-        }
-
-        aiming = element;
-
-        if (element) {
-            marks(element).target = true;
-        }
+        aiming = remark(aiming, element, 'target');
     }
 
     // Grabbing from the lift until the copy starts landing: over the lists it can go to, whose items slide under a
@@ -430,19 +418,7 @@ function drag(source: List<unknown>, item: HTMLElement, value: unknown, e: Point
     }
 
     function mark(element: HTMLElement | null) {
-        if (element === marked) {
-            return;
-        }
-
-        if (marked) {
-            marks(marked).over = false;
-        }
-
-        marked = element;
-
-        if (element) {
-            marks(element).over = true;
-        }
+        marked = remark(marked, element, 'over');
     }
 
     // Hands the item to its list's 'oncombine' with the one under it. It leaves its own list first, so the others close
@@ -800,6 +776,21 @@ function marks(element: HTMLElement) {
 
         return state;
     });
+}
+
+// Moves 'mark' from one element to another, either of them none, and returns the one that now has it.
+function remark(from: HTMLElement | null, to: HTMLElement | null, mark: 'over' | 'target') {
+    if (from !== to) {
+        if (from) {
+            marks(from)[mark] = false;
+        }
+
+        if (to) {
+            marks(to)[mark] = true;
+        }
+    }
+
+    return to;
 }
 
 

@@ -334,7 +334,7 @@ const toolbar = ({
         sheet: HTMLElement | undefined,
         shelf: HTMLElement | undefined,
         // The drawer's buttons.
-        stash = drawn ? (apps instanceof ReactiveArray ? apps : new ReactiveArray(apps ?? [])) : undefined,
+        stash: ReactiveArray<Button> | undefined = drawn ? (apps instanceof ReactiveArray ? apps : new ReactiveArray(apps ?? [])) : undefined,
         track: HTMLElement | undefined,
         // The groups a panel has opened into, from the bar's: it shows the last.
         trail = signal<Group[]>([]),

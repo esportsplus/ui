@@ -156,7 +156,7 @@ const features = (host: Host, apple: boolean) => {
         if (blocks.document !== doc || blocks.revision !== doc.revision) {
             let list = conflictsOf(doc.value);
 
-            blocks = { document: doc, list, revision: doc.revision, tints: list.length ? tints(list) : new Map() };
+            blocks = { document: doc, list, revision: doc.revision, tints: list.length ? tints(list) : new Map<number, Tint>() };
         }
 
         return blocks.list;

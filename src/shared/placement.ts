@@ -170,4 +170,4 @@ function place({ align = 'center', anchor, axis, gap = 0, height, margin, side: 
 
 
 export { center, expand, margin, place };
-export type { Align, Axis, Centered, Corner, Expansion, Placement, Side };
+export type { Axis, Corner, Side };

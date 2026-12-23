@@ -8,6 +8,8 @@ import '~/components/input/scss/index.scss';
 
 type Autoresize = { height: { max: `${number}px`, min: `${number}px` } };
 
+type Text = number | string | null | undefined;
+
 
 export default component(function(
     this: { attributes?: Attributes },
@@ -31,7 +33,7 @@ export default component(function(
         motion = trackTransition('height', (running, element) => {
             measured.scrollable = !!element && !running;
         }),
-        placeholder = attributes.placeholder ?? this?.attributes?.placeholder,
+        placeholder = (attributes.placeholder ?? this?.attributes?.placeholder) as Text | ((element: HTMLElement) => Text),
         resetFrame: number | undefined;
 
     function reset() {
@@ -48,7 +50,7 @@ export default component(function(
 
     // What the mirror lays out: the field's text, or its placeholder while empty, as a content-sized field shows.
     function text(element: HTMLElement) {
-        let source = attributes.value,
+        let source = attributes.value as Text | ((element: HTMLElement) => Text),
             value = typeof source === 'function' ? source(field ?? element) : source;
 
         measured.revision;

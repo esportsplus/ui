@@ -163,6 +163,28 @@ export default component(
                 state = entry.state,
                 task = entry.task;
 
+            async function check(element: HTMLElement, value: boolean) {
+                let id = ++sequence;
+
+                task.checked = value;
+                state.stage = value ? 'checking' : 'unchecking';
+
+                // Must land in the same style flush as the checked change so the stage delays apply
+                flush();
+
+                await finished(element, { subtree: true });
+
+                if (id !== sequence) {
+                    return;
+                }
+
+                state.stage = '';
+
+                if (reorder) {
+                    move(entry, destination(rows, entry, ordered));
+                }
+            }
+
             return html`
                 <li
                     class='tasklist-item'
@@ -175,27 +197,8 @@ export default component(
                             () => state.moving && 'tasklist-item--moving',
                             () => state.stage && `tasklist-item--${state.stage}`
                         ],
-                        onchange: async function(this: HTMLElement, event: Event) {
-                            let id = ++sequence,
-                                value = (event.target as HTMLInputElement).checked;
-
-                            task.checked = value;
-                            state.stage = value ? 'checking' : 'unchecking';
-
-                            // Must land in the same style flush as the checked change so the stage delays apply
-                            flush();
-
-                            await finished(this, { subtree: true });
-
-                            if (id !== sequence) {
-                                return;
-                            }
-
-                            state.stage = '';
-
-                            if (reorder) {
-                                move(entry, destination(rows, entry, ordered));
-                            }
+                        onchange: function(this: HTMLElement, event: Event) {
+                            void check(this, (event.target as HTMLInputElement).checked);
                         }
                     }}
                 >

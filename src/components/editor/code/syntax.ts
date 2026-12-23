@@ -749,7 +749,7 @@ function highlightScript(text: string, language: Language, initial: LexState): H
     }
 
     let frames: ScriptFrame[] = initial.startsWith('script:')
-            ? JSON.parse(initial.slice(7))
+            ? JSON.parse(initial.slice(7)) as ScriptFrame[]
             : [{ depth: 0, mode: 'code' }],
         i = 0,
         plain = 0,
@@ -1383,7 +1383,7 @@ class Lines<T> {
             }
         }
         else {
-            this.items = items.slice(0, line).concat(new Array(inserted), items.slice(line + removed));
+            this.items = items.slice(0, line).concat(new Array<undefined>(inserted), items.slice(line + removed));
         }
 
         if (this.dirty > line) {
@@ -1668,7 +1668,7 @@ const syntaxCache = (document: EditorDocument, language: Language) => {
     let caches = CACHES.get(document);
 
     if (!caches) {
-        CACHES.set(document, caches = new Map());
+        CACHES.set(document, caches = new Map<Language, SyntaxCache>());
     }
 
     let cache = caches.get(language);

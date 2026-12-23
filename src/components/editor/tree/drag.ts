@@ -614,7 +614,7 @@ export default <T extends Row<T>>({ drag, export: give, import: take }: Handlers
                 leave();
             },
             ondragover: over,
-            ondrop: async (e: DragEvent) => {
+            ondrop: (e: DragEvent) => {
                 if (mode !== 'files' && mode !== 'native') {
                     return;
                 }
@@ -642,11 +642,11 @@ export default <T extends Row<T>>({ drag, export: give, import: take }: Handlers
                     return;
                 }
 
-                let entries = await pending;
-
-                if (entries.length) {
-                    void take!(folder?.element ?? null, entries);
-                }
+                void pending.then((entries) => {
+                    if (entries.length) {
+                        void take!(folder?.element ?? null, entries);
+                    }
+                });
             },
             style: () => ui.depth !== null && `--drop-depth: ${ui.depth}`
         } as Attributes

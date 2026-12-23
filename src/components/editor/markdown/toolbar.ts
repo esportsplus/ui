@@ -302,7 +302,7 @@ const formatting = (host: Host) => {
         if (!panel.open) {
             panel.instant = true;
             flush();
-            void bar.offsetWidth;
+            bar.offsetWidth;
             panel.instant = false;
         }
     }
@@ -429,7 +429,7 @@ const formatting = (host: Host) => {
 
         // Marks show whether they're on; copy confirms on its face and in its hint.
         let control = ({ action, label, shortcut }: (typeof ACTIONS)[number]) => toolbar.button({
-            ...(action === 'clear' || action === 'copy' || action === 'link' ? {} : { 'aria-pressed': () => pressed[action] ? 'true' : 'false' }),
+            'aria-pressed': action === 'clear' || action === 'copy' || action === 'link' ? undefined : () => pressed[action] ? 'true' : 'false',
             'aria-keyshortcuts': shortcut && chord(shortcut),
             hint: action === 'copy' ? () => local.copied === 'success' ? 'Copied' : label : hint(label, shortcut),
             icon: action === 'copy'

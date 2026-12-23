@@ -17,6 +17,7 @@ type A = Attributes & {
     ring?: boolean,
     state?: { count: number },
     // Opens its items in a card from it; the root is then the tooltip around it, and the attributes stay on the bell.
+    // oxlint-disable-next-line typescript/no-explicit-any -- items of any one type; the bell only hands them on
     tooltip?: Tooltip<any>
 };
 

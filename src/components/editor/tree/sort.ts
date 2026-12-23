@@ -186,7 +186,7 @@ function difference(previous: Element[], next: Element[]) {
 
 function remember(arranged: Element[], elements: Element[], ties: boolean | undefined, folder: (element: Element) => boolean): Kept {
     let n = arranged.length,
-        kept: Kept = { arranged, folders: new Array(n), modified: new Array(n), names: new Array(n), source: elements.slice(), ties };
+        kept: Kept = { arranged, folders: new Array<boolean>(n), modified: new Array<Element['modified']>(n), names: new Array<string>(n), source: elements.slice(), ties };
 
     for (let i = 0; i < n; i++) {
         let element = arranged[i];

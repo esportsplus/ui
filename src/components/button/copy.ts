@@ -25,6 +25,22 @@ export default component(
             text = () => state.status === 'success' ? success : state.status === 'error' ? error : label,
             timer: ReturnType<typeof setTimeout> | undefined;
 
+        async function run() {
+            let current = ++request,
+                copied = await write(typeof value === 'function' ? value() : value);
+
+            // A second click can land while the first is still writing; only the last one's timer runs.
+            if (current !== request) {
+                return;
+            }
+
+            clearTimeout(timer);
+            state.status = copied ? 'success' : 'error';
+            timer = setTimeout(() => {
+                state.status = 'idle';
+            }, timeout);
+        }
+
         return html`
             <button
                 class='button --surface button--copy'
@@ -32,23 +48,10 @@ export default component(
                 ${attributes}
                 ${{
                     'aria-label': text,
-                    onclick: async (e: MouseEvent) => {
+                    onclick: (e: MouseEvent) => {
                         e.preventDefault();
                         e.stopPropagation();
-
-                        let current = ++request,
-                            copied = await write(typeof value === 'function' ? value() : value);
-
-                        // A second click can land while the first is still writing; only the last one's timer runs.
-                        if (current !== request) {
-                            return;
-                        }
-
-                        clearTimeout(timer);
-                        state.status = copied ? 'success' : 'error';
-                        timer = setTimeout(() => {
-                            state.status = 'idle';
-                        }, timeout);
+                        void run();
                     },
                     ondisconnect: () => {
                         request++;

@@ -29,11 +29,11 @@ type A = Attributes & {
     state?: State;
 };
 
-type Content = (state: State) => Renderable<any>;
+type Content = (state: State) => Renderable<unknown>;
 
 type Labels = {
-    pending: Renderable<any>;
-    success: Renderable<any>;
+    pending: Renderable<unknown>;
+    success: Renderable<unknown>;
 };
 
 type Layout = {
@@ -76,9 +76,9 @@ type ToasterAttributes = Attributes & {
     expanded?: boolean;
     // Shown over a scrollable stack while it holds toasts, fixed while the stack scrolls under it, which fades into
     // view below it. Its padding gives way once the stack has scrolled.
-    header?: () => Renderable<any>;
+    header?: () => Renderable<unknown>;
     limit?: number;
-    overflow?: (count: number) => Renderable<any>;
+    overflow?: (count: number) => Renderable<unknown>;
     // Sets the stack in a viewport-sized scroller, so an open stack taller than the screen scrolls, its scrollbar at
     // the screen's edge. For stacks that grow downward: top and side placements.
     scrollable?: boolean;

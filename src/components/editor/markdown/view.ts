@@ -5,7 +5,7 @@ import scrollbar from '~/modifiers/scrollbar';
 import { clamp } from '~/shared/clamp';
 import { mac } from '~/shared/platform';
 import { observer, observeSize, type Observer } from '~/shared/resize';
-import { copied, read, write } from '../code/clipboard';
+import { read, take } from '../code/clipboard';
 import { addNextOccurrence, deleteCharacter, indent, insertText, lineCommand, toggleComment } from '../code/commands';
 import { composition } from '../code/composition';
 import { find } from '../code/find';
@@ -623,16 +623,8 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
         }
 
         capture();
-
-        let ranges = copied(model);
-
-        write(e.clipboardData, model, ranges);
         e.preventDefault();
-
-        if (cut && !options.readonly) {
-            model.selectMany(ranges);
-            controller.insert('');
-        }
+        take(e.clipboardData, model, cut && !options.readonly ? () => controller.insert('') : undefined);
     }
 
     function connect() {
@@ -1832,12 +1824,10 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
             }
 
             capture();
-
-            let changed = addNextOccurrence(model, all);
-
+            // Only schedules, so what it draws is the selection as the command leaves it.
             start(true);
 
-            return changed;
+            return addNextOccurrence(model, all);
         },
         block: (kind) => editable(() => setBlockKind(formatting, kind)),
         bold: () => editable(() => markdownCommand(model, 'bold', kindAt, formatting)),
@@ -2048,7 +2038,7 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
                 return;
             }
 
-            options = { ...(replace ? {} : options), ...next };
+            options = replace ? { ...next } : { ...options, ...next };
             options.tabSize = clamp(Math.trunc(options.tabSize ?? 4) || 4, 1, 16);
 
             if (!options.indent || !/^[\t ]+$/.test(options.indent)) {
@@ -2330,7 +2320,14 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
 
             if (mod && !e.altKey && !e.shiftKey && (key === 'b' || key === 'i')) {
                 e.preventDefault();
-                key === 'b' ? controller.bold() : controller.italic();
+
+                if (key === 'b') {
+                    controller.bold();
+                }
+                else {
+                    controller.italic();
+                }
+
                 return;
             }
 
@@ -2354,7 +2351,13 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
 
                 if (kind === 'code' || kind === 'fence' || kind === 'list') {
                     e.preventDefault();
-                    e.shiftKey ? controller.outdent() : controller.indent();
+
+                    if (e.shiftKey) {
+                        controller.outdent();
+                    }
+                    else {
+                        controller.indent();
+                    }
                 }
             }
         },

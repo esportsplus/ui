@@ -24,7 +24,7 @@ type Hosted<O> = {
 
 type View<C> = (model: EditorDocument, callbacks: Callbacks, receive?: (controller: C) => void) => {
     controller: C;
-    template: (attributes?: Attributes) => Renderable<any>;
+    template: (attributes?: Attributes) => Renderable<unknown>;
 };
 
 

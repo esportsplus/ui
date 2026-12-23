@@ -3,9 +3,9 @@ import type { LanguageTransport, Notification, ServiceResults } from './protocol
 
 type Reference = {
     cwd: string;
-    invoke(method: string, payload?: unknown): Promise<unknown>;
+    invoke: (method: string, payload?: unknown) => Promise<unknown>;
     languageId: string;
-    subscribe(channel: 'editor.lsp.notification', listener: (event: Notification & { cwd?: string; languageId?: string }) => void): VoidFunction;
+    subscribe: (channel: 'editor.lsp.notification', listener: (event: Notification & { cwd?: string; languageId?: string }) => void) => VoidFunction;
 };
 
 

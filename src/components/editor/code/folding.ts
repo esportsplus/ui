@@ -92,6 +92,23 @@ function closedAt(nesting: Nesting, at: number) {
     return null;
 }
 
+// From the line a comment or fence opens on to the one it closes on; 'inside' says whether a state is within one.
+function blockFold(cache: SyntaxCache, index: number, inside: (state: string) => boolean) {
+    let entry = cache.line(index);
+
+    if (inside(entry.start) || !inside(entry.end)) {
+        return null;
+    }
+
+    for (let j = index + 1, n = cache.lineCount; j < n; j++) {
+        if (!inside(cache.line(j).end)) {
+            return range(cache.document, cache.document.lineStart(index), cache.document.lineStart(j));
+        }
+    }
+
+    return null;
+}
+
 // Offset of the closer that pops 'frame', which is open somewhere on line 'index'.
 function closeOf(cache: SyntaxCache, frame: Frame, index: number) {
     let nesting = cache.nesting(index);
@@ -126,36 +143,13 @@ function closing(cache: SyntaxCache, frame: Frame, index: number, tag: boolean) 
     return -1;
 }
 
-function commentFold(cache: SyntaxCache, index: number) {
-    let entry = cache.line(index);
-
-    if (entry.start.includes('comment') || !entry.end.includes('comment')) {
-        return null;
-    }
-
-    for (let j = index + 1, n = cache.lineCount; j < n; j++) {
-        if (!cache.line(j).end.includes('comment')) {
-            return range(cache.document, cache.document.lineStart(index), cache.document.lineStart(j));
-        }
-    }
-
-    return null;
+// The state a line inside a comment, or a fence, starts or ends in.
+function commented(state: string) {
+    return state.includes('comment');
 }
 
-function fenceFold(cache: SyntaxCache, index: number) {
-    let entry = cache.line(index);
-
-    if (entry.start.startsWith('fence:') || !entry.end.startsWith('fence:')) {
-        return null;
-    }
-
-    for (let j = index + 1, n = cache.lineCount; j < n; j++) {
-        if (!cache.line(j).end.startsWith('fence:')) {
-            return range(cache.document, cache.document.lineStart(index), cache.document.lineStart(j));
-        }
-    }
-
-    return null;
+function fenced(state: string) {
+    return state.startsWith('fence:');
 }
 
 function headingFold(cache: SyntaxCache, index: number) {
@@ -366,10 +360,10 @@ const foldAt = (cache: SyntaxCache, line: number) => {
         language = cache.language,
         best = better(bracketFold(cache, index, false), bracketFold(cache, index, true));
 
-    best = better(best, commentFold(cache, index));
+    best = better(best, blockFold(cache, index, commented));
 
     if (language === 'markdown') {
-        best = better(best, fenceFold(cache, index));
+        best = better(best, blockFold(cache, index, fenced));
         best = better(best, headingFold(cache, index));
     }
 

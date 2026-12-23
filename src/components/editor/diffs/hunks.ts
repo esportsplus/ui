@@ -79,7 +79,7 @@ const diffTexts = (original: string, modified: string, { ignoreWhitespace = fals
         changes: DiffChange[] = [],
         current: DiffChange | null = null,
         deletions = 0,
-        rows: Row[] = new Array(ops.length);
+        rows = new Array<Row>(ops.length);
 
     for (let i = 0, n = ops.length; i < n; i++) {
         let op = ops[i];

@@ -101,7 +101,7 @@ export default function(
             ${{
                 'aria-disabled': () => busy(state.status) ? 'true' : 'false',
                 class: [() => `button--morph-${state.status}`, () => local.compact && 'button--morph-compact'],
-                onclick: run,
+                onclick: () => void run(),
                 onconnect: (element: HTMLElement) => {
                     effect(() => {
                         let next = compact(state.status);

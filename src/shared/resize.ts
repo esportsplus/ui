@@ -198,4 +198,4 @@ const unobserve = (element: Element, handler: Handler) => {
 
 
 export { observe, observer, observeSize };
-export type { Observer, Size };
+export type { Observer };

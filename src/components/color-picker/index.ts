@@ -127,7 +127,7 @@ function parse(value: string) {
         return null;
     }
 
-    let full = hex.length <= 4 ? [...hex].map((c) => c + c).join('') : hex;
+    let full = hex.length <= 4 ? hex.replace(/./g, '$&$&') : hex;
 
     function byte(i: number) {
         return parseInt(full.slice(i, i + 2), 16);

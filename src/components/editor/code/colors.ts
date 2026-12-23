@@ -111,7 +111,7 @@ function parseHex(value: string): Rgba | null {
     }
 
     let digits = value.slice(1),
-        full = digits.length <= 4 ? [...digits].map((c) => c + c).join('') : digits,
+        full = digits.length <= 4 ? digits.replace(/./g, '$&$&') : digits,
         byte = (i: number) => parseInt(full.slice(i, i + 2), 16);
 
     return { a: full.length === 8 ? byte(6) / 255 : 1, b: byte(4), g: byte(2), r: byte(0) };

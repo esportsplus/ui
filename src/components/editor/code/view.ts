@@ -1,10 +1,10 @@
-import { flush, reactive, type ReactiveArray } from '@esportsplus/reactivity';
+import { flush, reactive } from '@esportsplus/reactivity';
 import { html, type Attributes } from '@esportsplus/template';
 import scrollbar from '~/modifiers/scrollbar';
 import { clamp } from '~/shared/clamp';
 import { mac } from '~/shared/platform';
 import { observeSize } from '~/shared/resize';
-import { copied, read, write } from './clipboard';
+import { read, take } from './clipboard';
 import {
     addNextOccurrence,
     bracket,
@@ -216,7 +216,7 @@ function ending(model: EditorDocument): State['lineEnding'] {
 // The editor's view of one document: a transparent native textarea owns input, selection, IME and scrolling, while
 // pooled rows draw the visible lines from the incremental layout. Returns its template and controller.
 // Rewrites the pooled decorations in place, so a repaint updates their attributes rather than rendering new nodes.
-const reuse = (pool: ReactiveArray<Decoration>, items: readonly Decoration[]) => {
+const reuse = (pool: Decoration[], items: readonly Decoration[]) => {
     while (pool.length < items.length) {
         pool.push(reactive({ kind: '', style: '' }));
     }
@@ -643,16 +643,8 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
         }
 
         capture();
-
-        let ranges = copied(model);
-
-        write(e.clipboardData, model, ranges);
         e.preventDefault();
-
-        if (cut && !options.readonly) {
-            model.selectMany(ranges);
-            controller.insert('');
-        }
+        take(e.clipboardData, model, cut && !options.readonly ? () => controller.insert('') : undefined);
     }
 
     // Border box less the scrollbar (whole pixels either way, so the rounded sizes give it exactly) and padding.
@@ -1582,7 +1574,7 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
                 unit = next.indent && /^[\t ]+$/.test(next.indent) ? next.indent : undefined;
             }
 
-            options = { ...(replace ? {} : options), ...next };
+            options = replace ? { ...next } : { ...options, ...next };
             options.tabSize = clamp(Math.trunc(options.tabSize ?? 4) || 4, 1, 16);
             detect();
 
@@ -1808,7 +1800,13 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
             if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
                 if (e.cancelable) {
                     e.preventDefault();
-                    e.inputType === 'historyUndo' ? controller.undo() : controller.redo();
+
+                    if (e.inputType === 'historyUndo') {
+                        controller.undo();
+                    }
+                    else {
+                        controller.redo();
+                    }
                 }
 
                 return;
@@ -1886,7 +1884,13 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
             }
 
             if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
-                e.inputType === 'historyUndo' ? controller.undo() : controller.redo();
+                if (e.inputType === 'historyUndo') {
+                    controller.undo();
+                }
+                else {
+                    controller.redo();
+                }
+
                 return;
             }
 
@@ -1943,7 +1947,13 @@ const view = (model: EditorDocument, callbacks: Callbacks, receive?: (controller
 
             if (e.key === 'Tab' && !e.altKey && options.captureTab !== false && !options.readonly) {
                 e.preventDefault();
-                e.shiftKey ? controller.outdent() : controller.indent();
+
+                if (e.shiftKey) {
+                    controller.outdent();
+                }
+                else {
+                    controller.indent();
+                }
             }
             else if (e.key === 'Enter' && !e.altKey && !options.readonly && options.autoIndent !== false) {
                 e.preventDefault();

@@ -637,7 +637,9 @@ export default component(
                 links = read('links');
 
             if (camera) {
-                void (camera.x + camera.y + camera.zoom);
+                camera.x;
+                camera.y;
+                camera.zoom;
             }
 
             void JSON.stringify(links);

@@ -333,7 +333,7 @@ function match(hay: string, needle: string): [number, number][] | null {
 function opener({ kbd: keys = [], label = 'Search', ...attributes }: Trigger, state: State, open: () => void) {
     return search.button({
         'aria-haspopup': 'dialog',
-        ...(keys.length > 0 ? { 'aria-keyshortcuts': aria(keys, mac() ? 'Meta' : 'Control') } : {}),
+        'aria-keyshortcuts': keys.length > 0 ? aria(keys, mac() ? 'Meta' : 'Control') : undefined,
         ...attributes,
         'aria-expanded': () => state.active ? 'true' : 'false',
         class: ['command-trigger', attributes.class, () => state.active && '--active'].flat(),

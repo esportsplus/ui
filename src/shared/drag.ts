@@ -423,4 +423,4 @@ const velocity = (now = performance.now()): Velocity => ({ sampleX: 0, sampleY: 
 
 
 export { claim, coast, drag, fling, INTERACTIVE, sample, toward, velocity };
-export type { Direction, Drag, Fling, Release, Velocity };
+export type { Direction, Drag, Fling };

@@ -64,6 +64,18 @@ const read = (data: DataTransfer, count: number): string | string[] => {
     return lines.length === count ? lines : text;
 };
 
+// Puts what a copy or cut takes on the clipboard. A cut's 'remove' then runs with those ranges selected.
+const take = (data: DataTransfer, document: EditorDocument, remove?: VoidFunction) => {
+    let ranges = copied(document);
+
+    write(data, document, ranges);
+
+    if (remove) {
+        document.selectMany(ranges);
+        remove();
+    }
+};
+
 // Writes each range's text, joined by the document's line ending, plus the pieces for a multi-caret paste.
 const write = (data: DataTransfer, document: EditorDocument, ranges: readonly Selection[]) => {
     let chunks: string[] = [],
@@ -78,4 +90,4 @@ const write = (data: DataTransfer, document: EditorDocument, ranges: readonly Se
 };
 
 
-export { copied, MIME, read, write };
+export { MIME, read, take };

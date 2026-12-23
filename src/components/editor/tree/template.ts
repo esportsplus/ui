@@ -1081,7 +1081,7 @@ export default ({
         let arranged = arrange && !(roots && !parent) ? arrange(elements) : elements,
             gaps = group(arranged, parent),
             n = arranged.length,
-            out: Row[] = new Array(n),
+            out = new Array<Row>(n),
             // Paths run from within each root under 'roots', as exclude patterns match; a root has none of its own.
             prefix = scopes.length && parent ? `${path(parent)}/` : '',
             unseen = 0;
@@ -3046,7 +3046,7 @@ export default ({
                 let list = counts.get(parent);
 
                 if (!list) {
-                    counts.set(parent, list = new Array(RANK.length).fill(0));
+                    counts.set(parent, list = new Array<number>(RANK.length).fill(0));
                 }
 
                 list[value] += sign;
@@ -3112,7 +3112,7 @@ export default ({
         let now = performance.now(),
             next = (now - typedAt > TYPEAHEAD ? '' : typed) + character.toLowerCase(),
             // Repeating one letter cycles through the rows that start with it.
-            repeat = [...next].every((c) => c === next[0]),
+            repeat = next === next[0].repeat(next.length),
             start = repeat ? from + 1 : from;
 
         typed = repeat ? next[0] : next;
