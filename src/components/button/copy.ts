@@ -13,13 +13,15 @@ type A = Attributes & {
     onclick?: never;
     ondisconnect?: never;
     success?: string;
+    // Shows what its accessible name says beside the icon.
+    text?: boolean;
     timeout?: number;
     value: string | (() => string);
 };
 
 
 export default component(
-    ({ error = 'Copy failed', label = 'Copy', success = 'Copied', timeout = 3000, value, ...attributes }: A) => {
+    ({ error = 'Copy failed', label = 'Copy', success = 'Copied', timeout = 3000, text: visible = false, value, ...attributes }: A) => {
         let request = 0,
             state = reactive({ status: 'idle' as 'error' | 'idle' | 'success' }),
             text = () => state.status === 'success' ? success : state.status === 'error' ? error : label,
@@ -43,7 +45,7 @@ export default component(
 
         return html`
             <button
-                class='button --surface button--copy'
+                class='button --surface ${!visible && 'button--copy'}'
                 type='button'
                 ${attributes}
                 ${{
@@ -57,12 +59,13 @@ export default component(
                         request++;
                         clearTimeout(timer);
                     },
-                    title: text
+                    title: visible ? undefined : text
                 }}
             >
                 ${() => state.status === 'success'
                     ? icon({ 'aria-hidden': 'true', class: 'button-icon button-icon--check' }, check)
                     : icon({ 'aria-hidden': 'true', class: 'button-icon' }, copy)}
+                ${visible && html`<span>${text}</span>`}
             </button>
         `;
     }

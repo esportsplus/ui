@@ -1,0 +1,43 @@
+@use 'variables';
+
+// A frame a level of its own over the backdrop, holding the title and text in a body inset a hair in it and a step over
+// it; the buttons sit on the frame under it, at its end.
+.confirm {
+    background: var(--surface-background-default);
+    border-radius: var(--border-radius);
+    box-shadow: var(--surface-shadow-default);
+    display: flex;
+    flex-direction: column;
+    max-width: var(--max-width);
+    overflow: hidden;
+
+
+    &-actions {
+        display: flex;
+        gap: var(--gap-horizontal);
+        justify-content: flex-end;
+        padding: var(--padding-vertical) var(--padding-horizontal);
+    }
+
+    &-body {
+        background: var(--surface-background-default);
+        border-radius: var(--border-radius) var(--border-radius) 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-vertical);
+        margin: var(--margin) var(--margin) 0;
+        padding: var(--padding-vertical) var(--padding-horizontal);
+    }
+
+    &-text {
+        line-height: var(--line-height);
+        margin: 0;
+    }
+
+    &-title {
+        color: var(--color);
+        font-size: var(--font-size);
+        font-weight: var(--font-weight);
+        margin: 0;
+    }
+}

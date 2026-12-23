@@ -12,7 +12,3 @@ minimumReleaseAgeExclude:
   - baseline-browser-mapping
   - caniuse-lite
   - electron-to-chromium
-
-# Routing's request has to be on the reactivity the page reads it with; goes once routing is released on 0.44.
-overrides:
-  '@esportsplus/routing>@esportsplus/reactivity': ^0.44.0

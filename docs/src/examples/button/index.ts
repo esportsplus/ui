@@ -107,6 +107,7 @@ export default {
                 <div style='${row}'>
                     ${button.copy({ class: 'button--surface', value: 'pnpm add @esportsplus/ui' })}
                     ${button.copy({ class: 'button--surface', label: 'Copy link', success: 'Link copied', timeout: 800, value: () => location.href })}
+                    ${button.copy({ class: 'button--surface', label: 'Copy address', text: true, value: () => location.href })}
                 </div>
             `,
             title: 'copy'

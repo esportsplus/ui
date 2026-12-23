@@ -646,6 +646,38 @@ export default {
         {
             render: () => navigation(),
             title: 'shared (navigation: dismiss, state.index)'
+        },
+        // Spotlight: a press anywhere on a row opens its tooltip, the page dimmed around the row.
+        {
+            render: () => {
+                let spot = tooltip.spotlight<string>({ clip: '[data-rows]', trigger: '[data-open]' });
+
+                return html`
+                    <div class='group group--list' data-rows style='height: 160px; overflow: auto; width: 280px;'>
+                        ${Object.values(people).map(({ bio, name }) => {
+                            let row = spot.row(name);
+
+                            return html`
+                                <div class='button --surface group-item' style='flex-shrink: 0; justify-content: space-between;' ${row.attributes}>
+                                    ${name}
+                                    ${tooltip.onclick(
+                                        {
+                                            [tooltip.onclick.backdrop]: spot.backdrop,
+                                            axis: 'y',
+                                            backdrop: true,
+                                            content: () => html`<div class='tooltip-content' style='--width: 240px; padding: var(--size-400);' ${{ onclick: (e: MouseEvent) => e.stopPropagation() }}>${bio}</div>`,
+                                            manual: true,
+                                            state: row.state
+                                        },
+                                        html`<button aria-label='About ${name}' class='button' data-open type='button'>⌄</button>`
+                                    )}
+                                </div>
+                            `;
+                        })}
+                    </div>
+                `;
+            },
+            title: 'spotlight (rows)'
         }
     ]
 } satisfies Entry;

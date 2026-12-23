@@ -45,6 +45,53 @@
         }
     }
 
+    &-legend {
+        --gap-vertical: var(--size-200);
+        --opacity-faded: 0.35;
+
+
+        &-fill,
+        &-item {
+            --transition-duration: 150ms;
+            --transition-timing-function: ease;
+        }
+
+        &-bar {
+            --gap-horizontal: var(--size-50);
+
+            &--empty {
+                --background: color-mix(in oklch, var(--color-text-300) 12%, transparent);
+                --height: 4px;
+            }
+        }
+
+        &-fill {
+            --border-radius: var(--border-radius-300);
+            --min-width: 2px;
+            --reach: var(--size-200);
+        }
+
+        // The pair tight together, with no leader to speak of.
+        &-item {
+            --gap-horizontal: 0px;
+            --leader-min-width: 2px;
+
+            &.--active > .kv-key {
+                --color-default: var(--color-text-500);
+            }
+        }
+
+        &-items {
+            --gap-horizontal: var(--size-400);
+            --gap-vertical: var(--size-50);
+        }
+
+        &-swatch {
+            --margin-horizontal: var(--size-200);
+            --size: 8px;
+        }
+    }
+
     &-percent {
         --color: var(--color-text-300);
     }

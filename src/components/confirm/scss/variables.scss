@@ -1,0 +1,54 @@
+@use '/tokens';
+
+.confirm {
+    --border-radius: var(--border-radius-600);
+    --max-width: min(440px, calc(100vw - var(--size-400) * 2));
+
+
+    &-actions {
+        --gap-horizontal: var(--size-200);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
+
+        > .button {
+            --border-radius: var(--border-radius-300);
+            --font-size: var(--font-size-300);
+            --font-weight: var(--font-weight-500);
+            --padding-horizontal: var(--size-400);
+            --padding-vertical: var(--size-200);
+        }
+    }
+
+    &-body {
+        --border-radius: calc(var(--border-radius-600) - var(--margin));
+        --gap-vertical: var(--size-300);
+        --margin: 1px;
+        --padding-horizontal: var(--size-500);
+        --padding-vertical: var(--size-500);
+        --surface-step: 1;
+    }
+
+    &-cancel.button {
+        --background-default: transparent;
+        --surface-shadow-weight: 0;
+        --surface-step: 2;
+    }
+
+    // Red, as most of what is asked about can't be undone.
+    &-continue.button {
+        --background-default: var(--color-red-400);
+        --background-hover: oklch(from var(--color-red-400) calc(l + 0.04) c h);
+        --background-pressed: oklch(from var(--color-red-400) calc(l - 0.08) c h);
+        --color-default: var(--color-white-300);
+    }
+
+    &-text {
+        --line-height: 1.5;
+    }
+
+    &-title {
+        --color: var(--color-text-500);
+        --font-size: var(--font-size-500);
+        --font-weight: var(--font-weight-600);
+    }
+}

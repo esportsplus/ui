@@ -9,6 +9,7 @@ export { default as checkbox } from './checkbox';
 export { default as clipboard } from './clipboard';
 export { default as colorPicker } from './color-picker';
 export { default as command } from './command';
+export { default as confirm } from './confirm';
 export { default as counter } from './counter';
 export {
     createFileTreeIconResolver,

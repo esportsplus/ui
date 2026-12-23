@@ -49,6 +49,88 @@
         width: 100%;
     }
 
+    // The bar over its shares' names.
+    &-legend {
+        display: grid;
+        gap: var(--gap-vertical);
+        grid-template-columns: minmax(0, 1fr);
+
+
+        &--faded {
+            opacity: var(--opacity-faded);
+        }
+
+        &--press {
+            cursor: pointer;
+        }
+
+
+        // Nothing to divide yet: the track alone.
+        &-bar--empty {
+            background: var(--background);
+            height: var(--height);
+
+            > * {
+                display: none;
+            }
+        }
+
+        // The whole pair is pressed by the pointer; the button carries it for the keyboard.
+        &-button {
+            background: none;
+            border: 0;
+            color: inherit;
+            cursor: inherit;
+            font: inherit;
+            letter-spacing: inherit;
+            padding: 0;
+        }
+
+        &-fill {
+            border-radius: 0;
+            position: relative;
+            transition: opacity var(--transition-duration) var(--transition-timing-function);
+
+            // Thin, but pointed at from a little above and below it too.
+            &::after {
+                content: '';
+                inset: calc(var(--reach) * -1) 0;
+                position: absolute;
+            }
+
+            &:first-child {
+                border-end-start-radius: var(--border-radius);
+                border-start-start-radius: var(--border-radius);
+            }
+
+            &:last-child {
+                border-end-end-radius: var(--border-radius);
+                border-start-end-radius: var(--border-radius);
+            }
+        }
+
+        &-item {
+            transition: opacity var(--transition-duration) var(--transition-timing-function);
+        }
+
+        &-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--gap-vertical) var(--gap-horizontal);
+            justify-self: start;
+            margin: 0;
+        }
+
+        &-swatch {
+            background: var(--background);
+            border-radius: 50%;
+            display: inline-block;
+            height: var(--size);
+            margin-inline-end: var(--margin-horizontal);
+            width: var(--size);
+        }
+    }
+
     &-percent {
         @extend %text-numeric;
         color: var(--color);

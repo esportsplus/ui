@@ -1,6 +1,7 @@
 import { reactive } from '@esportsplus/reactivity';
 import { html, type Attributes } from '@esportsplus/template';
 import bar from './bar';
+import legend from './legend';
 import text from './text';
 import './scss/index.scss';
 
@@ -60,9 +61,10 @@ function track({ label, percent = true, state, status, value = 0, ...attributes 
 }
 
 
-const progress: typeof track & { bar: typeof bar, text: typeof text } = Object.assign(track, { bar, text });
+const progress: typeof track & { bar: typeof bar, legend: typeof legend, text: typeof text } = Object.assign(track, { bar, legend, text });
 
 
 export default progress;
 export type { State as ProgressState };
+export type { Share as ProgressShare } from './legend';
 export type { ProgressTextState } from './text';

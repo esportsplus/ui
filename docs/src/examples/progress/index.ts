@@ -124,6 +124,30 @@ export default {
             title: 'bar · shares'
         },
         {
+            render: () => {
+                let state = reactive({ picked: 'Press a share' });
+
+                return html`
+                    <div style='display: grid; gap: 16px; max-width: 100%; width: 448px;'>
+                        ${progress.legend({
+                            label: 'Storage by kind',
+                            shares: ([['Photos', 'var(--color-blue-400)', 48], ['Video', 'var(--color-green-400)', 31], ['Other', 'var(--surface-border-hover)', 21]] as const).map(([label, color, value]) => ({
+                                color,
+                                label,
+                                onclick: () => {
+                                    state.picked = label;
+                                },
+                                text: () => `${value}%`,
+                                value
+                            }))
+                        })}
+                        <span>${() => state.picked}</span>
+                    </div>
+                `;
+            },
+            title: 'legend'
+        },
+        {
             render: () => demo({}, 'Uploading 3 files', 'Uploaded'),
             title: 'text · upload'
         },
