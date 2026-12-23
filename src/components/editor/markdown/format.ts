@@ -114,13 +114,21 @@ function destinationEnd(text: string, at: number) {
     return -1;
 }
 
-// The innermost token of 'kind' holding [from, to], with the base its offsets add to; a link holds its whole syntax.
+// The innermost token of 'kind' holding [from, to], with the base its offsets add to; a link holds its whole syntax, and
+// any token holds a run that takes in its delimiters.
 function enclosing(text: string, tokens: readonly Inline[], base: number, kind: Inline['kind'], from: number, to: number): Inline | null {
     let found: Inline | null = null;
 
     for (let i = 0, n = tokens.length; i < n; i++) {
         let token = tokens[i],
-            outer = span(text, token, base);
+            link = span(text, token, base),
+            outer = link;
+
+        if (!outer && from < to) {
+            let pair = delimiters(text, token, base);
+
+            outer = pair && [pair[0].from, pair[1].to];
+        }
 
         if ((outer ? outer[0] : base + token.from) > from || (outer ? outer[1] : base + token.to) < to) {
             continue;
@@ -131,11 +139,38 @@ function enclosing(text: string, tokens: readonly Inline[], base: number, kind: 
         }
 
         if (token.children) {
-            found = enclosing(text, token.children, base, kind, from, to) ?? found;
+            // Its children sit inside its delimiters, which the run may take in.
+            let inner = !link && from < to;
+
+            found = enclosing(
+                text,
+                token.children,
+                base,
+                kind,
+                inner ? Math.max(from, base + token.from) : from,
+                inner ? Math.min(to, base + token.to) : to
+            ) ?? found;
         }
     }
 
     return found;
+}
+
+// Whether a caret sits in an empty pair of 'open', as a toggle leaves it to type into; one of bold and italic together
+// is a pair of either.
+function hollow(text: string, at: number, open: string) {
+    let left = 0,
+        right = 0;
+
+    while (text[at - left - 1] === open[0]) {
+        left++;
+    }
+
+    while (text[at + right] === open[0]) {
+        right++;
+    }
+
+    return left === right && (left === open.length || (left === 3 && open[0] === '*'));
 }
 
 // Every token of 'kind' (or of any formatting kind when null) touching [from, to].
@@ -157,6 +192,10 @@ function inside(tokens: readonly Inline[], base: number, kind: Inline['kind'] | 
     }
 
     return out;
+}
+
+function opening(mark: Mark) {
+    return mark === 'code' ? '`' : DELIMITERS[mark];
 }
 
 // Where an offset lands once 'edits' apply; 'after' moves it past text inserted exactly there.
@@ -315,6 +354,22 @@ function span(text: string, token: Inline, base: number): [number, number] | nul
     let close = destinationEnd(text, base + token.to);
 
     return close < 0 ? null : [base + token.from - 1, close];
+}
+
+// Whether a caret outside any prose can still take a pair: on a blank line, or in an empty pair alone on its line, which
+// reads as a rule, a fence or a heading's underline until something is typed into it.
+function vacant({ blocks, document }: Context, at: number) {
+    let block = blocks[blockAt(blocks, at)];
+
+    if (block?.kind === 'blank') {
+        return at >= block.contentFrom;
+    }
+
+    return (
+        block?.kind === 'rule' ||
+        (block?.kind === 'fence' && at < block.contentFrom) ||
+        (block?.kind === 'heading' && at > block.contentTo)
+    ) && MARKS.some((mark) => hollow(document.value, at, opening(mark)));
 }
 
 // A run grown out to the spaces around it, so its marks open and close on word edges.
@@ -560,7 +615,7 @@ const setBlockKind = (context: Context, kind: BlockKind) => {
 };
 
 // Wraps the selection in a mark, or takes the mark off when all of it already carries one. A caret takes the word
-// around it; between words it gets an empty pair to type into.
+// around it; between words or on a blank line it gets an empty pair to type into, which toggling again takes back.
 const toggleMark = (context: Context, mark: Mark) => {
     let { document } = context,
         { end, start } = document.selection,
@@ -575,15 +630,22 @@ const toggleMark = (context: Context, mark: Mark) => {
         end = around.to;
     }
 
-    let open = mark === 'code' ? '`' : DELIMITERS[mark],
+    let open = opening(mark),
         parts = slices(context, start, end),
         active = parts.length > 0 && parts.every((part) => !!enclosing(text, part.tokens, part.base, kind, part.from, part.to));
 
-    if (!parts.length) {
+    if (!parts.length && (start !== end || !vacant(context, start))) {
         return false;
     }
 
     if (start === end && !active) {
+        if (hollow(text, start, open)) {
+            return document.replace(start - open.length, end + open.length, '', {
+                selection: { start: start - open.length },
+                source: 'markdown-format'
+            });
+        }
+
         return document.replace(start, end, open + open, { selection: { start: start + open.length }, source: 'markdown-format' });
     }
 

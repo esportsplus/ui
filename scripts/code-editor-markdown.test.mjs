@@ -5,25 +5,28 @@ import './resolve.mjs';
 
 const { EditorDocument } = await import('../src/components/editor/code/document.ts');
 const { markdownCommand } = await import('../src/components/editor/markdown/editing.ts');
+const { toggleMark } = await import('../src/components/editor/markdown/format.ts');
 const { reach, widen } = await import('../src/components/editor/markdown/erase.ts');
 const { sanitize } = await import('../src/components/editor/markdown/html.ts');
 const { clipInline, parseInline, safeUrl } = await import('../src/components/editor/markdown/inline.ts');
-const { arrange, cache, MarkdownLayout, SLICE_LINES, unitStart, WINDOW_LIMIT } = await import(
-    '../src/components/editor/markdown/layout.ts'
-);
+const { arrange, cache, MarkdownLayout, unitStart } = await import('../src/components/editor/markdown/layout.ts');
 const {
     blockAt,
-    blocksAt,
     contentEnd,
     markdownBackspace,
     markdownEnter,
     markdownReferences,
     parseMarkdown,
     reparse,
-    toggleMarkdown,
     toggleTask
 } = await import('../src/components/editor/markdown/model.ts');
 const { foldable, foldAt, markdownFolds } = await import('../src/components/editor/markdown/structure.ts');
+
+
+// The layout's own bounds, which it keeps to itself: rows in one slice of a large block, and units drawn at once.
+const SLICE_LINES = 32;
+
+const WINDOW_LIMIT = 120;
 
 
 // A parsed DOM node, as the sanitizer reads one.
@@ -100,7 +103,6 @@ test('source blocks cover exact text, frontmatter, heading, quote, list/task, fe
 
     let heading = blocks[1];
 
-    assert.deepEqual(blocksAt(blocks, { end: heading.contentFrom, start: heading.contentFrom }), { first: 1, last: 2 });
     assert.equal(blockAt(blocks, heading.contentFrom), 1);
     assert.equal(source.slice(heading.from, contentEnd(source, heading)), '# Heading');
     assert.equal(contentEnd(source, blocks[blocks.length - 1]), source.length);
@@ -269,23 +271,107 @@ test('formatting toggles the current word and selection with direction and exact
     let document = new EditorDocument('hello world\r\n');
 
     document.select({ start: 2 });
-    toggleMarkdown(document, '**');
+    markdownCommand(document, 'bold');
     assert.equal(document.value, '**hello** world\r\n');
-    assert.equal(document.value.slice(document.selection.start, document.selection.end), 'hello');
-    toggleMarkdown(document, '**');
+    // A caret takes the word around it and stays where it was in it.
+    assert.deepEqual([document.selection.start, document.selection.end], [4, 4]);
+    markdownCommand(document, 'bold');
     assert.equal(document.value, 'hello world\r\n');
+    assert.deepEqual([document.selection.start, document.selection.end], [2, 2]);
     document.undo();
     assert.equal(document.value, '**hello** world\r\n');
-    document.select({ direction: 'backward', end: 9, start: 0 });
-    toggleMarkdown(document, '**');
+    document.select({ direction: 'backward', end: 7, start: 2 });
+    markdownCommand(document, 'bold');
     assert.equal(document.value, 'hello world\r\n');
     assert.equal(document.selection.direction, 'backward');
+    markdownCommand(document, 'bold');
+    assert.equal(document.value, '**hello** world\r\n');
+    assert.equal(document.value.slice(document.selection.start, document.selection.end), 'hello');
+    assert.equal(document.selection.direction, 'backward');
+});
 
+test('formatting with nothing to format leaves an empty pair to type into', () => {
     let empty = new EditorDocument();
 
-    toggleMarkdown(empty, '*');
+    markdownCommand(empty, 'italic');
     assert.equal(empty.value, '**');
     assert.equal(empty.selection.start, 1);
+
+    // Bold joins it, each comes off again on its own, and nothing is left behind.
+    markdownCommand(empty, 'bold');
+    assert.deepEqual([empty.value, empty.selection.start], ['******', 3]);
+    markdownCommand(empty, 'italic');
+    assert.deepEqual([empty.value, empty.selection.start], ['****', 2]);
+    markdownCommand(empty, 'bold');
+    assert.deepEqual([empty.value, empty.selection.start], ['', 0]);
+
+    // [text, caret, text with an empty bold pair at the caret]
+    for (let [text, at, marked] of [
+        ['one\n\ntwo', 4, 'one\n****\ntwo'],
+        ['one\n', 4, 'one\n****'],
+        ['one\r\n\r\ntwo', 5, 'one\r\n****\r\ntwo'],
+        ['> one\n> \n> two', 8, '> one\n> ****\n> two'],
+        ['one  two', 4, 'one **** two']
+    ]) {
+        let document = new EditorDocument(text);
+
+        document.select({ start: at });
+        assert.equal(markdownCommand(document, 'bold'), true);
+        assert.deepEqual([document.value, document.selection.start], [marked, at + 2]);
+        assert.equal(markdownCommand(document, 'bold'), true);
+        assert.deepEqual([document.value, document.selection.start], [text, at]);
+    }
+
+    // Where marks are text, or before a quote's own marker, there is no pair to write.
+    for (let [text, at] of [['```\n\n```', 4], ['```\n****\n```', 6], ['---', 3], ['> ', 0]]) {
+        let document = new EditorDocument(text);
+
+        document.select({ start: at });
+        assert.equal(markdownCommand(document, 'bold'), false);
+        assert.equal(document.value, text);
+    }
+});
+
+test('every mark leaves an empty pair on a blank line and takes it back', () => {
+    for (let [mark, pair] of [['bold', '****'], ['code', '``'], ['highlight', '===='], ['italic', '**'], ['strike', '~~~~']]) {
+        let document = new EditorDocument('one\n\ntwo'),
+            toggle = () => toggleMark({
+                blocks: parseMarkdown(document),
+                document,
+                tokens: (block) => parseInline(document.value.slice(block.contentFrom, block.contentTo), block.contentFrom - block.from)
+            }, mark);
+
+        document.select({ start: 4 });
+        assert.equal(toggle(), true);
+        assert.equal(document.value, `one\n${pair}\ntwo`);
+        assert.equal(document.selection.start, 4 + pair.length / 2);
+        assert.equal(toggle(), true);
+        assert.equal(document.value, 'one\n\ntwo');
+    }
+});
+
+test('formatting a selection that takes in its markers takes them off', () => {
+    let document = new EditorDocument('**hello** world\r\n');
+
+    document.select({ direction: 'backward', end: 9, start: 0 });
+    markdownCommand(document, 'bold');
+    assert.equal(document.value, 'hello world\r\n');
+    assert.equal(document.selection.direction, 'backward');
+    assert.equal(document.value.slice(document.selection.start, document.selection.end), 'hello');
+
+    for (let [text, start, end, command, result] of [
+        ['*hello* world', 0, 7, 'italic', 'hello world'],
+        ['***hello***', 0, 11, 'bold', '*hello*'],
+        ['***hello***', 0, 11, 'italic', '**hello**'],
+        ['# **hello**', 2, 11, 'bold', '# hello'],
+        // Only part of the selection is bold, so all of it turns bold.
+        ['**hello** world', 0, 15, 'bold', '**hello world**']
+    ]) {
+        document = new EditorDocument(text);
+        document.select({ end, start });
+        markdownCommand(document, command);
+        assert.equal(document.value, result);
+    }
 });
 
 test('inline nesting, escaped markers and safe link destinations', () => {
@@ -508,7 +594,7 @@ test('large logical blocks draw as bounded slices that cover the whole source', 
     assert.equal(units[0].continuation, false);
     assert.equal(units[1].continuation, true);
     assert.equal(units[units.length - 1].continues, false);
-    assert.deepEqual(blocksAt(blocks, { end: unitStart(units[90]), start: unitStart(units[90]) }), { first: 0, last: 1 });
+    assert.equal(blockAt(blocks, unitStart(units[90])), 0);
 
     let line = new EditorDocument('```\n' + 'x'.repeat(20000) + '\n```'),
         lines = arrange(parseMarkdown(line), line.value, [], cache(), null);
