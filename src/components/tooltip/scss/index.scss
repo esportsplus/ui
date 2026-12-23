@@ -121,13 +121,13 @@
         position: absolute;
         scale: var(--scale);
         // Content kept in the page while closed ('persist') is hidden once its close has played out: not drawn,
-        // focused or read out. Eased linearly over the close, 'visibility' holds until its end and shows at once on
-        // opening; the spring's overshoot would flick it off early.
+        // focused or read out. Only the close waits: focus is moved into content as it opens, and a transition would
+        // still have it hidden then.
         transition:
             opacity var(--transition-duration) var(--transition-timing-function),
             scale var(--transition-duration) var(--transition-timing-function),
             translate var(--transition-duration) var(--transition-timing-function),
-            visibility var(--transition-duration) linear;
+            visibility 0s linear var(--hide-delay);
         visibility: hidden;
         width: var(--width);
         z-index: 9;
@@ -144,7 +144,7 @@
             transition:
                 clip-path var(--expand-duration) var(--expand-timing-function),
                 opacity var(--expand-fade-duration) var(--expand-fade-timing-function) var(--expand-fade-delay),
-                visibility max(var(--expand-duration), calc(var(--expand-fade-delay) + var(--expand-fade-duration))) linear;
+                visibility 0s linear var(--hide-delay);
 
             // Open, the clip overhangs the box so the shadow isn't cut off.
             #{$active} {
@@ -275,6 +275,8 @@
         }
 
         #{$active} {
+            --hide-delay: 0s;
+
             opacity: 1;
             scale: 1;
             visibility: visible;

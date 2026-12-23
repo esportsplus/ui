@@ -28,6 +28,8 @@
 
         --border-radius: var(--border-radius-400);
         --box-shadow-default: var(--surface-shadow-default);
+        // How long a closed one stays visible, its close playing out.
+        --hide-delay: var(--transition-duration);
         --max-width: calc(90vw - (var(--size-600) * 2));
         --min-width: auto;
         --offset: calc(var(--spacer) * 2);
@@ -95,6 +97,7 @@
         --expand-fade-duration: 0.15s;
         --expand-fade-timing-function: linear;
         --expand-timing-function: linear(0, 0.072, 0.22, 0.382, 0.529, 0.651, 0.747, 0.82, 0.874, 0.913, 0.94, 0.96, 0.973, 0.982, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1);
+        --hide-delay: max(var(--expand-duration), calc(var(--expand-fade-delay) + var(--expand-fade-duration)));
 
         // The shape snaps open and closed, so only the fades remain.
         @media (prefers-reduced-motion: reduce) {
