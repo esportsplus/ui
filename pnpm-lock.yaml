@@ -12,11 +12,11 @@ importers:
         specifier: ^0.1.10
         version: 0.1.10
       '@esportsplus/reactivity':
-        specifier: ^0.43.3
-        version: 0.43.3
+        specifier: ^0.43.4
+        version: 0.43.4
       '@esportsplus/template':
-        specifier: ^0.61.5
-        version: 0.61.5
+        specifier: ^0.61.6
+        version: 0.61.6
       '@esportsplus/utilities':
         specifier: ^0.28.8
         version: 0.28.8
@@ -58,14 +58,14 @@ importers:
   docs:
     dependencies:
       '@esportsplus/reactivity':
-        specifier: ^0.43.3
-        version: 0.43.3
+        specifier: ^0.43.4
+        version: 0.43.4
       '@esportsplus/routing':
         specifier: ^0.11.12
         version: 0.11.12
       '@esportsplus/template':
-        specifier: ^0.61.5
-        version: 0.61.5
+        specifier: ^0.61.6
+        version: 0.61.6
       '@esportsplus/ui':
         specifier: workspace:*
         version: link:..
@@ -94,16 +94,16 @@ packages:
   '@esportsplus/queue@0.4.6':
     resolution: {integrity: sha512-ccHPLFiM/unSYk6wBbDf92n9YyQdEf2FZ8J4s0Zq/TZZg3le0fmLsHIJO/jGlN6wNE51uuJp2iL5Xp2xElPXgQ==}
 
-  '@esportsplus/reactivity@0.43.3':
-    resolution: {integrity: sha512-Lis/dVhLoRm/66uQ/oauecQEuT2MEecGerrp2C01pQuuHDRmS7vu/HEoqcLLdsMliSLrYI6ci2mLIOHiBXW3JA==}
+  '@esportsplus/reactivity@0.43.4':
+    resolution: {integrity: sha512-IEOXGp7Ob5LgqR9PVMJN40hyjDCEO9s7oFLwpFJ4wJVQPUCKgDIuZxY1xubNIVUH7z7H/Rt3sCyHVypuvDoOoQ==}
     engines: {node: '>=26'}
 
   '@esportsplus/routing@0.11.12':
     resolution: {integrity: sha512-JxQXunPv5K72V0JTGHpnqgzNeDQ+Pt78cWmUnjD3eJFkUwsPcaIN+Y1Xw8UJgvfJFCDm5hFplGWz4nwAUGDWAw==}
     engines: {node: '>=26'}
 
-  '@esportsplus/template@0.61.5':
-    resolution: {integrity: sha512-Tmgt2yRb5veerKAD3cWmggXrhH86OKscHQIQ83J83X7HHQBCBCoVSwPtBxozYD2bg/Q0ukWbPpTNz3aDcgFIDQ==}
+  '@esportsplus/template@0.61.6':
+    resolution: {integrity: sha512-fN8cwvmFzK2XkXLvrYqigwnaVs1AAQBwG70MuITFoN/DyI7E9m6sYGThRRebuzuKzwNL5ZRsGyM1kKKAGcy9Hg==}
     engines: {node: '>=26'}
 
   '@esportsplus/typescript@0.42.0':
@@ -1992,19 +1992,19 @@ snapshots:
 
   '@esportsplus/queue@0.4.6': {}
 
-  '@esportsplus/reactivity@0.43.3':
+  '@esportsplus/reactivity@0.43.4':
     dependencies:
       '@esportsplus/typescript': 0.42.0
       '@esportsplus/utilities': 0.28.8
 
   '@esportsplus/routing@0.11.12':
     dependencies:
-      '@esportsplus/reactivity': 0.43.3
+      '@esportsplus/reactivity': 0.43.4
       '@esportsplus/utilities': 0.28.8
 
-  '@esportsplus/template@0.61.5':
+  '@esportsplus/template@0.61.6':
     dependencies:
-      '@esportsplus/reactivity': 0.43.3
+      '@esportsplus/reactivity': 0.43.4
       '@esportsplus/typescript': 0.42.0
       '@esportsplus/utilities': 0.28.8
 
