@@ -16,7 +16,8 @@ type A = Parameters<typeof overlay>[0] & {
 type Question = {
     // What the button that goes ahead says.
     action: string;
-    onconfirm: VoidFunction;
+    // Called once however the question ends: true if its action was pressed, false for anything else.
+    onclick: (go: boolean) => unknown;
     text: string;
     title: string;
 };
@@ -26,30 +27,28 @@ let uid = 0;
 
 
 // One dialog for every question its host asks before something is lost: 'ask()' opens it on what it says, and
-// 'onconfirm' runs only once its action is pressed. Cancel, Escape and a press outside all leave things as they were.
+// 'onclick' is told whether to go ahead. Cancel, Escape, a press outside, 'cancel()' and a newer question all say no.
 // 'render()' places it, carrying the remaining attributes.
 const confirm = ({ cancel = 'Cancel', ...attributes }: A = {}) => {
-    let id = `confirm-${++uid}`,
-        proceed: VoidFunction | null = null,
+    let answer: Question['onclick'] | null = null,
+        id = `confirm-${++uid}`,
         state = reactive({ action: '', active: false, text: '', title: '' });
 
-    function ask({ action, onconfirm, text, title }: Question) {
+    function ask({ action, onclick, text, title }: Question) {
+        settle(false);
+        answer = onclick;
         state.action = action;
         state.text = text;
         state.title = title;
-        proceed = onconfirm;
         state.active = true;
     }
 
     function settle(go: boolean) {
-        let next = proceed;
+        let next = answer;
 
-        proceed = null;
+        answer = null;
         state.active = false;
-
-        if (go) {
-            next?.();
-        }
+        next?.(go);
     }
 
     let render = () => overlay(
@@ -60,8 +59,10 @@ const confirm = ({ cancel = 'Cancel', ...attributes }: A = {}) => {
             role: 'alertdialog',
             ...attributes,
             drag: false,
+            // Closed here rather than by the overlay, which would close a question 'onclick' asks next along with it.
             ondismiss: () => {
-                proceed = null;
+                settle(false);
+                return false;
             },
             state
         },
@@ -81,7 +82,7 @@ const confirm = ({ cancel = 'Cancel', ...attributes }: A = {}) => {
         `
     );
 
-    return { ask, render };
+    return { ask, cancel: () => settle(false), render };
 };
 
 

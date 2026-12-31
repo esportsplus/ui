@@ -22,8 +22,8 @@ export default {
                                     ${{
                                         onclick: () => dialog.ask({
                                             action: 'Delete',
-                                            onconfirm: () => {
-                                                state.last = `${name} deleted`;
+                                            onclick: (go) => {
+                                                state.last = `${name} ${go ? 'deleted' : 'kept'}`;
                                             },
                                             text: `This deletes ${name} for good. It can't be undone.`,
                                             title: `Delete ${name}?`

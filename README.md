@@ -87,7 +87,7 @@ html`
 ### Display
 | Component | Description |
 |-----------|-------------|
-| `confirm` | One dialog, on `overlay`, for every question its host asks before something is lost: `confirm({ cancel? })` returns `render()` to place it and `ask({ action, onconfirm, text, title })` to open it; `onconfirm` runs only once the action is pressed, while Cancel, Escape and a press outside change nothing | - |
+| `confirm` | One dialog, on `overlay`, for every question its host asks before something is lost: `confirm({ cancel? })` returns `render()` to place it and `ask({ action, onclick, text, title })` to open it and `cancel()` to close it; each question's `onclick(go)` runs once, with `true` if the action is pressed and `false` for Cancel, Escape, a press outside, `cancel()` or a newer question | - |
 | `counter` | Rolling-digit number with locale-aware currency formatting, sized by the surrounding `font-size`; `--color` sets the digits (`counter--inherit` takes the text color) and a `--fill` gradient replaces it (`counter--shade`); screen readers get the formatted value |
 | `loader` | Loading spinner |
 | `loading` | Border loading indicator |
