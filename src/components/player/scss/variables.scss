@@ -1,0 +1,201 @@
+.player {
+    // '--inset' is how far in the controls are, and '--shade-size' how far past them their shade reaches.
+    &-captions,
+    &-close,
+    &-controls {
+        --inset: var(--size-400);
+        --shade: oklch(from var(--color-black-500) l c h / 0.8);
+        --shade-size: calc(var(--size-600) * 2);
+
+        @container player (max-width: 560px) {
+            --inset: var(--size-200);
+        }
+    }
+
+    &-captions,
+    &-close,
+    &-controls,
+    &-video,
+    &-volume {
+        --transition-duration: 0.2s;
+        --transition-timing-function: ease;
+
+        @media (prefers-reduced-motion: reduce) {
+            --transition-duration: 0s;
+        }
+    }
+
+    &-controls,
+    &-row {
+        --gap: var(--size-200);
+    }
+
+    &-about {
+        --gap: var(--size-300);
+        --padding-horizontal: var(--size-500);
+        --padding-vertical: var(--size-500);
+    }
+
+    &-button.button {
+        --background-active: var(--surface-background-active);
+        --background-default: transparent;
+        --border-radius: 999px;
+        --color-active: var(--color-white-400);
+        --color-default: var(--color-white-400);
+        --color-hover: var(--color-white-400);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
+        --surface-shadow-weight: 0;
+        --surface-step: 0;
+
+
+        // On, as the captions are.
+        &[aria-pressed='true'] {
+            --color-default: var(--color-green-400);
+            --color-hover: var(--color-green-400);
+        }
+
+        .icon {
+            --size: var(--size-400);
+        }
+    }
+
+    // '--offset' is how far they move up for the controls.
+    &-captions {
+        --bottom: var(--size-500);
+        --font-size: clamp(var(--font-size-400), 1.8cqi, var(--font-size-600));
+        --offset: calc(var(--size-600) + var(--size-500));
+
+        > span {
+            --background: oklch(from var(--color-black-500) l c h / 0.75);
+            --border-radius: var(--border-radius-300);
+            --padding-horizontal: var(--size-300);
+            --padding-vertical: var(--size-100);
+        }
+    }
+
+    &-content {
+        --margin-top: var(--size-500);
+        --max-width: 720px;
+    }
+
+    // Clear, over the shade at the video's head and foot.
+    &-pill.group {
+        --background: transparent;
+        --border-radius: 999px;
+        --gap-horizontal: 0px;
+        --surface-step: 1;
+    }
+
+    &-screen {
+        --aspect-ratio: 16 / 9;
+        --border-radius: var(--border-radius-500);
+    }
+
+    // What's played, then what's loaded, then what's left.
+    &-seek.range {
+        --background-default: linear-gradient(
+            to right,
+            var(--fill-color) var(--thumb-position),
+            oklch(from var(--color-white-400) l c h / 0.5) var(--thumb-position) max(var(--buffered), var(--thumb-position)),
+            oklch(from var(--color-white-400) l c h / 0.2) 0
+        );
+        --background-hover: var(--background-default);
+        --fill-color: var(--color-green-400);
+        --thumb-background: var(--color-green-400);
+    }
+
+    &-seek.range,
+    &-volume-range.range {
+        --thumb-border-width: 0px;
+        --thumb-cursor-active: pointer;
+        --thumb-cursor-default: pointer;
+        --thumb-size: var(--size-300);
+    }
+
+    // Only its check, which draws itself in, with no box behind it.
+    &-speeds .tooltip-menu-check.checkbox {
+        --background: transparent;
+        --background-active: transparent;
+        --background-hover: transparent;
+        --background-pressed: transparent;
+        --border-color-active: transparent;
+        --indicator-color-active: var(--color-green-400);
+
+        .checkbox-check.icon {
+            --size: 100%;
+        }
+    }
+
+    &-time {
+        --font-size: var(--font-size-300);
+        --font-weight: var(--font-weight-500);
+        --padding-horizontal: var(--size-100);
+    }
+
+    &-timestamp-time {
+        --background: var(--surface-background-default);
+        --border-radius: var(--border-radius-200);
+        --color: var(--color-text-300);
+        --font-size: var(--font-size-300);
+        --font-weight: var(--font-weight-400);
+        --padding-horizontal: var(--size-200);
+        --padding-vertical: var(--size-200);
+
+        .--active > & {
+            --color: var(--color-green-400);
+            --font-weight: var(--font-weight-500);
+        }
+    }
+
+    &-timestamps.group {
+        --gap-vertical: var(--size-50);
+        --padding-horizontal: 0px;
+        --padding-vertical: 0px;
+    }
+
+    // No fill of its own in any state: its time's badge and the weight of its words tell the one that's playing.
+    &-timestamps.group > &-timestamp.button {
+        --background-active: transparent;
+        --background-hover: transparent;
+        --background-pressed: transparent;
+        --color-active: var(--color-text-500);
+        --color-hover: var(--color-text-500);
+        --font-size: var(--font-size-400);
+        --font-weight: var(--font-weight-400);
+        --gap: var(--size-300);
+        --padding-horizontal: 0px;
+        --padding-vertical: var(--size-100);
+
+        &.--active {
+            --font-weight: var(--font-weight-500);
+        }
+    }
+
+    &-title {
+        --color: var(--color-text-500);
+        --font-size: var(--font-size-600);
+        --font-weight: var(--font-weight-500);
+    }
+
+    // Back from the controls while it's paused, which are what's wanted then.
+    &-video {
+        --opacity: 1;
+
+        .--paused > & {
+            --opacity: 0.4;
+        }
+    }
+
+    // '--width' is what the line opens out to beside its button.
+    &-volume {
+        --padding-horizontal: var(--size-200);
+        --width: 80px;
+    }
+
+    &-volume-range.range {
+        --fill-color: var(--color-white-400);
+        --thumb-background: var(--color-white-400);
+        --track-color: oklch(from var(--color-white-400) l c h / 0.3);
+    }
+}

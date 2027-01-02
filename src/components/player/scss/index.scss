@@ -1,0 +1,220 @@
+@use 'variables';
+
+
+// A video over what happens in it.
+.player {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+
+    // A press between their parts is the video's.
+    &-close,
+    &-controls {
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+        transition: opacity var(--transition-duration) var(--transition-timing-function);
+
+        .--awake > & {
+            opacity: 1;
+        }
+    }
+
+    &-about {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: var(--gap);
+        padding: var(--padding-vertical) var(--padding-horizontal);
+    }
+
+    &-button.button:disabled {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+
+    // What's being done, over the controls while they show.
+    &-captions {
+        bottom: var(--bottom);
+        font-size: var(--font-size);
+        inset-inline: var(--inset);
+        line-height: 1.4;
+        margin: 0;
+        pointer-events: none;
+        position: absolute;
+        text-align: center;
+        transition: translate var(--transition-duration) var(--transition-timing-function);
+        width: auto;
+        z-index: 1;
+
+        .--awake > & {
+            translate: 0 calc(var(--offset) * -1);
+        }
+
+        > span {
+            background: var(--background);
+            border-radius: var(--border-radius);
+            box-decoration-break: clone;
+            padding: var(--padding-vertical) var(--padding-horizontal);
+        }
+    }
+
+    // Shaded from the head down, as the controls are from the foot up.
+    &-close {
+        background: linear-gradient(180deg, var(--shade), transparent);
+        display: flex;
+        inset: 0 0 auto;
+        justify-content: flex-end;
+        padding: var(--inset) var(--inset) var(--shade-size);
+    }
+
+    &-content {
+        margin-top: var(--margin-top);
+        max-width: var(--max-width);
+        width: 100%;
+    }
+
+    // Shaded from the foot up, so what's in it reads over a bright video.
+    &-controls {
+        background: linear-gradient(0deg, var(--shade), transparent);
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap);
+        inset: auto 0 0;
+        padding: var(--shade-size) var(--inset) var(--inset);
+    }
+
+    &-pill--end.group {
+        margin-inline-start: auto;
+    }
+
+    &-pill.group {
+        flex: none;
+        pointer-events: none;
+
+        .--awake > .player-close &,
+        .--awake > .player-controls & {
+            pointer-events: auto;
+        }
+    }
+
+    &-row {
+        align-items: center;
+        display: flex;
+        gap: var(--gap);
+    }
+
+    // Its controls are white on black whatever is in it.
+    &-screen {
+        aspect-ratio: var(--aspect-ratio);
+        border-radius: var(--border-radius);
+        color: var(--color-white-400);
+        container: player / inline-size;
+        outline: none;
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+
+        &:fullscreen {
+            background: var(--color-black-500);
+            border-radius: 0;
+        }
+
+        &:not(.--awake) {
+            cursor: none;
+        }
+    }
+
+    &-seek.range {
+        cursor: pointer;
+
+        .--awake > .player-controls > & {
+            pointer-events: auto;
+        }
+    }
+
+    // Gives its room up to what's pressed where there isn't enough.
+    &-time {
+        font-size: var(--font-size);
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--font-weight);
+        padding-inline: var(--padding-horizontal);
+        white-space: nowrap;
+
+        @container player (max-width: 340px) {
+            display: none;
+        }
+    }
+
+    &-timestamp-time {
+        background: var(--background);
+        border-radius: var(--border-radius);
+        color: var(--color);
+        flex: none;
+        font-size: var(--font-size);
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--font-weight);
+        line-height: 1;
+        padding: var(--padding-vertical) var(--padding-horizontal);
+        white-space: nowrap;
+    }
+
+    &-timestamps.group > &-timestamp.button {
+        align-items: baseline;
+        display: flex;
+        gap: var(--gap);
+        justify-content: flex-start;
+        line-height: 1.4;
+        max-width: 100%;
+        // Only as wide as its words and the gap after them, so the room beside it isn't pressed by mistake.
+        padding-inline-end: var(--gap);
+        white-space: normal;
+        width: fit-content;
+    }
+
+    &-title {
+        color: var(--color);
+        font-size: var(--font-size);
+        font-weight: var(--font-weight);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    &-video {
+        display: block;
+        height: 100%;
+        object-fit: contain;
+        opacity: var(--opacity);
+        transition: opacity var(--transition-duration) var(--transition-timing-function);
+        width: 100%;
+    }
+
+    // Opens out beside its button while either is in use. Its width moves, as what's after it has to make room. Touch
+    // screens have their own volume keys, and nothing to point with.
+    &-volume {
+        align-items: center;
+        display: flex;
+        opacity: 0;
+        overflow: hidden;
+        transition-duration: var(--transition-duration);
+        transition-property: opacity, width;
+        transition-timing-function: var(--transition-timing-function);
+        width: 0;
+
+        .player-pill:is(:hover, :focus-within) > & {
+            opacity: 1;
+            width: var(--width);
+        }
+
+        @media (hover: none) {
+            display: none;
+        }
+    }
+
+    // As wide as the line opens out to all along, so it's uncovered rather than stretched.
+    &-volume-range.range {
+        margin-inline: var(--padding-horizontal);
+        width: calc(var(--width) - var(--padding-horizontal) * 2);
+    }
+}
