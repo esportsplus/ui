@@ -35,7 +35,7 @@ type State = {
 // Controls inside a story, and the bars, keep their own clicks.
 const CONTROLS = `.story-bar, .story-slide :is(${INTERACTIVE}, [tabindex])`;
 
-// The bar's fill, drawn by its '::after', is the story's timer.
+// The bar's fill, drawn by the '::after' inside it, is the story's timer.
 const FILL = 'story-bar-fill';
 
 // Shorter presses are taps that navigate; longer ones are holds that pause.
@@ -303,7 +303,9 @@ function template(this: { attributes?: Partial<A> } | void, { duration, label = 
                                 bars[i] = element;
                             }
                         }}
-                    ></button>
+                    >
+                        <span class='story-bar-fill'></span>
+                    </button>
                 `)}
             </div>
 

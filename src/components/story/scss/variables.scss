@@ -50,7 +50,7 @@
 
 
     // '--hit-vertical' is how far the hit area reaches above and below the line. The fill is hidden by its right inset;
-    // a finished story's bar shows it whole.
+    // a finished story's bar shows it whole, as does the one playing, which slides it in.
     &-bar {
         --background: var(--surface-background-active);
         --border-radius: 999px;
@@ -72,6 +72,7 @@
         // The fill is the timer: its 'animationend' advances the story, so the bar and the content can't drift.
         @include tokens.state(active) {
             --fill-animation: story-bar-fill var(--duration) linear forwards var(--fill-play-state);
+            --fill-inset: 0%;
         }
 
         &--done {

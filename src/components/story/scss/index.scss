@@ -41,9 +41,7 @@
     }
 
 
-    // The line itself; its '::after' is the fill. The fill is always the bar's own pill, revealed by a square cut from
-    // the right, so its rounded start holds at any width; a rounded cut would shrink its corners while narrow. Nothing
-    // clips the bar, so its hit area can reach past it.
+    // The line itself. Nothing clips it, so its hit area can reach past it.
     &-bar {
         appearance: none;
         background: var(--background);
@@ -61,19 +59,27 @@
         width: var(--width);
 
 
-        &::after {
-            @extend %absolute-full;
-            animation: var(--fill-animation);
-            background: var(--fill-background);
-            border-radius: inherit;
-            clip-path: inset(0 var(--fill-inset) 0 0);
-            content: '';
-        }
-
         // The hit area, reaching past the thin line above and below it without taking up room in the row.
         &::before {
             content: '';
             inset: calc(var(--hit-vertical) * -1) 0;
+            position: absolute;
+        }
+    }
+
+    // The bar's own pill, clipping a square-ended fill that slides in from the left, so its rounded start holds at any
+    // width. Slid rather than cut with 'clip-path', which is drawn again every frame.
+    &-bar-fill {
+        @extend %absolute-full;
+        border-radius: inherit;
+        overflow: hidden;
+
+
+        &::after {
+            animation: var(--fill-animation);
+            background: var(--fill-background);
+            content: '';
+            inset: 0 var(--fill-inset) 0 0;
             position: absolute;
         }
     }
@@ -144,12 +150,17 @@
 }
 
 
+// The half pixel keeps the fill out of sight at the start: its box is drawn to whole pixels, so can be that much wider.
 @keyframes story-bar-fill {
     from {
-        clip-path: inset(0 100% 0 0);
+        translate: calc(-100% - 0.5px);
+    }
+
+    1% {
+        translate: -99%;
     }
 
     to {
-        clip-path: inset(0);
+        translate: 0%;
     }
 }
