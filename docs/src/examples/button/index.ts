@@ -287,6 +287,22 @@ export default {
 
                 return html`
                     <div style='${row}'>
+                        ${(['off', 'on'] as const).map((key) => button.bookmark({
+                            active: () => state[key],
+                            'aria-label': () => state[key] ? 'Remove bookmark' : 'Bookmark',
+                            onclick: () => state[key] = !state[key]
+                        }))}
+                    </div>
+                `;
+            },
+            title: 'bookmark'
+        },
+        {
+            render: () => {
+                let state = reactive({ off: false, on: true });
+
+                return html`
+                    <div style='${row}'>
                         ${(['off', 'on'] as const).map((key) => button.star({
                             active: () => state[key],
                             'aria-label': () => state[key] ? 'Unstar' : 'Star',

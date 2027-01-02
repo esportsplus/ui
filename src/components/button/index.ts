@@ -1,3 +1,4 @@
+import bookmark from './bookmark';
 import copy from './copy';
 import faces from './faces';
 import kbd from './kbd';
@@ -12,6 +13,7 @@ import './scss/index.scss';
 
 
 const button: {
+    bookmark: typeof bookmark,
     copy: typeof copy,
     faces: typeof faces,
     kbd: typeof kbd,
@@ -20,7 +22,7 @@ const button: {
     sort: typeof sort,
     split: typeof split,
     star: typeof star
-} = { copy, faces, kbd, morph, sidebar, sort, split, star };
+} = { bookmark, copy, faces, kbd, morph, sidebar, sort, split, star };
 
 
 export default button;
